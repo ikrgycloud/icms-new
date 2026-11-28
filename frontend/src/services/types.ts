@@ -1,5 +1,6 @@
 export type Scope = 'group' | 'institution' | 'campus' | 'department';
-export type Kind = Scope | 'school' | 'program';
+export type AcademicKind = 'regulation' | 'academic-year' | 'semester' | 'section' | 'course';
+export type Kind = Scope | 'school' | 'program' | AcademicKind;
 export type AuthConfig = { mode: 'local' | 'oidc'; issuer: string | null; client_id: string | null };
 
 export interface Access {
@@ -21,14 +22,20 @@ export interface Session {
 export interface Named { id: string; name: string }
 export interface RegistryItem extends Named {
   active: boolean;
+  effective_active: boolean;
   version: number;
   parent_id: string | null;
   parent_name: string | null;
+  ancestor_names: string[];
   institution_id: string | null;
   campus_id: string | null;
   category: string | null;
   city: string | null;
   school_id: string | null;
+  starts_on: string | null;
+  ends_on: string | null;
+  code: string | null;
+  credits: string | null;
 }
 export interface RegistryPage { items: RegistryItem[]; total: number }
 export interface Page<T> { items: T[]; has_more: boolean }
@@ -105,4 +112,6 @@ export interface Student {
   intake: string;
   registration_number: string;
   enrolled_at: string;
+  initial_section_id: string | null;
+  initial_section_name: string | null;
 }

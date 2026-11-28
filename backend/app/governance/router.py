@@ -144,15 +144,17 @@ def read_request(session, actor, group_id, request_id):
     query = inbox_query(group_id).where(Approval.id == request_id)
     if institution:
         query = query.where(Approval.institution_id == institution)
-    result = session.execute(query).first()
-    if not result:
-        raise HTTPException(404, "Approval request not found")
-    history = session.scalars(
-        select(Decision)
-        .where(Decision.group_id == group_id, Decision.request_id == request_id)
+    # Read the request version and its decisions from one database snapshot.
+    rows = session.execute(
+        query.add_columns(Decision)
+        .outerjoin(Decision, (Decision.request_id == Approval.id) & (Decision.group_id == Approval.group_id))
         .order_by(Decision.stage)
     ).all()
-    return (*result, history)
+    if not rows:
+        raise HTTPException(404, "Approval request not found")
+    approval, template, institution_name, _ = rows[0]
+    history = [row[3] for row in rows if row[3] is not None]
+    return approval, template, institution_name, history
 
 
 @router.get("/{request_id}", response_model=ApprovalDetail)

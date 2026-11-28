@@ -7,6 +7,7 @@ describe('visible organization types', () => {
     expect(visibleDirectory('group')).toEqual(['institution', 'campus', 'school', 'department', 'program']);
     expect(visibleDirectory('campus')).toEqual(['campus', 'school', 'department', 'program']);
     expect(visibleDirectory('department')).toEqual(['department', 'program']);
+    expect(visibleDirectory('department', true)).toEqual(['regulation', 'academic-year', 'semester', 'section', 'course']);
   });
 });
 

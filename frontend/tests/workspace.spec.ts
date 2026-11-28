@@ -86,10 +86,14 @@ test('an admissions officer and independent reviewer take an application through
   await confirm(page, 'Record acceptance');
   await page.getByRole('button', { name: 'Enrol student' }).click();
   await dialog.getByLabel('Registration number').fill('ASTER-E2E01');
+  const placement = dialog.getByRole('combobox', { name: 'Initial section' });
+  await expect(placement.locator('option').filter({ hasText: 'Section A' })).toHaveCount(1);
+  await placement.selectOption({ index: 1 });
   await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByText('Enrolled', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Find the student record' }).click();
   await expect(page.getByRole('cell', { name: 'ASTER-E2E01' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Section A' })).toBeVisible();
 });
 
 test('platform administration provisions a group', async ({ page }) => {
@@ -133,4 +137,58 @@ test('a group administrator can assign a read-only role', async ({ page }) => {
   await expect(page.getByText('Aster Institute of Technology', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add institution' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Users & roles' })).toHaveCount(0);
+});
+
+
+test('academic staff can maintain the course catalog and teaching periods', async ({ page }) => {
+  await signIn(page, 'aster-admin');
+  await navigate(page, 'Academic structure');
+  await expect(page.getByText('2026 Academic Regulations').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Courses', exact: true }).click();
+  await page.getByRole('button', { name: 'Add course' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Course name').fill('Enterprise Data Modelling');
+  const program = dialog.getByRole('combobox', { name: 'Program', exact: true });
+  const option = program.locator('option').filter({ hasText: /^BCA .* Aster Institute of Technology$/ });
+  await expect(option).toHaveCount(1);
+  await program.selectOption(await option.getAttribute('value') ?? '');
+  await dialog.getByLabel('Course code').fill('db301');
+  await dialog.getByLabel('Credits').fill('3.75');
+  await dialog.getByRole('button', { name: 'Add record' }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('textbox', { name: 'Search courses' }).fill('DB301');
+  const course = page.getByRole('row').filter({ hasText: 'Enterprise Data Modelling' });
+  await expect(course.getByRole('cell', { name: '3.75', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Academic years', exact: true }).click();
+  await page.getByRole('button', { name: 'Add academic year' }).click();
+  const regulation = dialog.getByRole('combobox', { name: 'Regulation', exact: true });
+  const regulationOption = regulation.locator('option').filter({ hasText: /^2026 Academic Regulations .* Aster Institute of Technology$/ });
+  await expect(regulationOption).toHaveCount(1);
+  await regulation.selectOption(await regulationOption.getAttribute('value') ?? '');
+  await dialog.getByLabel('Academic year name').fill('2027–28 teaching year');
+  await dialog.getByLabel('Start date').fill('2027-07-01');
+  await dialog.getByLabel('End date').fill('2028-06-30');
+  await dialog.getByRole('button', { name: 'Add record' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Semesters', exact: true }).click();
+  await page.getByRole('button', { name: 'Add semester' }).click();
+  const year = dialog.getByRole('combobox', { name: 'Academic year', exact: true });
+  const yearOption = year.locator('option').filter({ hasText: /^2027–28 teaching year/ });
+  await expect(yearOption).toHaveCount(1);
+  await year.selectOption(await yearOption.getAttribute('value') ?? '');
+  await dialog.getByLabel('Semester name').fill('Autumn teaching term');
+  await dialog.getByLabel('Start date').fill('2027-06-29');
+  await dialog.getByLabel('End date').fill('2027-12-18');
+  await dialog.getByRole('button', { name: 'Add record' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Semester dates must fall within the academic year');
+  await dialog.getByLabel('Start date').fill('2027-07-01');
+  await dialog.getByRole('button', { name: 'Add record' }).click();
+  await expect(dialog).toHaveCount(0);
+  const yearFilter = page.getByRole('combobox', { name: 'Academic year', exact: true });
+  const filterOption = yearFilter.locator('option').filter({ hasText: /^2027–28 teaching year/ });
+  await yearFilter.selectOption(await filterOption.getAttribute('value') ?? '');
+  await expect(page.getByRole('cell', { name: 'Autumn teaching term', exact: true })).toBeVisible();
+
 });

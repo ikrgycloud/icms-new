@@ -23,3 +23,5 @@ class StudentView(BaseModel):
     name: str
     intake: str
     enrolled_at: str
+    initial_section_id: str | None
+    initial_section_name: str | None

@@ -20,7 +20,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 
 | ID | Requirement | Status | Milestone evidence or gap |
 | --- | --- | --- | --- |
-| M02.01 | Group organizational structure | Partial | Group through program directory. Academic levels and organizational configuration remain open. |
+| M02.01 | Group organizational structure | Partial | Group through section directory. Shared service configuration and organization policy remain open. |
 | M02.02 | Board management | Pending | — |
 | M02.03 | Institution management | Partial | Institution registry, search, edit and suspension. Bulk operations and configurable operations remain open. |
 | M02.04 | Group strategic planning | Pending | — |
@@ -67,7 +67,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M04.16 | Offer acceptance | Partial | Staff record the applicant's acceptance. Applicant self-service remains open. |
 | M04.17 | Admission cancellation | Partial | Staff can withdraw permitted applications before enrolment. Other cancellation rules remain open. |
 | M04.18 | Waitlists | Pending | — |
-| M04.19 | Enrollment conversion | Verified | Approved and accepted application creates one scoped student. API and browser checks. |
+| M04.19 | Enrollment conversion | Verified | Approved and accepted application creates one scoped student with optional verified initial placement. API and browser checks. |
 | M04.20 | Applicant portal | Pending | — |
 | M04.21 | Admission analytics | Partial | Scoped application count and filtered list. Trend and conversion reporting remain open. |
 
@@ -96,20 +96,20 @@ The IDs below track the individual functional requirements in the 38 modules of 
 
 | ID | Requirement | Status | Milestone evidence or gap |
 | --- | --- | --- | --- |
-| M06.01 | Academic years | Pending | — |
-| M06.02 | Terms and semesters | Pending | — |
-| M06.03 | Academic regulations | Pending | — |
-| M06.04 | Academic calendars | Pending | — |
-| M06.05 | Programs | Partial | Program directory scoped to the department. Curriculum and regulations remain open. |
-| M06.06 | Courses and subjects | Pending | — |
-| M06.07 | Credits | Pending | — |
+| M06.01 | Academic years | Verified | Scoped year registry, date ranges and checks against existing semesters. |
+| M06.02 | Terms and semesters | Verified | Time-bounded periods, status, calendar validation and year filters. |
+| M06.03 | Academic regulations | Partial | Regulation directory organized by program. Versioned academic policies remain open. |
+| M06.04 | Academic calendars | Partial | Academic year and semester date ranges. Events, holidays and publication remain open. |
+| M06.05 | Programs | Partial | Program directory with regulations and course catalog. Curriculum and academic policies remain open. |
+| M06.06 | Courses and subjects | Verified | Scoped, searchable course catalog with program-unique codes and status. |
+| M06.07 | Credits | Verified | Fixed-precision course credit configuration. Earned credit and progression are tracked in Module 7. |
 | M06.08 | Curriculum | Pending | — |
 | M06.09 | Electives | Pending | — |
 | M06.10 | Prerequisites | Pending | — |
 | M06.11 | Course equivalency | Pending | — |
 | M06.12 | Course offerings | Pending | — |
 | M06.13 | Faculty allocations | Pending | — |
-| M06.14 | Section allocation | Pending | — |
+| M06.14 | Section allocation | Partial | Optional initial placement during enrolment. Allocation policies, transfers and capacity controls remain open. |
 | M06.15 | Academic plans | Pending | — |
 | M06.16 | Course completion | Pending | — |
 | M06.17 | Academic monitoring | Pending | — |
@@ -757,8 +757,8 @@ The IDs below track the individual functional requirements in the 38 modules of 
 
 | Area | Evidence | Open acceptance criteria |
 | --- | --- | --- |
-| Tenant isolation | Scoped directory and role tests; PostgreSQL RLS on new tenant business tables | RLS coverage for remaining domains; offboarding, retention, custom branding and subscriptions |
-| Identity | Local session and signed OIDC verification tests | Live provider federation; default authority catalog; ABAC, recovery and lifecycle |
+| Tenant isolation | Scoped directory and role tests and PostgreSQL RLS on tenant business tables | RLS coverage for remaining domains, offboarding, retention, custom branding and subscriptions |
+| Identity | Local session and signed OIDC verification tests | Live provider federation, default authority catalog, ABAC, recovery and lifecycle |
 | Governance | Versioned sequential review, history and independent reviewer checks | Delegation, financial limits, conditional/parallel routing, SLAs and notifying workers |
 | Audit | Per-group chain, append-only trigger, transactional writes and verification | External anchoring, privacy retention and security event operations |
 | Reporting | Database-driven counts and lists, scoped search and drill-in navigation | Configurable KPI, scheduled reporting and exports |

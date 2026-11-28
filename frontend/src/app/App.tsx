@@ -118,6 +118,7 @@ function Sessions({ dark, toggleTheme }: { dark: boolean; toggleTheme: () => voi
       <Route element={<Shell selectRole={setSelected} dark={dark} toggleTheme={toggleTheme} signOut={signOut} />}>
         <Route index element={session.platform ? <Platform /> : <Overview />} />
         <Route path="/directory" element={<Permissions permission="directory.read"><Directory /></Permissions>} />
+        <Route path="/academics" element={<Permissions permission="directory.read"><Directory academic /></Permissions>} />
         <Route path="/access" element={<Permissions permission="access.manage" groupOnly><AccessPage /></Permissions>} />
         <Route path="/audit" element={<Permissions permission="audit.read" groupOnly><AuditPage /></Permissions>} />
         <Route path="/approvals" element={<Permissions permission="approval.read" institutionLevel><Approvals /></Permissions>} />

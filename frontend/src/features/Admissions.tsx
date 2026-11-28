@@ -8,7 +8,7 @@ import {
   Empty, Field, FormDialog, PageHeading, Pagination, QueryView, SearchField, SelectField, StatusPill, formatDate, formText,
 } from '../components/ui';
 import { params } from '../services/api';
-import type { Application, Page, Student } from '../services/types';
+import type { Application, Named, Page, Student } from '../services/types';
 import { InstitutionField } from './Approvals';
 
 const pipeline = [
@@ -89,6 +89,17 @@ function transitions(status: string, canSubmit: boolean): Action[] {
   return [];
 }
 
+function PlacementField({ institution }: { institution: string }) {
+  const [q, setQ] = useState('');
+  const sections = useGroupQuery<Named[]>(`/admissions/section-choices${params({ institution, q })}`);
+  return <>
+    <SearchField label="Find a section by name, year or program" value={q} onChange={setQ} />
+    <SelectField name="initial_section_id" label="Initial section" options={sections.data ?? []}
+      placeholder="Unassigned" helperText={sections.isError ? 'The section list could not be loaded.' :
+        'Optional. Only active sections in this institution are available.'} />
+  </>;
+}
+
 export function ApplicationRecord() {
   const { applicationId } = useParams();
   const canWrite = useCan('admissions.write');
@@ -119,10 +130,14 @@ export function ApplicationRecord() {
     {action && action !== 'edit' && <FormDialog title={actions[action].label} submitLabel="Confirm" close={() => setAction(undefined)}
       submit={(form) => action === 'enroll' ? write(`/admissions/${item.id}/enrollment`, 'POST', {
         registration_number: formText(form, 'registration_number'), version: item.version,
+        initial_section_id: formText(form, 'initial_section_id') || null,
       }) : write(`/admissions/${item.id}/transitions`, 'POST', { action, version: item.version })}>
       <p>{actions[action].text}</p>
-      {action === 'enroll' && <Field label="Registration number" name="registration_number" required
-        slotProps={{ htmlInput: { minLength: 3, maxLength: 40 } }} />}
+      {action === 'enroll' && <>
+        <Field label="Registration number" name="registration_number" required
+          slotProps={{ htmlInput: { minLength: 3, maxLength: 40 } }} />
+        <PlacementField institution={item.institution_id} />
+      </>}
     </FormDialog>}
   </>}</QueryView>;
 }
@@ -144,10 +159,10 @@ export function Students({ initialSearch }: { initialSearch: string }) {
       </div>
       <QueryView query={records}>{(data) => <>
         {data.items.length ? <div className="table-wrap"><table>
-          <thead><tr><th>Registration number</th><th>Student</th><th>Institution</th><th>Intake</th><th>Enrolled</th></tr></thead>
+          <thead><tr><th>Registration number</th><th>Student</th><th>Institution</th><th>Intake</th><th>Initial section</th><th>Enrolled</th></tr></thead>
           <tbody>{data.items.map((item) => <tr key={item.id}>
             <td><strong>{item.registration_number}</strong></td><td>{item.name}</td>
-            <td>{item.institution_name}</td><td>{item.intake}</td><td>{formatDate(item.enrolled_at)}</td>
+            <td>{item.institution_name}</td><td>{item.intake}</td><td>{item.initial_section_name ?? 'Unassigned'}</td><td>{formatDate(item.enrolled_at)}</td>
           </tr>)}</tbody>
         </table></div> : <Empty title="No student records found" />}
         <Pagination offset={offset} hasMore={data.has_more} onChange={setOffset} />

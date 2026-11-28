@@ -54,7 +54,7 @@ export function StatusPill({ status }: { status: string }) {
 
 export function formatDate(value: string, short = false) {
   return new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric', month: 'short', ...(short ? {} : { year: 'numeric' }),
+    day: 'numeric', month: 'short', ...(value.length === 10 ? { timeZone: 'UTC' } : {}), ...(short ? {} : { year: 'numeric' }),
   }).format(new Date(value));
 }
 

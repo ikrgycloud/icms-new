@@ -10,6 +10,7 @@ flowchart LR
     API --> Identity[Identity and scope]
     Identity --> Directory[Organization directory]
     Identity --> Governance[Approvals]
+    Directory --> Academics[Academic structure and courses]
     Identity --> Admissions[Admissions and student records]
     Governance --> Admissions
     Directory --> Audit[Tenant audit ledger]
@@ -20,6 +21,7 @@ flowchart LR
     Directory --> DB
     Identity --> DB
     Governance --> DB
+    Academics --> DB
     Admissions --> DB
 ```
 
@@ -29,7 +31,8 @@ flowchart LR
 | Directory | Group, institution, campus, optional school, department and program relationships |
 | Identity | Local sessions, OIDC subject binding, tenant roles and dated role assignments |
 | Governance | Immutable template revisions, sequential institution-scoped requests and decision history |
-| Admissions | Application state machine, governance link and atomic enrolment |
+| Academics | Program regulations, calendar bounds, semesters, sections and a credit-bearing course catalog |
+| Admissions | Application state machine, governance link, atomic enrolment and optional initial section |
 | Audit | Per-tenant sequence, hash chain, scoped inspection and verification |
 | Web workspace | Route-level features, Material UI, TanStack Query, form validation and scoped navigation |
 

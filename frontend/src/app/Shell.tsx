@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { CircularProgress, Drawer, IconButton, MenuItem, Select, Tooltip, Button, Alert } from '@mui/material';
+import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 import GridViewOutlined from '@mui/icons-material/GridViewOutlined';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
 import SupervisorAccountOutlined from '@mui/icons-material/SupervisorAccountOutlined';
@@ -25,6 +26,7 @@ import type { Overview } from '../services/types';
 const groupLinks = [
   { path: '/', key: 'overview', Icon: GridViewOutlined, permission: '' },
   { path: '/directory', key: 'directory', Icon: AccountTreeOutlined, permission: 'directory.read' },
+  { path: '/academics', key: 'academics', Icon: CalendarMonthOutlined, permission: 'directory.read' },
   { path: '/admissions', key: 'admissions', Icon: HowToRegOutlined, permission: 'admissions.read' },
   { path: '/students', key: 'students', Icon: PeopleAltOutlined, permission: 'student.read' },
   { path: '/approvals', key: 'approvals', Icon: FactCheckOutlined, permission: 'approval.read' },

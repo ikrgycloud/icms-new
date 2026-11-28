@@ -8,6 +8,7 @@ void i18next.use(initReactI18next).init({
     'en-IN': { translation: {
       overview: 'Overview',
       directory: 'Organization directory',
+      academics: 'Academic structure',
       access: 'Users & roles',
       approvals: 'Approvals',
       admissions: 'Admissions',

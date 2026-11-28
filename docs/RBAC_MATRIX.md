@@ -6,7 +6,7 @@
 | Read directory and counts | Platform group list | Own group | `directory.read` within assigned scope |
 | Create and edit directory | Platform group only | Own group | `directory.write` within assigned scope |
 | Suspend an organization | Group level | Descendants | `directory.write` at an ancestor |
-| Create accounts, roles and assignments | Initial administrators | Own group | `access.manage` at group scope; permission subset enforced |
+| Create accounts, roles and assignments | Initial administrators | Own group | `access.manage` at group scope, with delegation limited to the actor's permissions |
 | Suspend or reactivate group members | — | Yes | — |
 | Read audit ledger and verify | — | Own group | `audit.read` at group scope |
 | Publish approval templates | — | Own group | `approval.configure` at group scope |

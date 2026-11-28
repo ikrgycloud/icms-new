@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from backend.app.academics.models import AcademicYear, Course, Regulation, Section, Semester
 from backend.app.directory.models import Campus, Department, Group, Institution, Program, School
 
 
@@ -15,6 +16,11 @@ class Kind(StrEnum):
     SCHOOL = "school"
     DEPARTMENT = "department"
     PROGRAM = "program"
+    REGULATION = "regulation"
+    YEAR = "academic-year"
+    SEMESTER = "semester"
+    SECTION = "section"
+    COURSE = "course"
 
 
 @dataclass(frozen=True)
@@ -32,6 +38,11 @@ CATALOG = {
     Kind.SCHOOL: Registry(School, Kind.CAMPUS, "campus_id"),
     Kind.DEPARTMENT: Registry(Department, Kind.CAMPUS, "campus_id", ("school_id",)),
     Kind.PROGRAM: Registry(Program, Kind.DEPARTMENT, "department_id"),
+    Kind.REGULATION: Registry(Regulation, Kind.PROGRAM, "program_id"),
+    Kind.YEAR: Registry(AcademicYear, Kind.REGULATION, "regulation_id", ("starts_on", "ends_on")),
+    Kind.SEMESTER: Registry(Semester, Kind.YEAR, "academic_year_id", ("starts_on", "ends_on")),
+    Kind.SECTION: Registry(Section, Kind.SEMESTER, "semester_id"),
+    Kind.COURSE: Registry(Course, Kind.PROGRAM, "program_id", ("code", "credits")),
 }
 
 

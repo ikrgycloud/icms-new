@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 
 from backend.app.admissions.models import Application, Student
 from backend.app.audit.models import AuditEntry
@@ -26,7 +26,14 @@ from backend.app.directory.schemas import (
     RegistryPage,
     Status,
 )
-from backend.app.directory.service import institution_id, page, to_item, validates_fields, versioned_update
+from backend.app.directory.service import (
+    audit_values,
+    institution_id,
+    page,
+    to_item,
+    validates_fields,
+    versioned_update,
+)
 from backend.app.governance.models import Approval
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor
@@ -89,8 +96,8 @@ def tenant_overview(group_id: str, actor: CurrentActor, session: Database):
     group = lookup(session, Kind.GROUP, group_id, group_id)[0]
     result = {"group": to_item((group,)), "directory": {}, "activity": [], "operations": {}}
     if Permission.DIRECTORY_READ in access.permissions:
-        for kind in CATALOG:
-            if kind != Kind.GROUP and access.scope_kind in ancestry(kind):
+        for kind in (Kind.INSTITUTION, Kind.CAMPUS, Kind.SCHOOL, Kind.DEPARTMENT, Kind.PROGRAM):
+            if access.scope_kind in ancestry(kind):
                 query = scope_filter(path_query(kind, group_id), kind, access.scope_kind, access.scope_id)
                 model = CATALOG[kind].model
                 active_filter = [CATALOG[node].model.active.is_(True) for node in ancestry(kind)]
@@ -135,6 +142,7 @@ def directory(
     parent_id: str | None = None,
     institution: str | None = None,
     campus: str | None = None,
+    year: str | None = None,
     q: Search = "",
     status: Status | None = None,
     offset: Offset = 0,
@@ -146,15 +154,21 @@ def directory(
         raise HTTPException(404, "Select an organization type below group level")
     spec = CATALOG[kind]
     query = scope_filter(path_query(kind, group_id), kind, access.scope_kind, access.scope_id)
-    query = query.where(spec.model.name.icontains(q, autoescape=True))
+    matches = spec.model.name.icontains(q, autoescape=True)
+    if kind == Kind.COURSE:
+        matches |= spec.model.code.icontains(q, autoescape=True)
+    query = query.where(matches)
     if parent_id:
         query = query.where(getattr(spec.model, spec.parent_column) == parent_id)
     if institution:
         query = scope_filter(query, kind, Kind.INSTITUTION, institution)
     if campus:
         query = scope_filter(query, kind, Kind.CAMPUS, campus)
+    if year:
+        query = scope_filter(query, kind, Kind.YEAR, year)
     if status:
-        query = query.where(spec.model.active.is_(status == "active"))
+        active_path = and_(*(CATALOG[node].model.active.is_(True) for node in ancestry(kind)))
+        query = query.where(active_path if status == "active" else ~active_path)
     return page(session, query, spec.model, offset, limit, descending)
 
 
@@ -178,7 +192,7 @@ def create_record(
     authorize_path(parent, access.scope_kind, access.scope_id)
     require_active(parent)
     values = body.model_dump(exclude_unset=True, exclude={"parent_id"})
-    validates_fields(session, kind, group_id, parent_id, values)
+    validates_fields(session, kind, group_id, parent, values)
     row = spec.model(id=uid(), **{spec.parent_column: parent_id}, **values)
     session.add(row)
     path = (row, *parent)
@@ -189,7 +203,7 @@ def create_record(
         f"{kind}.created",
         row.id,
         institution_id=institution_id(path),
-        data={"name": row.name},
+        data=audit_values(values),
     )
     commit(session)
     return to_item(path)
@@ -220,7 +234,7 @@ def change_record(body, group_id, kind, record_id, actor, session, request, path
     path = path if path is not None else lookup(session, kind, group_id, record_id)
     require_active(path[1:])
     values = body.model_dump(exclude_unset=True, exclude={"version"})
-    validates_fields(session, kind, group_id, path[1].id if len(path) > 1 else None, values)
+    validates_fields(session, kind, group_id, path[1:], values, current=path[0])
     if path[0].version != body.version:
         raise HTTPException(409, "This record changed. Reload it and try again")
     before = {field: getattr(path[0], field) for field in values}
@@ -234,9 +248,11 @@ def change_record(body, group_id, kind, record_id, actor, session, request, path
         f"{kind}.updated",
         record_id,
         institution_id=institution_id(path),
-        data={"before": before, "after": values},
+        data={"before": audit_values(before), "after": audit_values(values)},
     )
     result = to_item(path) | values | {"version": body.version + 1}
+    if "active" in values:
+        result["effective_active"] = values["active"] and all(node.active for node in path[1:])
     commit(session)
     return result
 

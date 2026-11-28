@@ -1,6 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 
+from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from backend.app.admissions.models import Student
+from backend.app.core.database import set_tenant
 from backend.tests.conftest import checked
+from backend.tests.test_academics import academic_hierarchy
 
 WRITER = [
     "directory.read",
@@ -14,10 +21,37 @@ CHECKER = ["approval.read", "approval.decide", "admissions.read"]
 
 
 def test_admission_pipeline_and_role_specific_review(icms):
-    root, _ = icms.group("Education Group", "group-owner")
+    root, group_id = icms.group("Education Group", "group-owner")
     with icms.client("group-owner") as manager:
         main = checked(manager.post(f"{root}/directory/institution", json={"name": "Main"}), 201)
         branch = checked(manager.post(f"{root}/directory/institution", json={"name": "Branch"}), 201)
+        sections = []
+        for institution in (main, branch):
+            year = academic_hierarchy(manager, root, institution)["year"]
+            term = checked(
+                manager.post(
+                    f"{root}/directory/semester",
+                    json={
+                        "parent_id": year["id"],
+                        "name": "Semester 1",
+                        "starts_on": "2026-07-01",
+                        "ends_on": "2026-12-18",
+                    },
+                ),
+                201,
+            )
+            sections.append(
+                checked(
+                    manager.post(
+                        f"{root}/directory/section",
+                        json={
+                            "parent_id": term["id"],
+                            "name": "Section A",
+                        },
+                    ),
+                    201,
+                )
+            )
         icms.member(manager, root, "applicant-maker", WRITER + ["approval.decide"], "institution", main["id"])
         _, checker_role, _ = icms.member(manager, root, "checker-user", CHECKER, "institution", main["id"])
         icms.member(manager, root, "branch-review", CHECKER, "institution", branch["id"])
@@ -105,8 +139,34 @@ def test_admission_pipeline_and_role_specific_review(icms):
                 version = checked(maker.get(case))["version"]
                 checked(maker.post(f"{case}/transitions", json={"action": action, "version": version}), 204)
             enrollment = {"registration_number": "std-2601", "version": checked(maker.get(case))["version"]}
+            choices = checked(maker.get(f"{root}/admissions/section-choices?institution={main['id']}"))
+            assert [choice["id"] for choice in choices] == [sections[0]["id"]]
+            checked(
+                maker.post(
+                    f"{case}/enrollment",
+                    json=enrollment
+                    | {
+                        "initial_section_id": sections[1]["id"],
+                    },
+                ),
+                404,
+            )
+            enrollment["initial_section_id"] = sections[0]["id"]
             student = checked(maker.post(f"{case}/enrollment", json=enrollment))
             assert student["registration_number"] == "STD-2601"
+            assert student["initial_section_name"] == "Section A"
+            with Session(icms.app.state.engine) as db:
+                set_tenant(db, group_id)
+                try:
+                    db.execute(
+                        update(Student)
+                        .where(Student.id == student["id"])
+                        .values(initial_section_id=sections[1]["id"])
+                    )
+                except IntegrityError:
+                    db.rollback()
+                else:
+                    raise AssertionError("The database allowed placement at another institution")
             assert checked(maker.post(f"{case}/enrollment", json=enrollment))["id"] == student["id"]
             assert checked(maker.get(f"{root}/students?q=std-2601"))["items"] == [student]
             checked(

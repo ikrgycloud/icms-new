@@ -1,4 +1,6 @@
-from typing import Literal, Self
+from datetime import date
+from decimal import Decimal
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -9,11 +11,19 @@ class NameInput(BaseModel):
     name: str = Field(min_length=1, max_length=200)
 
 
+CourseCode = Annotated[str, Field(min_length=1, max_length=30, pattern=r"^[A-Za-z0-9][A-Za-z0-9-]*$")]
+Credits = Annotated[Decimal, Field(ge=0, max_digits=6, decimal_places=2)]
+
+
 class DirectoryCreate(NameInput):
     parent_id: str | None = Field(default=None, min_length=36, max_length=36)
     city: str | None = Field(default=None, min_length=1, max_length=120)
     category: str | None = Field(default=None, min_length=1, max_length=60)
     school_id: str | None = Field(default=None, min_length=36, max_length=36)
+    starts_on: date | None = None
+    ends_on: date | None = None
+    code: CourseCode | None = None
+    credits: Credits | None = None
 
 
 class DirectoryUpdate(BaseModel):
@@ -25,6 +35,10 @@ class DirectoryUpdate(BaseModel):
     city: str | None = Field(default=None, min_length=1, max_length=120)
     category: str | None = Field(default=None, min_length=1, max_length=60)
     school_id: str | None = Field(default=None, min_length=36, max_length=36)
+    starts_on: date | None = None
+    ends_on: date | None = None
+    code: CourseCode | None = None
+    credits: Credits | None = None
 
     @model_validator(mode="after")
     def validate_change(self) -> Self:
@@ -40,14 +54,20 @@ class RegistryItem(BaseModel):
     id: str
     name: str
     active: bool
+    effective_active: bool
     version: int
     parent_id: str | None
     parent_name: str | None
+    ancestor_names: list[str]
     institution_id: str | None
     campus_id: str | None
     category: str | None
     city: str | None
     school_id: str | None
+    starts_on: date | None
+    ends_on: date | None
+    code: str | None
+    credits: Decimal | None
 
 
 class RegistryPage(BaseModel):

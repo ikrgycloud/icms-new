@@ -9,10 +9,11 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET /groups`, `POST /platform/groups` | List allowed groups or provision a group |
 | `PATCH /platform/groups/{id}`, `POST /platform/groups/{id}/administrators` | Manage group status and provision a group administrator |
 | `GET /groups/{id}/overview` | Counts and activity in the active scope |
-| `GET, POST /groups/{id}/directory/{kind}`, `PATCH .../{record_id}` | Browse and edit directory records |
+| `GET, POST /groups/{id}/directory/{kind}`, `PATCH .../{record_id}` | Browse and edit directory and academic records |
 | `/groups/{id}/access` | Read role registry and manage accounts and assignments |
 | `/groups/{id}/approvals` | Read requests, publish templates, submit and decide |
 | `/groups/{id}/admissions` | List or create cases, edit drafts, transition and enrol |
+| `GET /groups/{id}/admissions/section-choices` | Find active sections at an authorized institution for initial placement |
 | `GET /groups/{id}/students` | Search and page through scoped student records |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 

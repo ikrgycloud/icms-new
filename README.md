@@ -1,6 +1,6 @@
 # ICMS Enterprise
 
-ICMS Enterprise is an education ERP in development by IKRGY Infotech Pvt Ltd. This milestone connects tenant administration, an organization directory, scoped roles, approval decisions, and a staff-operated admissions workflow through student enrolment. See [development status](DEVELOPMENT_STATUS.md) for the implementation boundary.
+ICMS Enterprise is an education ERP in development by IKRGY Infotech Pvt Ltd. This milestone connects tenant administration, a scoped organization and academic catalog, approval decisions, and a staff-operated admissions workflow through enrolment and initial section placement. See [development status](DEVELOPMENT_STATUS.md) for the implementation boundary.
 
 ## Local PostgreSQL and web workspace
 

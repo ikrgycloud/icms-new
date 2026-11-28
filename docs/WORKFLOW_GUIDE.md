@@ -17,7 +17,7 @@ stateDiagram-v2
     InReview --> Approved: Final approval
     Approved --> Offered: Record offer
     Offered --> Accepted: Record acceptance
-    Accepted --> Enrolled: Assign registration number
+    Accepted --> Enrolled: Assign registration number and optional section
     Draft --> Withdrawn: Withdraw
     Approved --> Withdrawn: Withdraw
     Offered --> Withdrawn: Withdraw

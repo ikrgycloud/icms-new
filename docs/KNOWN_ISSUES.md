@@ -2,7 +2,8 @@
 
 | Area | Current limit |
 | --- | --- |
-| Organization | Regulation, academic year, semester and section records, shared services, subscriptions and retention remain pending. Legacy audit history predates ledger verification. |
+| Organization | Shared services, subscriptions, branding and retention remain pending. Legacy audit history predates ledger verification. |
+| Academics | Regulation, year, term, section and course registries are implemented. Curriculum versions, prerequisites, offerings, registration and rollover remain pending. |
 | Identity | The default catalog, live OIDC provider acceptance, delegated admin reviews, password reset and external session revocation remain pending. |
 | Governance | Sequential approvals are implemented. Conditional and parallel routing, SLAs, delegation, financial limits and notifications remain pending. |
 | Admissions and student lifecycle | The staff-facing flow records offers and acceptance. Public applicant portal, merit lists, fees, seat allocation, academic registration and later student lifecycle remain pending. |

@@ -2,7 +2,7 @@
 
 Tenant and organizational scope are resolved from the authenticated account and a single assigned role. Cross-group lookups are filtered by trusted group ID. Institution approval, admission and student records additionally filter by the issuer's active institutional assignment. Custom access managers can grant permissions within their own active role. Platform administrators provision tenants and owners through a separate API and receive platform counts. Tenant operational data requires a tenant account.
 
-PostgreSQL forces row-level policies on the access, audit, governance, admissions and student tables. The application sets the tenant identifier inside its request transaction after checking the user and path. Composite foreign keys keep business associations within a tenant. Directory tables inherited from the foundation use server-side ancestry checks.
+PostgreSQL forces row-level policies on the access, audit, governance, admissions, student and academic tables. The application sets the tenant identifier inside its request transaction after checking the user and path. Composite foreign keys keep business associations within a tenant. Directory tables inherited from the foundation use server-side ancestry checks.
 
 Local authentication uses Argon2id and a random, revocable 8-hour session. The API stores a SHA-256 token digest and sends an HTTP-only, SameSite Strict cookie with Secure set on HTTPS. Origin checks protect cookie-authenticated mutations. PostgreSQL and SQLite maintain atomic account and source-IP login budgets. The original HTTP Basic endpoints are available through the local compatibility entry point.
 

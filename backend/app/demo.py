@@ -4,12 +4,16 @@ import argparse
 import json
 import os
 import secrets
+from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.requests import Request
 
+from backend.app.academics.models import AcademicYear, Course, Regulation, Section, Semester
+from backend.app.academics.placement import active_section_choices
 from backend.app.admissions.models import Application, Student
 from backend.app.audit.service import record
 from backend.app.cli import require_migrations
@@ -45,6 +49,49 @@ def create_account(session, credentials, username, role, group_id=None):
     return row
 
 
+def sample_academics(session, program):
+    regulation = Regulation(id=uid(), program_id=program.id, name="2026 Academic Regulations")
+    session.add(regulation)
+    session.flush()
+    year = AcademicYear(
+        id=uid(),
+        regulation_id=regulation.id,
+        name="2026–27",
+        starts_on=date(2026, 7, 1),
+        ends_on=date(2027, 6, 30),
+    )
+    session.add(year)
+    session.flush()
+    term = Semester(
+        id=uid(),
+        academic_year_id=year.id,
+        name="Semester 1",
+        starts_on=date(2026, 7, 1),
+        ends_on=date(2026, 12, 18),
+    )
+    session.add(term)
+    session.flush()
+    session.add_all(
+        [
+            Section(id=uid(), semester_id=term.id, name="Section A"),
+            Course(
+                id=uid(),
+                program_id=program.id,
+                name="Programming Foundations",
+                code="CS101",
+                credits=Decimal("4.00"),
+            ),
+            Course(
+                id=uid(),
+                program_id=program.id,
+                name="Applied Mathematics",
+                code="MA101",
+                credits=Decimal("3.50"),
+            ),
+        ]
+    )
+
+
 def sample_campuses(session, request, actor, group, institution):
     campus = Campus(
         id=uid(), institution_id=institution.id, name=f"{institution.city} Main Campus", city=institution.city
@@ -61,7 +108,11 @@ def sample_campuses(session, request, actor, group, institution):
         department = Department(id=uid(), campus_id=campus.id, school_id=school.id, name=name)
         session.add(department)
         session.flush()
-        session.add_all(Program(id=uid(), department_id=department.id, name=degree) for degree in degrees)
+        programs = [Program(id=uid(), department_id=department.id, name=degree) for degree in degrees]
+        session.add_all(programs)
+        if "BCA" in degrees:
+            session.flush()
+            sample_academics(session, next(program for program in programs if program.name == "BCA"))
     record(
         session,
         request,
@@ -133,6 +184,7 @@ def sample_admissions(session, request, credentials, group, institution, prefix)
     )
     session.add_all([template, facilities])
     session.flush()
+    initial_section = active_section_choices(session, group.id, institution.id, "")[0]["id"]
     for index, (name, status) in enumerate(
         [("Aanya Rao", "enrolled"), ("Dev Malik", "in_review"), ("Meera Sen", "draft")], 1
     ):
@@ -188,6 +240,7 @@ def sample_admissions(session, request, credentials, group, institution, prefix)
                     institution_id=institution.id,
                     application_id=case_id,
                     registration_number=f"{prefix.upper()}-26001",
+                    initial_section_id=initial_section,
                 )
             )
             record(

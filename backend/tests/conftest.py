@@ -1,4 +1,5 @@
 import os
+import secrets
 from dataclasses import dataclass
 from uuid import uuid4
 
@@ -15,7 +16,7 @@ from backend.app.identity.models import User
 from backend.app.identity.session import ph
 from backend.app.main import make_app
 
-ADMIN_PASSWORD = "synthetic-test-password-01"
+ADMIN_PASSWORD = secrets.token_urlsafe(24)
 ORIGIN = {"Origin": "http://testserver"}
 API = "/api/v1"
 

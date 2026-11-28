@@ -7,9 +7,10 @@ The backend suite runs against disposable SQLite databases. When `ICMS_TEST_POST
 | Original API regression | Group and hierarchy isolation, foreign parent rejection and duplicates |
 | Migrated API | Timed and revoked grants, role switching, origin checks, stale writes, suspended parents, audit chain concurrency and append-only triggers |
 | Admissions and decisions | Maker-checker, institution isolation, template versions, concurrent decision conflict and idempotent enrolment |
+| Academic catalog | Scoped access, credit precision, course codes, year and semester concurrency, and institution-checked placement |
 | Migration and identity | Original data adoption, Alembic schema consistency and signed OIDC claim verification |
 | Vitest | Scope-based directory navigation and query encoding |
-| Playwright | Platform group provisioning, directory create/search, audit verification, mobile navigation, and a cross-role admissions flow |
+| Playwright | Platform group provisioning, directory create/search, audit verification, mobile navigation, role assignment, academic catalog and calendar, and a cross-role admissions and placement flow |
 
 Run the browser suite using `scripts/test-browser.sh` after building the frontend. It starts a disposable SQLite-backed app and uses generated synthetic accounts. Set `ICMS_CHROMIUM_PATH` to use a compatible installed Chromium instead of Playwright's downloaded browser. GitHub Actions defines the build, lint, API and browser checks. CI run results are separate from locally executed checks.
 

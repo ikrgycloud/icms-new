@@ -1,6 +1,14 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKeyConstraint, Index, String, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.app.core.database import Base, utcnow
@@ -57,5 +65,8 @@ class Student(Base):
     group_id: Mapped[str] = mapped_column(String(36))
     institution_id: Mapped[str] = mapped_column(String(36))
     application_id: Mapped[str] = mapped_column(String(36))
+    initial_section_id: Mapped[str | None] = mapped_column(
+        ForeignKey("academic_sections.id", name="fk_student_initial_section"), index=True
+    )
     registration_number: Mapped[str] = mapped_column(String(40))
     enrolled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

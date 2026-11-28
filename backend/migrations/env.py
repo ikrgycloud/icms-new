@@ -4,6 +4,7 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 # Import the models into the shared metadata without starting the application.
+from backend.app.academics import models as academic_models
 from backend.app.admissions import models as admissions_models
 from backend.app.audit import models as audit_models
 from backend.app.core.database import Base
@@ -11,6 +12,7 @@ from backend.app.directory import models as directory_models
 from backend.app.governance import models as governance_models
 from backend.app.identity import models as identity_models
 
+assert academic_models.Section.metadata is Base.metadata
 assert admissions_models.Application.metadata is governance_models.Approval.metadata is Base.metadata
 assert audit_models.AuditEntry.metadata is directory_models.Group.metadata is identity_models.User.metadata
 url = os.getenv("DATABASE_URL", "sqlite:///icms.db")
