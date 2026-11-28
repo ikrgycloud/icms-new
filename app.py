@@ -101,6 +101,8 @@ def make_app(database_url: str):
     def institutions(group_id: str, user: User = Depends(actor), s: Session = Depends(db)):
         group_access(group_id,user)
         return [{'id':i.id,'name':i.name} for i in s.scalars(select(Institution).where(Institution.group_id==group_id).order_by(Institution.name).limit(100))]
+    from organization import register
+    register(app, db, actor, group_access, audit, commit)
     return app
 
 app=make_app(os.getenv('DATABASE_URL','sqlite:///icms.db'))
