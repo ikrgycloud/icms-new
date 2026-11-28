@@ -78,4 +78,9 @@ Percentages use **verified functional requirements ÷ functional requirements li
 
 Implement versioned curricula and course offerings against regulations, academic years and sections. Use the offerings to connect intake and enrollment to course registration. Expand governance with conditional routing, delegation and notifications before using approval decisions for finance or rollover. Run the SQLite, PostgreSQL and browser regressions as the academic model expands.
 
-Foundation source milestone `ae9d59dc05c6ef93bbb25696f0371ea982c1444e`. The academic source milestone is tracked in the branch history.
+| Source milestone | Git commit |
+| --- | --- |
+| Foundation milestone | `ae9d59dc05c6ef93bbb25696f0371ea982c1444e` |
+| Academic milestone | `b0ae3f6a49ece03b3832dff608b02a0dc7c98129` |
+
+Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.
