@@ -1,0 +1,60 @@
+name: icms-enterprise
+services:
+  database:
+    build:
+      context: .
+      dockerfile: infrastructure/postgres/Dockerfile
+    environment:
+      POSTGRES_DB: icms
+      POSTGRES_PASSWORD: ${ICMS_DB_ADMIN_PASSWORD:?Run scripts/local-db-env.sh first}
+      ICMS_DB_MIGRATOR_PASSWORD: ${ICMS_DB_MIGRATOR_PASSWORD:?Run scripts/local-db-env.sh first}
+      ICMS_DB_APP_PASSWORD: ${ICMS_DB_APP_PASSWORD:?Run scripts/local-db-env.sh first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U icms_app -d icms"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  migrate:
+    image: icms-enterprise-api:local
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://icms_migrator:${ICMS_DB_MIGRATOR_PASSWORD:?Run scripts/local-db-env.sh first}@database/icms
+    networks: [data]
+    depends_on:
+      database: { condition: service_healthy }
+  api:
+    image: icms-enterprise-api:local
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://icms_app:${ICMS_DB_APP_PASSWORD:?Run scripts/local-db-env.sh first}@database/icms
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [web, data]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health',timeout=2)"]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:${ICMS_WEB_PORT:-3000}:8080"
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [web]
+networks:
+  data:
+    internal: true
+  web: {}
+volumes:
+  postgres-data: {}

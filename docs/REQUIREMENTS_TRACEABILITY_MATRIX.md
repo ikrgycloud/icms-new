@@ -1,0 +1,766 @@
+# Requirements traceability matrix
+
+The IDs below track the individual functional requirements in the 38 modules of the ICMS Enterprise development brief. Verified means the listed operation has implemented and checked database, API, business policy, authorization and browser flows for its defined scope. Partial denotes an implemented subset or a remaining verification dependency. Pending denotes work that has not started in the target. Production acceptance gates are tracked separately.
+
+## 1. Platform administration
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M01.01 | Tenant provisioning | Verified | Platform provisioning and initial administrator. API and browser checks. |
+| M01.02 | Subscription plans | Pending | — |
+| M01.03 | Licensing | Pending | — |
+| M01.04 | Feature management | Pending | — |
+| M01.05 | Customer onboarding | Partial | Group and administrator provisioning. Subscription and offboarding remain open. |
+| M01.06 | Platform health dashboard | Pending | — |
+| M01.07 | Tenant usage analytics | Pending | — |
+| M01.08 | Support administration | Pending | — |
+| M01.09 | Configuration management | Pending | — |
+
+## 2. Educational group management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M02.01 | Group organizational structure | Partial | Group through program directory. Academic levels and organizational configuration remain open. |
+| M02.02 | Board management | Pending | — |
+| M02.03 | Institution management | Partial | Institution registry, search, edit and suspension. Bulk operations and configurable operations remain open. |
+| M02.04 | Group strategic planning | Pending | — |
+| M02.05 | Group policies | Pending | — |
+| M02.06 | Consolidated academic performance | Pending | — |
+| M02.07 | Consolidated financial performance | Pending | — |
+| M02.08 | Shared service management | Pending | — |
+| M02.09 | Institution comparison dashboards | Pending | — |
+
+## 3. Institution and campus management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M03.01 | Institutional profile | Partial | Name, category, city and status. Profile details and branding remain open. |
+| M03.02 | Campus management | Partial | Scoped campus creation, updates and status. Facilities and bulk operations remain open. |
+| M03.03 | Schools and faculties | Partial | Optional school on a campus with a same-campus department link. |
+| M03.04 | Departments | Partial | Scoped department records under a campus. Designations and operational policies remain open. |
+| M03.05 | Buildings | Pending | — |
+| M03.06 | Classrooms | Pending | — |
+| M03.07 | Laboratories | Pending | — |
+| M03.08 | Facilities | Pending | — |
+| M03.09 | Institutional branding | Pending | — |
+| M03.10 | Organizational designations | Pending | — |
+
+## 4. Admissions and CRM
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M04.01 | Admission campaigns | Pending | — |
+| M04.02 | Lead management | Pending | — |
+| M04.03 | Enquiries | Pending | — |
+| M04.04 | Prospect management | Pending | — |
+| M04.05 | Online applications | Partial | Staff create and edit drafts in the web workspace. Self-service submission remains open. |
+| M04.06 | Application fees | Pending | — |
+| M04.07 | Eligibility verification | Pending | — |
+| M04.08 | Document verification | Pending | — |
+| M04.09 | Entrance examinations | Pending | — |
+| M04.10 | Interviews | Pending | — |
+| M04.11 | Merit lists | Pending | — |
+| M04.12 | Counselling | Pending | — |
+| M04.13 | Seat allocation | Pending | — |
+| M04.14 | Reservation categories | Pending | — |
+| M04.15 | Admission offers | Partial | Staff record an approved application's offer. Automated generation and delivery remain open. |
+| M04.16 | Offer acceptance | Partial | Staff record the applicant's acceptance. Applicant self-service remains open. |
+| M04.17 | Admission cancellation | Partial | Staff can withdraw permitted applications before enrolment. Other cancellation rules remain open. |
+| M04.18 | Waitlists | Pending | — |
+| M04.19 | Enrollment conversion | Verified | Approved and accepted application creates one scoped student. API and browser checks. |
+| M04.20 | Applicant portal | Pending | — |
+| M04.21 | Admission analytics | Partial | Scoped application count and filtered list. Trend and conversion reporting remain open. |
+
+## 5. Student information system
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M05.01 | Student registration | Partial | Staff register accepting applicants. Standalone registration and related student data remain open. |
+| M05.02 | Unique student identity | Verified | Application-linked UUID and group-unique registration number. API checks. |
+| M05.03 | Personal profile | Partial | Student name, registration and intake. Profile management remains open. |
+| M05.04 | Guardian details | Pending | — |
+| M05.05 | Academic history | Pending | — |
+| M05.06 | Emergency contacts | Pending | — |
+| M05.07 | Student documents | Pending | — |
+| M05.08 | Scholarships | Pending | — |
+| M05.09 | Transfers | Pending | — |
+| M05.10 | Re-admission | Pending | — |
+| M05.11 | Course registration | Pending | — |
+| M05.12 | Student status history | Pending | — |
+| M05.13 | Student ID card | Pending | — |
+| M05.14 | Disciplinary records | Pending | — |
+| M05.15 | Graduation | Pending | — |
+| M05.16 | Alumni conversion | Pending | — |
+
+## 6. Academic management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M06.01 | Academic years | Pending | — |
+| M06.02 | Terms and semesters | Pending | — |
+| M06.03 | Academic regulations | Pending | — |
+| M06.04 | Academic calendars | Pending | — |
+| M06.05 | Programs | Partial | Program directory scoped to the department. Curriculum and regulations remain open. |
+| M06.06 | Courses and subjects | Pending | — |
+| M06.07 | Credits | Pending | — |
+| M06.08 | Curriculum | Pending | — |
+| M06.09 | Electives | Pending | — |
+| M06.10 | Prerequisites | Pending | — |
+| M06.11 | Course equivalency | Pending | — |
+| M06.12 | Course offerings | Pending | — |
+| M06.13 | Faculty allocations | Pending | — |
+| M06.14 | Section allocation | Pending | — |
+| M06.15 | Academic plans | Pending | — |
+| M06.16 | Course completion | Pending | — |
+| M06.17 | Academic monitoring | Pending | — |
+
+## 7. Academic progression and rollover
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M07.01 | Semester promotion | Pending | — |
+| M07.02 | Year promotion | Pending | — |
+| M07.03 | Credit-based progression | Pending | — |
+| M07.04 | Attendance-based eligibility | Pending | — |
+| M07.05 | Examination-based eligibility | Pending | — |
+| M07.06 | Backlog subjects | Pending | — |
+| M07.07 | Supplementary examinations | Pending | — |
+| M07.08 | Detention | Pending | — |
+| M07.09 | Suspension | Pending | — |
+| M07.10 | Reinstatement | Pending | — |
+| M07.11 | Absconded students | Pending | — |
+| M07.12 | Discontinued students | Pending | — |
+| M07.13 | Expired registration | Pending | — |
+| M07.14 | Readmission | Pending | — |
+| M07.15 | Graduation | Pending | — |
+| M07.16 | Transfer certificates | Pending | — |
+| M07.17 | Outstanding fee carry-forward | Pending | — |
+| M07.18 | Historical enrollment preservation | Pending | — |
+| M07.19 | Policy-based exceptional approvals | Pending | — |
+| M07.20 | Preview before rollover | Pending | — |
+| M07.21 | Approval before execution | Pending | — |
+| M07.22 | Idempotent bulk processing | Pending | — |
+| M07.23 | Reconciliation and controlled reversal | Pending | — |
+
+## 8. Timetable and scheduling
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M08.01 | Faculty availability | Pending | — |
+| M08.02 | Faculty workload | Pending | — |
+| M08.03 | Subject allocation | Pending | — |
+| M08.04 | Classroom allocation | Pending | — |
+| M08.05 | Laboratory scheduling | Pending | — |
+| M08.06 | Timetable generation | Pending | — |
+| M08.07 | Conflict detection | Pending | — |
+| M08.08 | Substitution management | Pending | — |
+| M08.09 | Academic timetable approvals | Pending | — |
+| M08.10 | Examination timetables | Pending | — |
+| M08.11 | Event calendars | Pending | — |
+| M08.12 | Holiday calendars | Pending | — |
+
+## 9. Attendance management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M09.01 | Student attendance | Pending | — |
+| M09.02 | Faculty attendance | Pending | — |
+| M09.03 | Staff attendance | Pending | — |
+| M09.04 | Period-wise attendance | Pending | — |
+| M09.05 | Daily attendance | Pending | — |
+| M09.06 | Bulk attendance | Pending | — |
+| M09.07 | QR-based attendance | Pending | — |
+| M09.08 | Biometric integration | Pending | — |
+| M09.09 | Attendance correction requests | Pending | — |
+| M09.10 | Approval workflows | Pending | — |
+| M09.11 | Attendance shortage | Pending | — |
+| M09.12 | Parent notifications | Pending | — |
+| M09.13 | Eligibility reports | Pending | — |
+
+## 10. Examination management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M10.01 | Examination configuration | Pending | — |
+| M10.02 | Examination registration | Pending | — |
+| M10.03 | Eligibility | Pending | — |
+| M10.04 | Examination fees | Pending | — |
+| M10.05 | Hall tickets | Pending | — |
+| M10.06 | Seating arrangements | Pending | — |
+| M10.07 | Invigilator allocation | Pending | — |
+| M10.08 | Question bank | Pending | — |
+| M10.09 | Internal assessments | Pending | — |
+| M10.10 | External examinations | Pending | — |
+| M10.11 | Practical examinations | Pending | — |
+| M10.12 | Marks entry | Pending | — |
+| M10.13 | Marks verification | Pending | — |
+| M10.14 | Moderation | Pending | — |
+| M10.15 | Grading | Pending | — |
+| M10.16 | SGPA and CGPA | Pending | — |
+| M10.17 | Result approval | Pending | — |
+| M10.18 | Result publishing | Pending | — |
+| M10.19 | Supplementary examinations | Pending | — |
+| M10.20 | Revaluation | Pending | — |
+| M10.21 | Malpractice management | Pending | — |
+| M10.22 | Transcripts | Pending | — |
+| M10.23 | Grade cards | Pending | — |
+| M10.24 | Academic certificates | Pending | — |
+
+## 11. Learning management system
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M11.01 | Course content | Pending | — |
+| M11.02 | Study materials | Pending | — |
+| M11.03 | Assignments | Pending | — |
+| M11.04 | Assignment submission | Pending | — |
+| M11.05 | Quizzes | Pending | — |
+| M11.06 | Online assessments | Pending | — |
+| M11.07 | Discussion forums | Pending | — |
+| M11.08 | Learning progress | Pending | — |
+| M11.09 | Faculty feedback | Pending | — |
+| M11.10 | Question banks | Pending | — |
+| M11.11 | Rubrics | Pending | — |
+| M11.12 | Video learning integration | Pending | — |
+| M11.13 | Moodle integration | Pending | — |
+| M11.14 | Canvas integration | Pending | — |
+| M11.15 | Learning analytics | Pending | — |
+
+## 12. Fee management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M12.01 | Fee structures | Pending | — |
+| M12.02 | Fee categories | Pending | — |
+| M12.03 | Academic fees | Pending | — |
+| M12.04 | Hostel fees | Pending | — |
+| M12.05 | Transportation fees | Pending | — |
+| M12.06 | Examination fees | Pending | — |
+| M12.07 | Instalments | Pending | — |
+| M12.08 | Scholarships | Pending | — |
+| M12.09 | Discounts | Pending | — |
+| M12.10 | Fee waivers | Pending | — |
+| M12.11 | Penalties | Pending | — |
+| M12.12 | Invoices | Pending | — |
+| M12.13 | Online payments | Pending | — |
+| M12.14 | Offline payments | Pending | — |
+| M12.15 | Receipts | Pending | — |
+| M12.16 | Refunds | Pending | — |
+| M12.17 | Outstanding balances | Pending | — |
+| M12.18 | Payment reconciliation | Pending | — |
+| M12.19 | Fee collection reports | Pending | — |
+| M12.20 | Financial clearance | Pending | — |
+
+## 13. Enterprise accounting and finance
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M13.01 | Chart of accounts | Pending | — |
+| M13.02 | General ledger | Pending | — |
+| M13.03 | Double-entry accounting | Pending | — |
+| M13.04 | Journal entries | Pending | — |
+| M13.05 | Accounts receivable | Pending | — |
+| M13.06 | Accounts payable | Pending | — |
+| M13.07 | Cash management | Pending | — |
+| M13.08 | Bank accounts | Pending | — |
+| M13.09 | Bank reconciliation | Pending | — |
+| M13.10 | Financial periods | Pending | — |
+| M13.11 | Financial year closure | Pending | — |
+| M13.12 | Trial balance | Pending | — |
+| M13.13 | Profit and loss or income and expenditure | Pending | — |
+| M13.14 | Balance sheet | Pending | — |
+| M13.15 | Cash flow | Pending | — |
+| M13.16 | Cost centers | Pending | — |
+| M13.17 | Institution budgets | Pending | — |
+| M13.18 | Group budgets | Pending | — |
+| M13.19 | Budget approval | Pending | — |
+| M13.20 | Expense management | Pending | — |
+| M13.21 | Vendor payments | Pending | — |
+| M13.22 | Audit schedules | Pending | — |
+| M13.23 | Consolidated financial statements | Pending | — |
+| M13.24 | Applicable tax configurations | Pending | — |
+
+## 14. HR and employee management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M14.01 | Manpower planning | Pending | — |
+| M14.02 | Recruitment requests | Pending | — |
+| M14.03 | Job vacancies | Pending | — |
+| M14.04 | Candidate management | Pending | — |
+| M14.05 | Interview scheduling | Pending | — |
+| M14.06 | Offer letters | Pending | — |
+| M14.07 | Employee onboarding | Pending | — |
+| M14.08 | Employee profiles | Pending | — |
+| M14.09 | Employment history | Pending | — |
+| M14.10 | Faculty qualifications | Pending | — |
+| M14.11 | Designations | Pending | — |
+| M14.12 | Transfers | Pending | — |
+| M14.13 | Promotions | Pending | — |
+| M14.14 | Leave policies | Pending | — |
+| M14.15 | Attendance | Pending | — |
+| M14.16 | Performance appraisal | Pending | — |
+| M14.17 | Training | Pending | — |
+| M14.18 | Disciplinary management | Pending | — |
+| M14.19 | Employee separation | Pending | — |
+| M14.20 | Experience certificates | Pending | — |
+| M14.21 | Relieving letters | Pending | — |
+
+## 15. Payroll management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M15.01 | Salary structures | Pending | — |
+| M15.02 | Earnings | Pending | — |
+| M15.03 | Deductions | Pending | — |
+| M15.04 | Allowances | Pending | — |
+| M15.05 | Overtime | Pending | — |
+| M15.06 | Loss of pay | Pending | — |
+| M15.07 | Loans | Pending | — |
+| M15.08 | Advances | Pending | — |
+| M15.09 | Arrears | Pending | — |
+| M15.10 | Bonus | Pending | — |
+| M15.11 | PF | Pending | — |
+| M15.12 | ESI | Pending | — |
+| M15.13 | Professional tax | Pending | — |
+| M15.14 | TDS | Pending | — |
+| M15.15 | Payroll processing | Pending | — |
+| M15.16 | Payroll approval | Pending | — |
+| M15.17 | Payslip generation | Pending | — |
+| M15.18 | Bank payment exports | Pending | — |
+| M15.19 | Payroll accounting | Pending | — |
+| M15.20 | Full and final settlement | Pending | — |
+| M15.21 | Statutory reports | Pending | — |
+
+## 16. Library management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M16.01 | Book catalogue | Pending | — |
+| M16.02 | ISBN management | Pending | — |
+| M16.03 | Authors and publishers | Pending | — |
+| M16.04 | Book accession | Pending | — |
+| M16.05 | Physical copies | Pending | — |
+| M16.06 | Membership | Pending | — |
+| M16.07 | Book issue | Pending | — |
+| M16.08 | Book return | Pending | — |
+| M16.09 | Renewal | Pending | — |
+| M16.10 | Reservation | Pending | — |
+| M16.11 | Fines | Pending | — |
+| M16.12 | Lost books | Pending | — |
+| M16.13 | Digital resources | Pending | — |
+| M16.14 | Journal subscriptions | Pending | — |
+| M16.15 | Stock verification | Pending | — |
+| M16.16 | Library analytics | Pending | — |
+
+## 17. Hostel management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M17.01 | Hostel buildings | Pending | — |
+| M17.02 | Room types | Pending | — |
+| M17.03 | Rooms | Pending | — |
+| M17.04 | Beds | Pending | — |
+| M17.05 | Student allocation | Pending | — |
+| M17.06 | Room transfers | Pending | — |
+| M17.07 | Hostel fees | Pending | — |
+| M17.08 | Mess management | Pending | — |
+| M17.09 | Visitor management | Pending | — |
+| M17.10 | Hostel attendance | Pending | — |
+| M17.11 | Leave and outing requests | Pending | — |
+| M17.12 | Maintenance | Pending | — |
+| M17.13 | Complaints | Pending | — |
+| M17.14 | Hostel occupancy reports | Pending | — |
+
+## 18. Transportation management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M18.01 | Vehicle management | Pending | — |
+| M18.02 | Driver management | Pending | — |
+| M18.03 | Routes | Pending | — |
+| M18.04 | Stops | Pending | — |
+| M18.05 | Student allocation | Pending | — |
+| M18.06 | Employee allocation | Pending | — |
+| M18.07 | Transport fees | Pending | — |
+| M18.08 | Vehicle maintenance | Pending | — |
+| M18.09 | Fuel management | Pending | — |
+| M18.10 | GPS integration | Pending | — |
+| M18.11 | Trip tracking | Pending | — |
+| M18.12 | Transportation safety | Pending | — |
+| M18.13 | Route profitability and cost reporting | Pending | — |
+
+## 19. Procurement management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M19.01 | Purchase requisitions | Pending | — |
+| M19.02 | Approval workflows | Pending | — |
+| M19.03 | Vendor registration | Pending | — |
+| M19.04 | Request for quotations | Pending | — |
+| M19.05 | Quotation comparison | Pending | — |
+| M19.06 | Purchase orders | Pending | — |
+| M19.07 | Goods receipts | Pending | — |
+| M19.08 | Quality inspection | Pending | — |
+| M19.09 | Vendor invoices | Pending | — |
+| M19.10 | Three-way matching | Pending | — |
+| M19.11 | Purchase returns | Pending | — |
+| M19.12 | Vendor payments | Pending | — |
+| M19.13 | Procurement analytics | Pending | — |
+
+## 20. Inventory management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M20.01 | Item master | Pending | — |
+| M20.02 | Categories | Pending | — |
+| M20.03 | Units of measurement | Pending | — |
+| M20.04 | Warehouses | Pending | — |
+| M20.05 | Stock receipts | Pending | — |
+| M20.06 | Stock issues | Pending | — |
+| M20.07 | Stock transfers | Pending | — |
+| M20.08 | Stock adjustments | Pending | — |
+| M20.09 | Batch tracking | Pending | — |
+| M20.10 | Expiry tracking | Pending | — |
+| M20.11 | Reorder levels | Pending | — |
+| M20.12 | Stock valuation | Pending | — |
+| M20.13 | Physical stock verification | Pending | — |
+
+## 21. Asset and facilities management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M21.01 | Asset register | Pending | — |
+| M21.02 | Asset allocation | Pending | — |
+| M21.03 | Asset tagging | Pending | — |
+| M21.04 | Asset transfers | Pending | — |
+| M21.05 | Depreciation | Pending | — |
+| M21.06 | Preventive maintenance | Pending | — |
+| M21.07 | Corrective maintenance | Pending | — |
+| M21.08 | AMC management | Pending | — |
+| M21.09 | Warranty management | Pending | — |
+| M21.10 | Asset disposal | Pending | — |
+| M21.11 | Classroom booking | Pending | — |
+| M21.12 | Laboratory booking | Pending | — |
+| M21.13 | Facility maintenance | Pending | — |
+
+## 22. Research management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M22.01 | Research projects | Pending | — |
+| M22.02 | Research proposals | Pending | — |
+| M22.03 | Research grants | Pending | — |
+| M22.04 | Funding agencies | Pending | — |
+| M22.05 | Grant approvals | Pending | — |
+| M22.06 | Grant utilization | Pending | — |
+| M22.07 | Publications | Pending | — |
+| M22.08 | Patents | Pending | — |
+| M22.09 | Research scholars | Pending | — |
+| M22.10 | Research supervision | Pending | — |
+| M22.11 | Research ethics approvals | Pending | — |
+| M22.12 | Research performance analytics | Pending | — |
+
+## 23. Training and placement management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M23.01 | Company registration | Pending | — |
+| M23.02 | Placement drives | Pending | — |
+| M23.03 | Job opportunities | Pending | — |
+| M23.04 | Student eligibility | Pending | — |
+| M23.05 | Student applications | Pending | — |
+| M23.06 | Interview schedules | Pending | — |
+| M23.07 | Assessments | Pending | — |
+| M23.08 | Offers | Pending | — |
+| M23.09 | Internship management | Pending | — |
+| M23.10 | Training programs | Pending | — |
+| M23.11 | Placement statistics | Pending | — |
+| M23.12 | Employer feedback | Pending | — |
+
+## 24. Accreditation and quality assurance
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M24.01 | IQAC management | Pending | — |
+| M24.02 | Outcome-Based Education | Pending | — |
+| M24.03 | Course Outcomes | Pending | — |
+| M24.04 | Program Outcomes | Pending | — |
+| M24.05 | Program Specific Outcomes | Pending | — |
+| M24.06 | CO-PO mapping | Pending | — |
+| M24.07 | Attainment calculations | Pending | — |
+| M24.08 | Curriculum quality | Pending | — |
+| M24.09 | Academic audits | Pending | — |
+| M24.10 | Corrective actions | Pending | — |
+| M24.11 | Continuous improvement | Pending | — |
+| M24.12 | NBA evidence management | Pending | — |
+| M24.13 | NAAC evidence management | Pending | — |
+| M24.14 | NIRF data collection | Pending | — |
+| M24.15 | Institutional performance indicators | Pending | — |
+| M24.16 | Accreditation reports | Pending | — |
+
+## 25. Alumni management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M25.01 | Alumni registration | Pending | — |
+| M25.02 | Alumni directory | Pending | — |
+| M25.03 | Alumni networking | Pending | — |
+| M25.04 | Events | Pending | — |
+| M25.05 | Mentoring | Pending | — |
+| M25.06 | Donations | Pending | — |
+| M25.07 | Alumni employment details | Pending | — |
+| M25.08 | Alumni surveys | Pending | — |
+| M25.09 | Alumni engagement reports | Pending | — |
+
+## 26. Student welfare and grievances
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M26.01 | Grievance submission | Pending | — |
+| M26.02 | Confidential grievances | Pending | — |
+| M26.03 | Assignment | Pending | — |
+| M26.04 | Investigation | Pending | — |
+| M26.05 | Resolution | Pending | — |
+| M26.06 | Escalation | Pending | — |
+| M26.07 | Counselling | Pending | — |
+| M26.08 | Mentoring | Pending | — |
+| M26.09 | Student disciplinary cases | Pending | — |
+| M26.10 | Student welfare programs | Pending | — |
+| M26.11 | Anti-ragging complaint workflows | Pending | — |
+| M26.12 | Committee management | Pending | — |
+
+## 27. Health, safety and security
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M27.01 | Campus clinic | Pending | — |
+| M27.02 | Medical appointments | Pending | — |
+| M27.03 | Emergency incidents | Pending | — |
+| M27.04 | Safety inspections | Pending | — |
+| M27.05 | Incident reporting | Pending | — |
+| M27.06 | Visitor passes | Pending | — |
+| M27.07 | Security incidents | Pending | — |
+| M27.08 | Emergency notifications | Pending | — |
+| M27.09 | Compliance checklists | Pending | — |
+
+## 28. Front office management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M28.01 | Reception | Pending | — |
+| M28.02 | Visitors | Pending | — |
+| M28.03 | Appointment scheduling | Pending | — |
+| M28.04 | Enquiry handling | Pending | — |
+| M28.05 | Incoming correspondence | Pending | — |
+| M28.06 | Outgoing correspondence | Pending | — |
+| M28.07 | Telephone directory | Pending | — |
+| M28.08 | Visitor badges | Pending | — |
+| M28.09 | Document dispatch | Pending | — |
+| M28.10 | Service requests | Pending | — |
+
+## 29. Communication and notifications
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M29.01 | Email | Pending | — |
+| M29.02 | SMS | Pending | — |
+| M29.03 | WhatsApp integration where authorized | Pending | — |
+| M29.04 | Push notifications | Pending | — |
+| M29.05 | In-app notifications | Pending | — |
+| M29.06 | Announcements | Pending | — |
+| M29.07 | Notification preferences | Pending | — |
+| M29.08 | Templates | Pending | — |
+| M29.09 | Scheduled notifications | Pending | — |
+| M29.10 | Delivery tracking | Pending | — |
+| M29.11 | Retries | Pending | — |
+| M29.12 | Dead-letter handling | Pending | — |
+| M29.13 | Duplicate prevention | Pending | — |
+| M29.14 | Notification history | Pending | — |
+
+## 30. Document management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M30.01 | Document upload | Pending | — |
+| M30.02 | Document categories | Pending | — |
+| M30.03 | Version control | Pending | — |
+| M30.04 | Metadata | Pending | — |
+| M30.05 | Approval | Pending | — |
+| M30.06 | Secure downloads | Pending | — |
+| M30.07 | Digital certificates | Pending | — |
+| M30.08 | QR verification | Pending | — |
+| M30.09 | Document templates | Pending | — |
+| M30.10 | PDF generation | Pending | — |
+| M30.11 | Document expiration | Pending | — |
+| M30.12 | Retention policies | Pending | — |
+| M30.13 | Tenant-specific storage | Pending | — |
+| M30.14 | Malware scanning integration | Pending | — |
+
+## 31. Event and extracurricular management
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M31.01 | Campus events | Pending | — |
+| M31.02 | Conferences | Pending | — |
+| M31.03 | Seminars | Pending | — |
+| M31.04 | Workshops | Pending | — |
+| M31.05 | Sports | Pending | — |
+| M31.06 | Cultural events | Pending | — |
+| M31.07 | Student clubs | Pending | — |
+| M31.08 | Event registrations | Pending | — |
+| M31.09 | Event approvals | Pending | — |
+| M31.10 | Participation certificates | Pending | — |
+| M31.11 | Event expenses | Pending | — |
+| M31.12 | Attendance tracking | Pending | — |
+
+## 32. Service desk
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M32.01 | Support tickets | Pending | — |
+| M32.02 | Categories | Pending | — |
+| M32.03 | Priorities | Pending | — |
+| M32.04 | SLA | Pending | — |
+| M32.05 | Assignment | Pending | — |
+| M32.06 | Escalation | Pending | — |
+| M32.07 | Knowledge base | Pending | — |
+| M32.08 | Resolution history | Pending | — |
+| M32.09 | Customer feedback | Pending | — |
+| M32.10 | Support analytics | Pending | — |
+
+## 33. Integration hub
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M33.01 | Razorpay and other payment gateways | Pending | — |
+| M33.02 | Banking systems | Pending | — |
+| M33.03 | Microsoft Entra ID | Pending | — |
+| M33.04 | Google Workspace | Pending | — |
+| M33.05 | Enterprise SSO | Partial | OIDC verification and PKCE browser flow. Live provider test remains open. |
+| M33.06 | Biometric systems | Pending | — |
+| M33.07 | SMS gateways | Pending | — |
+| M33.08 | Email providers | Pending | — |
+| M33.09 | WhatsApp Business | Pending | — |
+| M33.10 | Moodle | Pending | — |
+| M33.11 | Canvas | Pending | — |
+| M33.12 | DigiLocker | Pending | — |
+| M33.13 | Academic Bank of Credits | Pending | — |
+| M33.14 | Government education platforms | Pending | — |
+| M33.15 | Accounting software | Pending | — |
+| M33.16 | GPS platforms | Pending | — |
+| M33.17 | Digital signature providers | Pending | — |
+
+## 34. Reports and business intelligence
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M34.01 | Group executive dashboard | Partial | Scoped registry and operations counts with recent activity. Executive KPI and report portfolio remain open. |
+| M34.02 | Chairman dashboard | Pending | — |
+| M34.03 | Principal dashboard | Pending | — |
+| M34.04 | Academic dashboard | Pending | — |
+| M34.05 | Admissions dashboard | Partial | Scoped application pipeline and counts. Funnel metrics remain open. |
+| M34.06 | Finance dashboard | Pending | — |
+| M34.07 | HR dashboard | Pending | — |
+| M34.08 | Examination dashboard | Pending | — |
+| M34.09 | Placement dashboard | Pending | — |
+| M34.10 | Accreditation dashboard | Pending | — |
+| M34.11 | Student dashboard | Pending | — |
+| M34.12 | Faculty dashboard | Pending | — |
+| M34.13 | Parent dashboard | Pending | — |
+| M34.14 | Configurable KPI widgets | Pending | — |
+| M34.15 | Drill-down reports | Pending | — |
+| M34.16 | Institution comparison | Pending | — |
+| M34.17 | Campus comparison | Pending | — |
+| M34.18 | Department comparison | Pending | — |
+| M34.19 | Date filtering | Pending | — |
+| M34.20 | Academic-year filtering | Pending | — |
+| M34.21 | Excel export | Pending | — |
+| M34.22 | PDF export | Pending | — |
+| M34.23 | CSV export | Pending | — |
+| M34.24 | Scheduled reports | Pending | — |
+| M34.25 | Report subscriptions | Pending | — |
+| M34.26 | Custom report designer | Pending | — |
+| M34.27 | Use actual database data for dashboards | Pending | — |
+
+## 35. Data migration
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M35.01 | Excel imports | Pending | — |
+| M35.02 | CSV imports | Pending | — |
+| M35.03 | PostgreSQL imports | Pending | — |
+| M35.04 | SQL Server integration | Pending | — |
+| M35.05 | MySQL integration | Pending | — |
+| M35.06 | Source-to-target mapping | Pending | — |
+| M35.07 | Field transformations | Pending | — |
+| M35.08 | Duplicate detection | Pending | — |
+| M35.09 | Data validation | Pending | — |
+| M35.10 | Staging tables | Pending | — |
+| M35.11 | Error reports | Pending | — |
+| M35.12 | Migration previews | Pending | — |
+| M35.13 | Reconciliation | Pending | — |
+| M35.14 | Migration history | Pending | — |
+| M35.15 | Controlled rollback | Pending | — |
+| M35.16 | Incremental migration where required | Pending | — |
+
+## 36. Mobile and self-service portals
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M36.01 | Students | Pending | — |
+| M36.02 | Parents | Pending | — |
+| M36.03 | Faculty | Pending | — |
+| M36.04 | Staff | Partial | Responsive administration workspace for officers and reviewers. Broader staff self-service and mobile app remain open. |
+| M36.05 | Institution management | Partial | Responsive institution-scoped workspace. Full portal coverage remains open. |
+| M36.06 | Group management | Partial | Responsive group workspace. Full portal coverage remains open. |
+
+## 37. AI and intelligent automation
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M37.01 | Institutional knowledge assistant | Pending | — |
+| M37.02 | Natural-language report queries | Pending | — |
+| M37.03 | Academic performance analysis | Pending | — |
+| M37.04 | Student risk indicators | Pending | — |
+| M37.05 | Attendance insights | Pending | — |
+| M37.06 | Admission forecasting | Pending | — |
+| M37.07 | Financial trend analysis | Pending | — |
+| M37.08 | Document summarization | Pending | — |
+| M37.09 | Support assistant | Pending | — |
+| M37.10 | Management insights | Pending | — |
+
+## 38. System configuration and administration
+
+| ID | Requirement | Status | Milestone evidence or gap |
+| --- | --- | --- | --- |
+| M38.01 | Master data management | Partial | Organization registry and role catalogs. Other master data remains open. |
+| M38.02 | Feature flags | Pending | — |
+| M38.03 | Custom fields | Pending | — |
+| M38.04 | Configurable forms | Pending | — |
+| M38.05 | Number sequences | Pending | — |
+| M38.06 | Date and currency formats | Pending | — |
+| M38.07 | Localization | Partial | Translation infrastructure with an initial English locale. |
+| M38.08 | Notification templates | Pending | — |
+| M38.09 | Document templates | Pending | — |
+| M38.10 | Academic policies | Pending | — |
+| M38.11 | Financial policies | Pending | — |
+| M38.12 | Workflow configuration | Partial | Sequential template creation and revisions. Parallel, conditional and delegated routing remain open. |
+| M38.13 | Branding | Pending | — |
+| M38.14 | Integration credentials | Pending | — |
+| M38.15 | Maintenance mode | Pending | — |
+| M38.16 | Backup configuration | Pending | — |
+| M38.17 | System health | Partial | Database health API and container health checks. Operator dashboard and metrics remain open. |
+| M38.18 | Audit configuration | Partial | Tenant audit history and integrity verification. Retention and external anchoring remain open. |
+
+## Cross-cutting requirements
+
+| Area | Evidence | Open acceptance criteria |
+| --- | --- | --- |
+| Tenant isolation | Scoped directory and role tests; PostgreSQL RLS on new tenant business tables | RLS coverage for remaining domains; offboarding, retention, custom branding and subscriptions |
+| Identity | Local session and signed OIDC verification tests | Live provider federation; default authority catalog; ABAC, recovery and lifecycle |
+| Governance | Versioned sequential review, history and independent reviewer checks | Delegation, financial limits, conditional/parallel routing, SLAs and notifying workers |
+| Audit | Per-group chain, append-only trigger, transactional writes and verification | External anchoring, privacy retention and security event operations |
+| Reporting | Database-driven counts and lists, scoped search and drill-in navigation | Configurable KPI, scheduled reporting and exports |
+| Delivery | Compose, migration job, lockfiles and GitHub Actions checks | Staging/production environments, Redis, message broker, outbox, workers, Terraform, AWS and Jenkins |
+| QA | SQLite/PostgreSQL, API, migrations, Vitest and Chromium E2E coverage | Load tests, recovery exercises, SonarQube and full security/accessibility acceptance |

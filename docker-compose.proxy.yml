@@ -1,0 +1,13 @@
+services:
+  migrate:
+    build:
+      secrets: [build_ca]
+  api:
+    build:
+      secrets: [build_ca]
+  web:
+    build:
+      secrets: [build_ca]
+secrets:
+  build_ca:
+    file: "${ICMS_BUILD_CA_FILE:?Set ICMS_BUILD_CA_FILE to the trusted local CA bundle path}"

@@ -1,0 +1,185 @@
+import { useState } from 'react';
+import { Button, IconButton, Tooltip } from '@mui/material';
+import Add from '@mui/icons-material/Add';
+import DeleteOutline from '@mui/icons-material/DeleteOutline';
+import ArrowBack from '@mui/icons-material/ArrowBack';
+import { Link, useParams } from 'react-router-dom';
+import { useCan, useGroupQuery, useGroupWrite, useInstitutions, useWorkspace } from '../app/workspace';
+import {
+  Empty, Field, FormDialog, PageHeading, Pagination, QueryView, SearchField, SelectField, StatusPill, formatDate, formText,
+} from '../components/ui';
+import { params } from '../services/api';
+import type { Approval, ApprovalDetail, DecisionAction, Named, Page, Stage, Template } from '../services/types';
+
+const inboxStatuses = ['pending', 'approved', 'returned', 'rejected', 'cancelled'];
+const decisionLabels: Record<DecisionAction, string> = {
+  approve: 'Approve', return: 'Return for correction', reject: 'Reject', cancel: 'Cancel request',
+};
+
+export function InstitutionField({ name = 'institution_id', label = 'Institution' }: { name?: string; label?: string }) {
+  const [q, setQ] = useState('');
+  const institutions = useInstitutions(true, q);
+  return <>
+    <SearchField label="Find an institution" value={q} onChange={setQ} />
+    <SelectField label={label} name={name} options={institutions.data ?? []} required
+      helperText={institutions.isError ? 'Institutions could not be loaded.' : undefined} />
+  </>;
+}
+
+function TemplateEditor({ template, close }: { template: Template | null; close: () => void }) {
+  const write = useGroupWrite();
+  const roles = useGroupQuery<Named[]>('/approvals/templates/decision-roles');
+  const initialStages = template?.stages ?? [{ label: '', role_id: null }];
+  const [stages, setStages] = useState(initialStages.map((stage, index) => ({ ...stage, rowId: index })));
+  const [nextId, setNextId] = useState(stages.length);
+  function change(index: number, change: Partial<Stage>) {
+    setStages(stages.map((stage, position) => position === index ? { ...stage, ...change } : stage));
+  }
+  return <FormDialog title={template ? `Revise ${template.name}` : 'Publish an approval template'} close={close}
+    submitLabel="Publish template" submit={(form) => write('/approvals/templates', 'POST', {
+      name: formText(form, 'name'), key: template?.key ?? formText(form, 'key'),
+      expected_version: template?.version ?? 0,
+      stages: stages.map(({ label, role_id }) => ({ label, role_id })),
+    })}>
+    <Field name="name" label="Template name" defaultValue={template?.name ?? ''} required
+      slotProps={{ htmlInput: { maxLength: 160 } }} />
+    {!template && <Field name="key" label="Template key" required
+      helperText="Use lowercase letters, numbers and hyphens. Use “admissions” for admissions reviews."
+      slotProps={{ htmlInput: { maxLength: 60, pattern: '[a-z][a-z0-9\\-]*' } }} />}
+    <fieldset className="stage-fields"><legend>Sequential stages</legend>
+      {stages.map((stage, index) => <div key={stage.rowId} className="stage-fields-row">
+        <Field label={`Stage ${index + 1} name`} value={stage.label} required
+          onChange={(event) => change(index, { label: event.target.value })} slotProps={{ htmlInput: { maxLength: 80 } }} />
+        <SelectField label="Approver role" options={roles.data ?? []} value={stage.role_id ?? ''}
+          placeholder="Any eligible role" onChange={(event) => change(index, { role_id: event.target.value || null })} />
+        {stages.length > 1 && <Tooltip title="Remove stage"><IconButton aria-label={`Remove stage ${index + 1}`}
+          onClick={() => setStages(stages.filter((_, position) => position !== index))}><DeleteOutline /></IconButton></Tooltip>}
+      </div>)}
+      {roles.isError && <span role="alert">Approver roles could not be loaded.</span>}
+      <Button startIcon={<Add />} disabled={stages.length >= 8} onClick={() => {
+        setStages([...stages, { rowId: nextId, label: '', role_id: null }]); setNextId(nextId + 1);
+      }}>Add a stage</Button>
+    </fieldset>
+  </FormDialog>;
+}
+
+function TemplateRegistry({ edit }: { edit: (template: Template) => void }) {
+  const templates = useGroupQuery<Template[]>('/approvals/templates');
+  return <QueryView query={templates}>{(rows) => rows.length ? <div className="table-wrap"><table>
+    <thead><tr><th>Template</th><th>Version</th><th>Stages</th><th>Actions</th></tr></thead>
+    <tbody>{rows.map((row) => <tr key={row.id}>
+      <td><strong>{row.name}</strong><small className="table-subtitle">{row.key}</small></td>
+      <td>{row.version}</td><td>{row.stages.map((stage) => stage.label).join(' → ')}</td>
+      <td><Button size="small" onClick={() => edit(row)}>Revise</Button></td>
+    </tr>)}</tbody>
+  </table></div> : <Empty title="No approval templates yet" message="Publish a template to define the order of review." />}</QueryView>;
+}
+
+function NewRequest({ close }: { close: () => void }) {
+  const write = useGroupWrite();
+  const templates = useGroupQuery<Template[]>('/approvals/templates');
+  return <FormDialog title="Submit an approval request" close={close} submitLabel="Submit request"
+    submit={(values) => write('/approvals', 'POST', {
+      title: formText(values, 'title'), institution_id: formText(values, 'institution_id'),
+      template_key: formText(values, 'template'),
+    })}>
+    <Field name="title" label="Request title" required slotProps={{ htmlInput: { maxLength: 160 } }} />
+    <InstitutionField />
+    <SelectField name="template" label="Approval template" required
+      options={(templates.data ?? []).filter((item) => item.key !== 'admissions')
+        .map((item) => ({ id: item.key, name: item.name }))} helperText={templates.isError ? 'Templates could not be loaded.' : undefined} />
+  </FormDialog>;
+}
+
+export function Approvals() {
+  const { access } = useWorkspace();
+  const configure = useCan('approval.configure') && access?.scope_kind === 'group';
+  const canSubmit = useCan('approval.submit');
+  const [tab, setTab] = useState('inbox');
+  const [q, setQ] = useState('');
+  const [status, setStatus] = useState('');
+  const [institution, setInstitution] = useState('');
+  const [offset, setOffset] = useState(0);
+  const [newRequest, setNewRequest] = useState(false);
+  const [template, setTemplate] = useState<Template | null | undefined>();
+  const institutions = useInstitutions(access?.scope_kind === 'group');
+  const requests = useGroupQuery<Page<Approval>>(`/approvals${params({ q, status, institution, offset })}`, tab === 'inbox');
+  return <>
+    <PageHeading title="Approvals" description="Review submissions and track decisions across your scope.">
+      {tab === 'inbox' && canSubmit && <Button variant="contained" startIcon={<Add />} onClick={() => setNewRequest(true)}>New request</Button>}
+      {tab === 'templates' && configure && <Button variant="contained" startIcon={<Add />} onClick={() => setTemplate(null)}>New template</Button>}
+    </PageHeading>
+    <section className="panel">
+      {configure && <div className="tabs" aria-label="Approval views">
+        <Button aria-pressed={tab === 'inbox'} onClick={() => setTab('inbox')}>Inbox</Button>
+        <Button aria-pressed={tab === 'templates'} onClick={() => setTab('templates')}>Templates</Button>
+      </div>}
+      {tab === 'inbox' ? <>
+        <div className="filters">
+          <SearchField label="Search request titles" value={q} onChange={(value) => { setQ(value); setOffset(0); }} />
+          <SelectField label="Status" placeholder="All statuses" value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }}
+            options={inboxStatuses.map((status) => ({ id: status, name: status[0].toUpperCase() + status.slice(1) }))} />
+          {access?.scope_kind === 'group' && <SelectField label="Institution" placeholder="All institutions"
+            value={institution} onChange={(event) => { setInstitution(event.target.value); setOffset(0); }} options={institutions.data ?? []} />}
+        </div>
+        <QueryView query={requests}>{(data) => <>
+          {data.items.length ? <div className="table-wrap"><table>
+            <thead><tr><th>Request</th><th>Institution</th><th>Stage</th><th>Submitted</th><th>Status</th></tr></thead>
+            <tbody>{data.items.map((item) => <tr key={item.id}>
+              <td><Link className="table-link" to={`/approvals/${item.id}`}>{item.title}</Link>
+                <small className="table-subtitle">{item.template.name}</small></td>
+              <td>{item.institution_name}</td><td>{item.current_stage}</td>
+              <td>{formatDate(item.submitted_at)}</td><td><StatusPill status={item.status} /></td>
+            </tr>)}</tbody></table></div> : <Empty title="No approval requests found" />}
+          <Pagination offset={offset} hasMore={data.has_more} onChange={setOffset} />
+        </>}</QueryView>
+      </> : <TemplateRegistry edit={setTemplate} />}
+    </section>
+    {newRequest && <NewRequest close={() => setNewRequest(false)} />}
+    {template !== undefined && <TemplateEditor template={template} close={() => setTemplate(undefined)} />}
+  </>;
+}
+
+export function ApprovalRecord() {
+  const { requestId } = useParams();
+  const record = useGroupQuery<ApprovalDetail>(`/approvals/${requestId}`);
+  const write = useGroupWrite();
+  const [decision, setDecision] = useState<DecisionAction>();
+  return <QueryView query={record}>{(request) => <>
+    <Button component={Link} to="/approvals" startIcon={<ArrowBack />} className="back-link">Back to approvals</Button>
+    <PageHeading title={request.title} description={request.institution_name}>
+      <StatusPill status={request.status} />
+    </PageHeading>
+    <div className="detail-grid">
+      <section className="panel detail-panel">
+        <h2>Approval stages</h2>
+        <ol className="stages">{request.template.stages.map((stage, index) => <li key={index}>
+          <span>{stage.label}</span>
+          {index === request.stage && request.status === 'pending' && <StatusPill status="pending" />}
+        </li>)}</ol>
+        <p className="muted">Template version {request.template.version} · submitted {formatDate(request.submitted_at)}</p>
+        {request.application_id && <Button component={Link} to={`/admissions/${request.application_id}`}>Open application</Button>}
+        {request.actions.length > 0 && <div className="row-actions">
+          {request.actions.map((action) => <Button key={action} variant={action === 'approve' ? 'contained' : 'outlined'}
+            color={action === 'reject' ? 'error' : 'primary'} onClick={() => setDecision(action)}>{decisionLabels[action]}</Button>)}
+        </div>}
+      </section>
+      <section className="panel detail-panel">
+        <h2>Decision history</h2>
+        {!request.history.length ? <Empty title="No decisions recorded" /> :
+          <ul className="history-list">{request.history.map((entry) => <li key={entry.stage}>
+            <strong>{decisionLabels[entry.action]} · {entry.role}</strong>
+            <small>{formatDate(entry.occurred_at)} · {request.template.stages[entry.stage].label}</small>
+            <p>{entry.reason}</p>
+          </li>)}</ul>}
+      </section>
+    </div>
+    {decision && <FormDialog title={decisionLabels[decision]} close={() => setDecision(undefined)} submitLabel="Record decision"
+      submit={(values) => write(`/approvals/${request.id}/decisions`, 'POST', {
+        action: decision, reason: formText(values, 'reason'), version: request.version,
+      })}>
+      <Field label="Reason for decision" name="reason" multiline minRows={3} required
+        slotProps={{ htmlInput: { maxLength: 600 } }} />
+    </FormDialog>}
+  </>}</QueryView>;
+}

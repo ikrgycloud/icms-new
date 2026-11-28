@@ -1,0 +1,27 @@
+# Workflow guide
+
+Publish a template from **Approvals → Templates**. A template has a stable key and up to eight ordered stages. A stage can require a custom role with permission to decide requests. Publishing a revision affects future submissions and keeps existing requests on the original revision.
+
+An institution request starts at stage one. A qualified reviewer within scope may approve, reject or return a pending request with a reason. Approval advances to the next stage or concludes the request. A requester may cancel their own pending request. Each stage decision records who acted and which role was used.
+
+## Admissions review
+
+Publish a template with key `admissions`. Open an application in **Admissions** to submit its draft. An authorized reviewer opens the request in **Approvals**. A final approval moves the application to Approved. A rejection moves it to Rejected. Return and cancellation put the application back in Draft for correction and resubmission.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> InReview: Submit
+    InReview --> Draft: Return or cancel
+    InReview --> Rejected: Reject
+    InReview --> Approved: Final approval
+    Approved --> Offered: Record offer
+    Offered --> Accepted: Record acceptance
+    Accepted --> Enrolled: Assign registration number
+    Draft --> Withdrawn: Withdraw
+    Approved --> Withdrawn: Withdraw
+    Offered --> Withdrawn: Withdraw
+    Accepted --> Withdrawn: Withdraw
+```
+
+Each decision compares the record version. If it has changed, reload the detail before deciding again. The current engine implements sequential approvals. See the [development status](../DEVELOPMENT_STATUS.md) for later routing and delegation requirements.

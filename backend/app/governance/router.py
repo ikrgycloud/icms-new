@@ -1,0 +1,228 @@
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, HTTPException, Query, Request
+from sqlalchemy import func, select
+
+from backend.app.admissions.models import Application
+from backend.app.admissions.service import sync_approval
+from backend.app.core.database import Database, commit, iso_utc, uid
+from backend.app.core.schemas import Named, Page
+from backend.app.directory.models import Institution
+from backend.app.governance.models import Approval, Decision, Template
+from backend.app.governance.schemas import (
+    ApprovalDetail,
+    ApprovalView,
+    DecisionInput,
+    RequestInput,
+    TemplateInput,
+    TemplateView,
+)
+from backend.app.governance.service import (
+    ADMISSIONS,
+    decide,
+    latest_template,
+    permitted_actions,
+    record_submission,
+    show_request,
+    show_template,
+    start_request,
+)
+from backend.app.identity.models import Role
+from backend.app.identity.permissions import Permission
+from backend.app.identity.policy import CurrentActor, institution_scope
+
+router = APIRouter(prefix="/groups/{group_id}/approvals", tags=["Approvals"])
+
+
+@router.get("/templates", response_model=list[TemplateView])
+def templates(group_id: str, actor: CurrentActor, session: Database):
+    access = actor.tenant(group_id)
+    if not {Permission.APPROVAL_CONFIGURE, Permission.APPROVAL_SUBMIT} & access.permissions:
+        raise HTTPException(403, "Your active role cannot read approval templates")
+    latest = (
+        select(Template.key, func.max(Template.version).label("current_version"))
+        .where(Template.group_id == group_id)
+        .group_by(Template.key)
+        .subquery()
+    )
+    return [
+        show_template(row)
+        for row in session.scalars(
+            select(Template)
+            .join(latest, (latest.c.key == Template.key) & (latest.c.current_version == Template.version))
+            .where(Template.group_id == group_id)
+            .order_by(Template.name)
+        )
+    ]
+
+
+@router.post("/templates", status_code=201, response_model=TemplateView)
+def create_template(
+    body: TemplateInput, group_id: str, actor: CurrentActor, session: Database, request: Request
+):
+    actor.require(group_id, Permission.APPROVAL_CONFIGURE, group_only=True)
+    existing = latest_template(session, group_id, body.key)
+    version = existing.version if existing else 0
+    if body.expected_version != version:
+        raise HTTPException(409, "This template changed. Reload it and try again")
+    ids = {stage.role_id for stage in body.stages if stage.role_id}
+    if ids:
+        roles = session.scalars(select(Role).where(Role.group_id == group_id, Role.id.in_(ids))).all()
+        if {role.id for role in roles if Permission.APPROVAL_DECIDE in role.permissions} != ids:
+            raise HTTPException(422, "Every required role must have permission to decide approvals")
+    row = Template(
+        id=uid(),
+        group_id=group_id,
+        key=body.key,
+        name=body.name,
+        version=version + 1,
+        stages=[stage.model_dump() for stage in body.stages],
+    )
+    session.add(row)
+    actor.record(
+        session,
+        request,
+        group_id,
+        "approval.template_published",
+        row.id,
+        data={"key": row.key, "version": row.version},
+    )
+    commit(session)
+    return show_template(row)
+
+
+def inbox_query(group_id):
+    return (
+        select(Approval, Template, Institution.name)
+        .join(Template, (Template.id == Approval.template_id) & (Template.group_id == Approval.group_id))
+        .join(
+            Institution,
+            (Institution.id == Approval.institution_id) & (Institution.group_id == Approval.group_id),
+        )
+        .where(Approval.group_id == group_id)
+    )
+
+
+@router.get("", response_model=Page[ApprovalView])
+def inbox(
+    group_id: str,
+    actor: CurrentActor,
+    session: Database,
+    institution: str | None = None,
+    status: Literal["pending", "approved", "rejected", "returned", "cancelled"] | None = None,
+    q: Annotated[str, Query(max_length=160)] = "",
+    offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
+):
+    institution = institution_scope(session, actor, group_id, Permission.APPROVAL_READ, institution)
+    query = inbox_query(group_id).where(Approval.title.icontains(q, autoescape=True))
+    if institution:
+        query = query.where(Approval.institution_id == institution)
+    if status:
+        query = query.where(Approval.status == status)
+    rows = session.execute(
+        query.order_by(Approval.submitted_at.desc(), Approval.id).offset(offset).limit(26)
+    ).all()
+    return {"items": [show_request(*row) for row in rows[:25]], "has_more": len(rows) > 25}
+
+
+@router.post("", status_code=201, response_model=ApprovalView)
+def submit(body: RequestInput, group_id: str, actor: CurrentActor, session: Database, request: Request):
+    institution_scope(session, actor, group_id, Permission.APPROVAL_SUBMIT, body.institution_id)
+    if body.template_key == ADMISSIONS:
+        raise HTTPException(422, "Submit admission reviews from the application record")
+    row, template = start_request(
+        session, actor, group_id, body.institution_id, body.template_key, body.title
+    )
+    institution = session.get(Institution, body.institution_id)
+    record_submission(session, request, actor, row, template)
+    commit(session)
+    return show_request(row, template, institution.name)
+
+
+def read_request(session, actor, group_id, request_id):
+    institution = institution_scope(session, actor, group_id, Permission.APPROVAL_READ)
+    query = inbox_query(group_id).where(Approval.id == request_id)
+    if institution:
+        query = query.where(Approval.institution_id == institution)
+    result = session.execute(query).first()
+    if not result:
+        raise HTTPException(404, "Approval request not found")
+    history = session.scalars(
+        select(Decision)
+        .where(Decision.group_id == group_id, Decision.request_id == request_id)
+        .order_by(Decision.stage)
+    ).all()
+    return (*result, history)
+
+
+@router.get("/{request_id}", response_model=ApprovalDetail)
+def detail(group_id: str, request_id: str, actor: CurrentActor, session: Database):
+    row, template, institution_name, history = read_request(session, actor, group_id, request_id)
+    application_id = None
+    if template.key == ADMISSIONS and Permission.ADMISSIONS_READ in actor.access.permissions:
+        application_id = session.scalar(
+            select(Application.id).where(
+                Application.group_id == group_id,
+                Application.institution_id == row.institution_id,
+                Application.approval_id == row.id,
+            )
+        )
+    return show_request(row, template, institution_name) | {
+        "application_id": application_id,
+        "actions": permitted_actions(actor, row, template, {event.actor_id for event in history}),
+        "history": [
+            {
+                "actor_id": event.actor_id,
+                "role": event.role,
+                "action": event.action,
+                "reason": event.reason,
+                "stage": event.stage,
+                "occurred_at": iso_utc(event.occurred_at),
+            }
+            for event in history
+        ],
+    }
+
+
+@router.post("/{request_id}/decisions", status_code=204)
+def decision(
+    body: DecisionInput,
+    group_id: str,
+    request_id: str,
+    actor: CurrentActor,
+    session: Database,
+    request: Request,
+):
+    row, template, _, history = read_request(session, actor, group_id, request_id)
+    permission = Permission.APPROVAL_SUBMIT if body.action == "cancel" else Permission.APPROVAL_DECIDE
+    institution_scope(session, actor, group_id, permission, row.institution_id)
+    status = decide(
+        session,
+        actor,
+        row,
+        template,
+        body,
+        permitted_actions(actor, row, template, {event.actor_id for event in history}),
+    )
+    if template.key == ADMISSIONS:
+        sync_approval(session, request, actor, row, status)
+    actor.record(
+        session,
+        request,
+        group_id,
+        f"approval.{body.action}",
+        row.id,
+        institution_id=row.institution_id,
+        data={"stage": row.stage + 1, "status": status},
+    )
+    commit(session)
+
+
+@router.get("/templates/decision-roles", response_model=list[Named])
+def decision_roles(group_id: str, actor: CurrentActor, session: Database):
+    actor.require(group_id, Permission.APPROVAL_CONFIGURE, group_only=True)
+    return [
+        {"id": role.id, "name": role.name}
+        for role in session.scalars(select(Role).where(Role.group_id == group_id).order_by(Role.name))
+        if Permission.APPROVAL_DECIDE in role.permissions
+    ]

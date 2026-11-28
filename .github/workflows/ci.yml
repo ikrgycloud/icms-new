@@ -1,12 +1,85 @@
-name: Organization foundation tests
+name: ICMS verification
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
 jobs:
-  test:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_DB: icms_tests
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d icms_tests"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install --require-hashes -r requirements.txt
+      - run: ruff check && python -m compileall -q app.py backend
+      - name: Provision isolated PostgreSQL test role
+        run: |
+          python - <<'PY'
+          import psycopg
+          with psycopg.connect("postgresql://postgres@127.0.0.1:5432/icms_tests") as db:
+              db.execute("CREATE ROLE icms_ci LOGIN NOSUPERUSER NOBYPASSRLS")
+              db.execute("GRANT CREATE ON DATABASE icms_tests TO icms_ci")
+          PY
+      - run: python -m pytest -q
+        env:
+          ICMS_TEST_POSTGRES_URL: postgresql+psycopg://icms_ci@127.0.0.1:5432/icms_tests
+
+  web:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: python -m pytest -q
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install --require-hashes -r requirements.txt
+      - working-directory: frontend
+        run: npm ci && npm run lint && npm run typecheck && npm test && npm run build
+      - working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - run: ICMS_PYTHON=python ./scripts/test-browser.sh
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install pip-audit==2.10.1
+      - run: pip-audit --require-hashes --disable-pip -r requirements.txt
+      - working-directory: frontend
+        run: npm audit --audit-level=moderate
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/local-db-env.sh
+      - run: docker compose up --build --wait
+      - run: curl --fail --silent --show-error http://127.0.0.1:3000/health
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down

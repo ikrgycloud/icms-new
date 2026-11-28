@@ -3,3 +3,12 @@
 __pycache__/
 .pytest_cache/
 .venv/
+*.db-*
+*.sqlite*
+*.tsbuildinfo
+.ruff_cache/
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+.icms-demo-credentials*

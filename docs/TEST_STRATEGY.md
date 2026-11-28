@@ -1,0 +1,16 @@
+# Test strategy
+
+The backend suite runs against disposable SQLite databases. When `ICMS_TEST_POSTGRES_URL` is set, it also runs the migrated API cases in uniquely named temporary schemas. Provide a PostgreSQL test database and a nonsuperuser role with schema creation permission and without `BYPASSRLS`. The fixture drops only its own newly created schema.
+
+| Suite | Boundaries |
+| --- | --- |
+| Original API regression | Group and hierarchy isolation, foreign parent rejection and duplicates |
+| Migrated API | Timed and revoked grants, role switching, origin checks, stale writes, suspended parents, audit chain concurrency and append-only triggers |
+| Admissions and decisions | Maker-checker, institution isolation, template versions, concurrent decision conflict and idempotent enrolment |
+| Migration and identity | Original data adoption, Alembic schema consistency and signed OIDC claim verification |
+| Vitest | Scope-based directory navigation and query encoding |
+| Playwright | Platform group provisioning, directory create/search, audit verification, mobile navigation, and a cross-role admissions flow |
+
+Run the browser suite using `scripts/test-browser.sh` after building the frontend. It starts a disposable SQLite-backed app and uses generated synthetic accounts. Set `ICMS_CHROMIUM_PATH` to use a compatible installed Chromium instead of Playwright's downloaded browser. GitHub Actions defines the build, lint, API and browser checks. CI run results are separate from locally executed checks.
+
+Performance, recovery, live provider federation, accessibility certification and product acceptance are pending.

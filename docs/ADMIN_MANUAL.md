@@ -1,0 +1,10 @@
+# Administration manual
+
+1. Apply database migrations and create the platform administrator. Follow the [local or OIDC setup](DEPLOYMENT_GUIDE.md).
+2. Sign in as platform administrator, choose **Provision group**, and use **Add administrator** to establish a group administrator.
+3. Sign in as the group administrator. Add the institutions and their campuses, optional schools, departments and programs.
+4. In **Users & roles**, create a group member, define the role's permissions, and assign it at group, institution, campus or department level. Dates in the assignment form use the operator's local timezone and are stored in UTC.
+5. For admissions, assign separate officer and reviewer roles at institution level. Publish the `admissions` template and select a reviewer role for its stage.
+6. Verify the ledger from **Audit history**. To remove access, revoke an assignment or have a group administrator suspend the member.
+
+Platform group suspension takes effect on the next tenant request. An institution or campus can be suspended without deleting historical rows. Take a database backup before any deployment migration. The [RBAC matrix](RBAC_MATRIX.md) documents management limits.

@@ -1,25 +1,61 @@
 # ICMS Enterprise
-Greenfield education group ERP by IKRGY Infotech. This release is a development foundation, not a production ERP.
 
-## Run locally
-Python 3.11+:
+ICMS Enterprise is an education ERP in development by IKRGY Infotech Pvt Ltd. This milestone connects tenant administration, an organization directory, scoped roles, approval decisions, and a staff-operated admissions workflow through student enrolment. See [development status](DEVELOPMENT_STATUS.md) for the implementation boundary.
+
+## Local PostgreSQL and web workspace
+
+Prerequisites are Docker with Compose v2 and Python 3 for generating local database passwords. From the repository root:
+
 ```sh
-python -m venv .venv
-# Activate the virtual environment
-pip install -r requirements.txt
-python bootstrap.py
-uvicorn app:app --host 127.0.0.1 --port 8000
+./scripts/local-db-env.sh
+docker compose up --build --wait
 ```
-Open http://127.0.0.1:8000/docs. Use platform-admin and the password chosen at bootstrap. Create a group, provision its administrator, then authenticate as that administrator to create institutions, campuses, departments and programs. HTTP Basic is for local development only. No default credentials.
-For PostgreSQL set DATABASE_URL to a postgresql+psycopg:// connection string before bootstrap. PostgreSQL has not been verified.
-Run `python -m pytest -q` for group and hierarchy isolation tests.
 
-## Implemented
-- Group and institution registry
-- Group administrator provisioning
-- Campus, department and program registry
-- Group-scoped authorization, unique names within parent, transactional audit records
-- Argon2 password hashing, database health endpoint, CI configuration
+The first command creates a private, Git-ignored `.env`. It will refuse to overwrite an existing file. The web workspace is on `http://127.0.0.1:3000`. Compose applies Alembic migrations before starting the API. PostgreSQL runs on an internal network and has separate migration and application roles.
 
-## Outstanding
-Production identity (OIDC/MFA), scoped institution memberships, row-level security, migrations, UI, all admissions/student/academic/exam/finance/HR/campus workflows, integrations, reporting, recovery, and production acceptance testing. Never expose this development build publicly.
+Choose one initial account setup:
+
+- Empty workspace. Run `docker compose exec api python bootstrap.py`, choose a password, and sign in as `platform-admin`. Provision a group and its first administrator.
+- Synthetic workspace. Run `docker compose exec -T api python -m backend.app.demo > .icms-demo-credentials.json` after setting `umask 077`. Use `aster-admin` for the group workspace, `aster-admissions` to submit an application, and `aster-reviewer` to decide its approval. The command generates fresh passwords and requires an empty database.
+
+See the [deployment guide](docs/DEPLOYMENT_GUIDE.md) for local TLS proxy builds and external OIDC configuration.
+
+## Native development
+
+Use Python 3.12 and Node 22.13 or newer. The native default is SQLite.
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements.txt
+.venv/bin/python -m alembic upgrade head
+.venv/bin/python bootstrap.py
+.venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8010
+```
+
+In a second terminal, run `cd frontend && npm ci && npm run dev`. Vite serves the workspace on port 3000 and proxies the API on port 8010. The API schema is available at `http://127.0.0.1:8010/docs`. To use synthetic data, run the demo generator in place of `bootstrap.py` with `--credentials-file .icms-demo-credentials.json`.
+
+An existing database created by the original, unversioned foundation needs one-time adoption. Follow the [data migration guide](docs/DATA_MIGRATION_GUIDE.md) before upgrading it.
+
+## Verification
+
+```sh
+.venv/bin/python -m pytest -q
+.venv/bin/ruff check
+cd frontend
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+cd ..
+./scripts/test-browser.sh
+```
+
+The [test strategy](docs/TEST_STRATEGY.md) describes PostgreSQL and browser coverage. The [user manual](docs/USER_MANUAL.md) walks through provisioning, approval review, and enrolment.
+
+## Engineering references
+
+- [Architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE_DESIGN.md), and [API guide](docs/API_GUIDE.md)
+- [Business requirements](docs/BRD.md), [system requirements](docs/SRS.md), and [requirements traceability](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md)
+- [Security](docs/SECURITY_ARCHITECTURE.md), [RBAC matrix](docs/RBAC_MATRIX.md), and [workflow guide](docs/WORKFLOW_GUIDE.md)
+- [Administration](docs/ADMIN_MANUAL.md), [known issues](docs/KNOWN_ISSUES.md), and [release notes](docs/RELEASE_NOTES.md)
