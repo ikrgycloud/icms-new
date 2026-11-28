@@ -41,9 +41,18 @@ def install_http(app: FastAPI) -> None:
             if "response" in locals():
                 response.headers["X-Request-ID"] = request.state.request_id
                 response.headers["X-Content-Type-Options"] = "nosniff"
-                response.headers["Referrer-Policy"] = "same-origin"
+                response.headers["Referrer-Policy"] = (
+                    "no-referrer" if request.url.path == "/auth/callback" else "same-origin"
+                )
                 response.headers["X-Frame-Options"] = "DENY"
-                if request.url.path.startswith("/api/"):
+                if app.state.settings.deployed:
+                    response.headers["Strict-Transport-Security"] = "max-age=31536000"
+                if request.url.path.startswith("/api/") or request.url.path in {
+                    "/readyz",
+                    "/livez",
+                    "/health",
+                    "/auth/callback",
+                }:
                     response.headers["Cache-Control"] = "no-store"
 
     @app.exception_handler(HTTPException)

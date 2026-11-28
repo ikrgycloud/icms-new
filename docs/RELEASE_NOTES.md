@@ -1,5 +1,12 @@
 # Release notes
 
+## Deployment candidate
+
+- Package the API and web workspace in one non-root image with a pinned runtime and separate migration job.
+- Require verified PostgreSQL TLS, the expected schema revision, HTTPS and OIDC in staging and production.
+- Verify Keycloak authentication with S256 and OTP and add a separate restricted database-role preflight.
+- Define private RDS, ECR and ECS deployment infrastructure with an HTTPS load balancer and AWS WAF. Add a manual ECR publication workflow.
+
 ## 0.1.0 development milestone
 
 - Added the versioned API, Alembic migrations and a PostgreSQL-backed local Compose environment.

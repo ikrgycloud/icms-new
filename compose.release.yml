@@ -1,0 +1,32 @@
+name: icms-release
+
+x-runtime: &runtime
+  image: ${ICMS_RELEASE_IMAGE:?Set ICMS_RELEASE_IMAGE to a release image}
+  read_only: true
+  tmpfs: ["/tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777"]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  init: true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  app:
+    <<: *runtime
+    env_file: ${ICMS_RUNTIME_ENV_FILE:?Set ICMS_RUNTIME_ENV_FILE to the application environment file}
+    environment:
+      ICMS_ENVIRONMENT: ${ICMS_DEPLOYMENT_TIER:-production}
+      ICMS_AUTH_MODE: oidc
+    ports:
+      - "127.0.0.1:${ICMS_RELEASE_PORT:-8010}:8010"
+    restart: unless-stopped
+  migrate:
+    <<: *runtime
+    profiles: [operations]
+    env_file: ${ICMS_MIGRATION_ENV_FILE:?Set ICMS_MIGRATION_ENV_FILE to the migration environment file}
+    command: ["alembic", "upgrade", "head"]
+    healthcheck:
+      disable: true

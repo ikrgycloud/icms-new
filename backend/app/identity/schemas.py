@@ -11,6 +11,7 @@ class AuthConfig(BaseModel):
     mode: Literal["local", "oidc"]
     issuer: str | None
     client_id: str | None
+    required_acr: str | None
 
 
 class AccessView(BaseModel):

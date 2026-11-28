@@ -92,9 +92,12 @@ def verify_oidc(request: Request, session: Database, token: str) -> User | None:
     settings = request.app.state.settings
     try:
         header = jwt.get_unverified_header(token)
-        if header.get("alg") != "RS256" or not isinstance(header.get("kid"), str):
+        kid = header.get("kid")
+        if header.get("alg") != "RS256" or not isinstance(kid, str) or not 0 < len(kid) <= 128:
             return None
-        key = request.app.state.jwks.get_signing_key_from_jwt(token).key
+        key = request.app.state.jwks.key_for(kid)
+        if key is None:
+            return None
         claims = jwt.decode(
             token,
             key,
@@ -107,6 +110,7 @@ def verify_oidc(request: Request, session: Database, token: str) -> User | None:
         if (
             claims.get("typ") != "Bearer"
             or claims["acr"] != settings.oidc_required_acr
+            or (settings.oidc_client_id and claims.get("azp") != settings.oidc_client_id)
             or not 0 < claims["exp"] - claims["iat"] <= 900
         ):
             return None

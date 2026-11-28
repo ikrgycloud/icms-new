@@ -1,12 +1,11 @@
-import os
-
 from alembic import context
-from sqlalchemy import create_engine, pool
+from sqlalchemy import create_engine, pool, text
 
 # Import the models into the shared metadata without starting the application.
 from backend.app.academics import models as academic_models
 from backend.app.admissions import models as admissions_models
 from backend.app.audit import models as audit_models
+from backend.app.core.config import load_database_url
 from backend.app.core.database import Base
 from backend.app.directory import models as directory_models
 from backend.app.governance import models as governance_models
@@ -15,16 +14,31 @@ from backend.app.identity import models as identity_models
 assert academic_models.Section.metadata is Base.metadata
 assert admissions_models.Application.metadata is governance_models.Approval.metadata is Base.metadata
 assert audit_models.AuditEntry.metadata is directory_models.Group.metadata is identity_models.User.metadata
-url = os.getenv("DATABASE_URL", "sqlite:///icms.db")
+url = load_database_url()
+
+
+def run_migrations(connection):
+    context.configure(connection=connection, target_metadata=Base.metadata, render_as_batch=True)
+    with context.begin_transaction():
+        context.run_migrations()
 
 
 def run_online():
     engine = create_engine(url, poolclass=pool.NullPool, hide_parameters=True)
-    with engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=Base.metadata, render_as_batch=True)
-        with context.begin_transaction():
-            context.run_migrations()
-    engine.dispose()
+    try:
+        if engine.dialect.name == "postgresql":
+            with engine.begin() as connection:
+                acquired = connection.scalar(
+                    text("SELECT pg_try_advisory_xact_lock(hashtext('icms-schema-migrations'))")
+                )
+                if not acquired:
+                    raise RuntimeError("Another ICMS migration is in progress")
+                run_migrations(connection)
+        else:
+            with engine.connect() as connection:
+                run_migrations(connection)
+    finally:
+        engine.dispose()
 
 
 if context.is_offline_mode():

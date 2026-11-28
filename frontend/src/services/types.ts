@@ -1,7 +1,7 @@
 export type Scope = 'group' | 'institution' | 'campus' | 'department';
 export type AcademicKind = 'regulation' | 'academic-year' | 'semester' | 'section' | 'course';
 export type Kind = Scope | 'school' | 'program' | AcademicKind;
-export type AuthConfig = { mode: 'local' | 'oidc'; issuer: string | null; client_id: string | null };
+export type AuthConfig = { mode: 'local' | 'oidc'; issuer: string | null; client_id: string | null; required_acr: string | null };
 
 export interface Access {
   id: string;

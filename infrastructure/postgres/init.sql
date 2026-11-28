@@ -1,13 +1,17 @@
+\set ON_ERROR_STOP 1
+BEGIN;
 \getenv icms_migrator_password ICMS_DB_MIGRATOR_PASSWORD
 \getenv icms_app_password ICMS_DB_APP_PASSWORD
 CREATE ROLE icms_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS
     PASSWORD :'icms_migrator_password';
 CREATE ROLE icms_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS
     PASSWORD :'icms_app_password';
-ALTER DATABASE icms OWNER TO icms_migrator;
-
-\connect icms
+GRANT icms_migrator TO CURRENT_USER WITH SET TRUE;
+SELECT current_database() AS icms_database \gset
+ALTER DATABASE :"icms_database" OWNER TO icms_migrator;
+SET LOCAL ROLE icms_migrator;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO icms_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE icms_migrator IN SCHEMA public
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO icms_app;
+COMMIT;

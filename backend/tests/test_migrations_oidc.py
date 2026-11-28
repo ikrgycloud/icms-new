@@ -51,11 +51,12 @@ def test_oidc_checks_audience_issuer_mfa_and_local_identity(migrated_database):
         oidc_issuer="https://issuer.example/realms/test",
         oidc_jwks_url="https://issuer.example/jwks",
         oidc_audience="icms-api",
+        oidc_client_id="icms-web",
         oidc_required_acr="mfa",
     )
     app = make_app(settings=settings, legacy=True)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    app.state.jwks = SimpleNamespace(get_signing_key_from_jwt=lambda _: SimpleNamespace(key=key.public_key()))
+    app.state.jwks = SimpleNamespace(key_for=lambda _: key.public_key())
     with Session(app.state.engine) as db:
         db.add(
             User(
@@ -75,6 +76,7 @@ def test_oidc_checks_audience_issuer_mfa_and_local_identity(migrated_database):
         "iat": now,
         "exp": now + 120,
         "typ": "Bearer",
+        "azp": "icms-web",
         "acr": "mfa",
     }
     with TestClient(app) as client:
@@ -94,6 +96,7 @@ def test_oidc_checks_audience_issuer_mfa_and_local_identity(migrated_database):
             {"exp": now - 1},
             {"exp": now + 1800},
             {"typ": "ID"},
+            {"azp": "another-client"},
         ):
             checked(authenticate(updates), 401)
         another_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -103,3 +106,27 @@ def test_oidc_checks_audience_issuer_mfa_and_local_identity(migrated_database):
             404,
         )
         checked(client.get("/groups"), 404)
+
+
+def test_signing_key_refresh_is_throttled_and_expired_keys_are_replaced(monkeypatch):
+    from backend.app.identity import jwks
+
+    current = 100.0
+    calls = []
+    keys = jwks.SigningKeys("https://id.example.com/keys")
+
+    def provider():
+        calls.append(current)
+        return [SimpleNamespace(key_id=f"key-{len(calls)}", key=len(calls))]
+
+    monkeypatch.setattr(jwks, "monotonic", lambda: current)
+    monkeypatch.setattr(keys._source, "get_signing_keys", provider)
+    assert keys.key_for("key-1") == 1
+    assert keys.key_for("unrecognized") is None
+    assert calls == [100]
+    current = 116
+    assert keys.key_for("key-2") == 2
+    assert keys.key_for("key-1") is None
+    current = 420
+    assert keys.key_for("key-2") is None
+    assert calls == [100, 116, 420]

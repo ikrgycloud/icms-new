@@ -1,0 +1,53 @@
+name: Publish verified ICMS release image
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: release
+    concurrency:
+      group: icms-image-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: ./scripts/build-release.sh icms-release:verify
+      - run: ./scripts/test-release.sh icms-release:verify
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.ICMS_RELEASE_ROLE_ARN }}
+          aws-region: ${{ vars.ICMS_AWS_REGION }}
+      - name: Publish image to the release registry
+        env:
+          REPOSITORY: ${{ vars.ICMS_ECR_REPOSITORY }}
+        run: |
+          set -euo pipefail
+          [[ "$REPOSITORY" =~ ^[a-z0-9][a-z0-9._/-]*$ ]]
+          account=$(aws sts get-caller-identity --query Account --output text)
+          registry="${account}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+          image="${registry}/${REPOSITORY}"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+          docker tag icms-release:verify "$image:$GITHUB_SHA"
+          docker push "$image:$GITHUB_SHA"
+          digest=$(aws ecr describe-images --repository-name "$REPOSITORY" --image-ids "imageTag=$GITHUB_SHA" --query 'imageDetails[0].imageDigest' --output text)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf 'Released image `%s@%s`\n' "$image" "$digest" >> "$GITHUB_STEP_SUMMARY"

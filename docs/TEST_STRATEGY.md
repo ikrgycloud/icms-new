@@ -14,4 +14,6 @@ The backend suite runs against disposable SQLite databases. When `ICMS_TEST_POST
 
 Run the browser suite using `scripts/test-browser.sh` after building the frontend. It starts a disposable SQLite-backed app and uses generated synthetic accounts. Set `ICMS_CHROMIUM_PATH` to use a compatible installed Chromium instead of Playwright's downloaded browser. GitHub Actions defines the build, lint, API and browser checks. CI run results are separate from locally executed checks.
 
-Performance, recovery, live provider federation, accessibility certification and product acceptance are pending.
+The [deployment smoke test](DEPLOYMENT_GUIDE.md) also builds a disposable HTTPS and PostgreSQL staging environment, uses Chromium to sign in through a Keycloak OTP flow, and restores the group written through the browser into a separate database. Terraform tests use a mocked AWS provider to check the infrastructure configuration.
+
+Performance, production recovery, institution identity-provider acceptance, accessibility certification and product acceptance are pending.

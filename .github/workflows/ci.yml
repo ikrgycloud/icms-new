@@ -1,5 +1,5 @@
 name: ICMS verification
-on: [push, pull_request]
+on: [push, pull_request, workflow_call]
 
 permissions:
   contents: read
@@ -83,3 +83,21 @@ jobs:
         run: docker compose logs
       - if: always()
         run: docker compose down
+
+  aws-plan-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        root: [aws, data]
+    defaults:
+      run:
+        working-directory: infrastructure/terraform/${{ matrix.root }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.12.2'
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - run: terraform test

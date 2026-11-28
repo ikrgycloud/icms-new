@@ -2,19 +2,19 @@
 
 ## Current milestone
 
-The versioned workspace implements a working path from educational-group provisioning through academic setup, scoped access, sequenced review and staff-driven enrolment into an initial section. This is a development milestone on `develop`. Product acceptance is pending.
+The versioned workspace implements a working path from educational-group provisioning through academic setup, scoped access, sequenced review and staff-driven enrolment into an initial section. The implemented workflows now have a deployment candidate with a single release image, an HTTPS Compose deployment and an AWS Terraform path. Product acceptance is pending.
 
 | Feature | Backend | Database | Frontend | Authorization | Workflow | Reporting | Testing | Known gaps or dependencies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tenant provisioning | API and service | Group state and admin linkage | Platform workspace | Platform only | Provision, assign owner, suspend and reactivate | Platform group counts | API and browser | Billing, licensing, export and offboarding |
 | Organization directory | Search, filters, pagination and writes | Migration and parent constraints | Registry and scoped filters | Active role and ancestry checks | Create, edit and suspend | In-scope counts and status chart | API and browser | Shared service configuration and bulk actions |
 | Academic structure and course catalog | Date policies, course codes and scoped lists | Calendar, course and placement migration with PostgreSQL RLS | Academic structure and date filters | Same tenant and organization path | Create, edit and suspend with year and semester date validation | Searchable course and academic records | API, concurrency and browser | Curriculum, prerequisites, academic calendar events, offerings and rollover |
-| Roles and sessions | Scoped assignments, revocation, local and OIDC auth | User, role, grant and session tables | Access registry and role switching | Time, role and scope enforced | Account provisioning and revocation | Assignment lists | API, browser and signed-token tests | Live OIDC provider, default role catalog, delegation and access reviews |
+| Roles and sessions | Scoped assignments, revocation, local and OIDC auth | User, role, grant and session tables | Access registry and role switching | Time, role and scope enforced | Account provisioning and revocation | Assignment lists | API, browser and signed-token tests | Institution IdP acceptance, default role catalog, delegation and access reviews |
 | Audit ledger | Append and verify | Stream head, append-only entries and RLS | History and verification | Group permissions | Transactional event writes | Cursor-paged history | API, concurrency and browser | External audit anchor and retention |
 | Approval inbox | Versioned sequential review | Templates, requests, decisions and RLS | Templates, inbox and decision screens | Maker-checker, scope and role eligibility | Approve, return, reject and cancel | State-filtered inbox and pending counts | API, concurrency and browser | Parallel and conditional approvals, delegation and SLA escalation |
 | Admissions | Drafts, review integration, offers and acceptance | Application and admission-to-approval relationship | Staff queue and case screen | Group/institution permissions | Draft to enrolment with controlled withdrawal | Scoping, case lists and live counts | API and browser | Eligibility rules, merit lists, seats, fees and public portal |
 | Student records | Enrollment conversion, section placement and search | Group-scoped unique registration, one enrollment per application and institution-checked placement | Student registry | Group/institution reader | Accepted offer to student with optional initial section | Scoped list and counts | API and browser | Full SIS and student self-service |
-| Runtime | Database health and versioned OpenAPI | Alembic and PostgreSQL/SQLite | Same-origin SPA | Separate PostgreSQL roles | Local bootstrap and synthetic demo | Health endpoint | Compose, migration and startup checks | AWS, worker/broker, Redis and production monitoring |
+| Runtime | Schema-aware readiness and startup gates | Verified PostgreSQL TLS, separate runtime and migration roles and Alembic locking | Same-origin release image | Keycloak-compatible OIDC with PKCE and MFA ACR | Release preflight, standalone bootstrap, Compose, ECS migration and GitHub image publication workflow | Request logs and health endpoints | Automated app and infrastructure checks | Target-account rollout, Redis, worker/broker and production monitoring |
 
 ## Module coverage
 
@@ -54,12 +54,12 @@ Percentages use **verified functional requirements ÷ functional requirements li
 | 30. Document management | Pending | 0 / 14 | 0.0% | — |
 | 31. Event and extracurricular management | Pending | 0 / 12 | 0.0% | — |
 | 32. Service desk | Pending | 0 / 10 | 0.0% | — |
-| 33. Integration hub | 0 verified, 1 partial | 0 / 17 | 0.0% | Foundation milestone |
+| 33. Integration hub | 0 verified, 1 partial | 0 / 17 | 0.0% | Deployment milestone |
 | 34. Reports and business intelligence | 0 verified, 2 partial | 0 / 27 | 0.0% | Foundation milestone |
 | 35. Data migration | Pending | 0 / 16 | 0.0% | — |
 | 36. Mobile and self-service portals | 0 verified, 3 partial | 0 / 6 | 0.0% | Foundation milestone |
 | 37. AI and intelligent automation | Pending | 0 / 10 | 0.0% | — |
-| 38. System configuration and administration | 0 verified, 5 partial | 0 / 18 | 0.0% | Foundation milestone |
+| 38. System configuration and administration | 0 verified, 5 partial | 0 / 18 | 0.0% | Deployment milestone |
 
 ## Verification recorded for this checkpoint
 
@@ -67,12 +67,18 @@ Percentages use **verified functional requirements ÷ functional requirements li
 - Five Chromium flows passed against the Compose web and PostgreSQL services. They covered tenant provisioning, role assignment, directory and audit, independent admissions review and section placement, and academic course and calendar maintenance.
 - Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. The locked Python and JavaScript dependency audits reported no known vulnerabilities.
 
+## Deployment candidate verification
+
+- The release image passed on an HTTPS staging fixture with PostgreSQL certificate verification, a restricted SQL role and a separate migration role. Preflight rejected the migration role for application runtime.
+- Chromium completed Keycloak S256 PKCE, OTP, platform subject binding, group provisioning and federated sign-out. A PostgreSQL dump was restored to a fresh fixture database and the provisioned group was verified.
+- Both AWS Terraform roots passed validation and three mocked plan tests. Account-specific AWS verification remains pending.
+
 ## Open dependencies
 
-- Live OIDC and MFA verification needs a provisioned issuer, browser client, API audience, and a bound test subject. Automated checks use signed test tokens.
+- The target institution needs its own configured Keycloak-compatible realm, MFA flow, browser client, API audience and administrator subject. The release smoke test uses an isolated Keycloak realm.
 - Payment, regulatory, messaging, LMS, banking, biometric and other provider integrations need their approved specifications and sandbox access at the relevant phase.
-- Production rollout, provider acceptance, recovery targets, performance targets and comprehensive user acceptance are pending.
-- Published business workflows have no background notifications yet. Redis, the broker, workers, transactional outbox, Terraform, AWS and Jenkins are pending.
+- AWS resources and image publication require the target account and role, VPC subnets, domain and ACM certificate. The Terraform plans have offline test coverage. Account-specific staging, production rollout, recovery targets, performance targets and comprehensive user acceptance are pending.
+- Background notifications, Redis, the broker, workers and the transactional outbox remain pending. The release build script can run in an existing Jenkins job.
 
 ## Resume development
 

@@ -127,7 +127,12 @@ def show_grant(grant: Grant):
 @router.get("/auth/config", response_model=AuthConfig)
 def auth_config(request: Request):
     settings = request.app.state.settings
-    return {"mode": settings.auth_mode, "issuer": settings.oidc_issuer, "client_id": settings.oidc_client_id}
+    return {
+        "mode": settings.auth_mode,
+        "issuer": settings.oidc_issuer,
+        "client_id": settings.oidc_client_id,
+        "required_acr": settings.oidc_required_acr,
+    }
 
 
 @router.post("/auth/session", status_code=204)

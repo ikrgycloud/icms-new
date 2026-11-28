@@ -1,0 +1,30 @@
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS workspace
+WORKDIR /build
+COPY frontend/package.json frontend/package-lock.json ./
+RUN --mount=type=secret,id=build_ca \
+    if [ -f /run/secrets/build_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/build_ca; fi; \
+    npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS release
+ARG VCS_REF=unknown
+LABEL org.opencontainers.image.title="ICMS Enterprise" org.opencontainers.image.revision=$VCS_REF
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 ICMS_WEB_ROOT=/app/workspace TMPDIR=/app/runtime ICMS_ENVIRONMENT=production
+WORKDIR /app
+COPY requirements-runtime.txt ./
+RUN --mount=type=secret,id=build_ca \
+    if [ -f /run/secrets/build_ca ]; then export PIP_CERT=/run/secrets/build_ca; fi; \
+    pip install --disable-pip-version-check --no-cache-dir --require-hashes -r requirements-runtime.txt
+COPY --chown=10001:10001 backend/__init__.py backend/__init__.py
+COPY --chown=10001:10001 backend/app backend/app
+COPY --chown=10001:10001 backend/migrations backend/migrations
+COPY --chown=10001:10001 alembic.ini infrastructure/runtime/logging.json ./
+COPY --from=workspace --chown=10001:10001 /build/dist /app/workspace
+RUN install -d -m 0700 -o 10001 -g 10001 /app/runtime
+VOLUME ["/app/runtime"]
+USER 10001:10001
+EXPOSE 8010
+HEALTHCHECK --interval=20s --timeout=4s --start-period=15s \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/readyz', timeout=3).close()"]
+CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8010", "--no-proxy-headers", "--no-access-log", "--log-config", "logging.json"]

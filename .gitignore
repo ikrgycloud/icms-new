@@ -12,3 +12,10 @@ frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 .icms-demo-credentials*
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.auto.tfvars.json

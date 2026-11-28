@@ -1,21 +1,21 @@
 import argparse
 import sys
 from getpass import getpass
-from pathlib import Path
 
 from alembic import command
-from alembic.config import Config
-from alembic.migration import MigrationContext
-from alembic.script import ScriptDirectory
 from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import Settings
 from backend.app.core.database import make_engine, uid
+from backend.app.core.deployment import DeploymentError, alembic_config, check_database
+from backend.app.directory.models import Group
 from backend.app.identity.models import User
 from backend.app.identity.session import DUMMY_HASH, ph
 
-ROOT = Path(__file__).resolve().parents[2]
+# The standalone CLI needs the parent model loaded before flushing a User.
+assert Group.metadata is User.metadata
+
 LEGACY_COLUMNS = {
     "education_groups": {"id", "name"},
     "institutions": {"id", "group_id", "name"},
@@ -27,16 +27,11 @@ LEGACY_COLUMNS = {
 }
 
 
-def alembic_config():
-    return Config(str(ROOT / "alembic.ini"))
-
-
-def require_migrations(engine) -> None:
-    expected = set(ScriptDirectory.from_config(alembic_config()).get_heads())
-    with engine.connect() as connection:
-        current = set(MigrationContext.configure(connection).get_current_heads())
-    if current != expected:
-        raise SystemExit("Database is not at the expected revision. Run alembic upgrade head first.")
+def require_migrations(engine, *, deployed: bool = False) -> None:
+    try:
+        check_database(engine, deployed=deployed)
+    except DeploymentError as exc:
+        raise SystemExit(str(exc)) from None
 
 
 def adopt_legacy(engine) -> None:
@@ -52,7 +47,7 @@ def adopt_legacy(engine) -> None:
 
 
 def bootstrap(engine, settings: Settings, subject: str | None, password_stdin: bool) -> None:
-    require_migrations(engine)
+    require_migrations(engine, deployed=settings.deployed)
     with Session(engine) as session:
         if session.scalar(select(User.id).where(User.role == "platform_admin").limit(1)):
             raise SystemExit("Platform administrator already exists.")
@@ -90,6 +85,7 @@ def main(argv=None):
     initial = commands.add_parser("bootstrap", help="Create the first platform administrator")
     initial.add_argument("--oidc-subject")
     initial.add_argument("--password-stdin", action="store_true")
+    commands.add_parser("preflight", help="Check the database revision and deployment credentials")
     commands.add_parser("adopt-legacy", help="Record the revision of an original, unversioned database")
     args = parser.parse_args(argv)
     settings = Settings.load()
@@ -97,6 +93,9 @@ def main(argv=None):
     try:
         if args.command == "bootstrap":
             bootstrap(engine, settings, args.oidc_subject, args.password_stdin)
+        elif args.command == "preflight":
+            require_migrations(engine, deployed=settings.deployed)
+            print("Database revision and runtime role passed preflight.")
         else:
             adopt_legacy(engine)
     finally:

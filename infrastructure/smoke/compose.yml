@@ -1,0 +1,61 @@
+services:
+  database:
+    build:
+      context: .
+      dockerfile: infrastructure/postgres/Dockerfile
+    env_file: ${ICMS_SMOKE_DIR:?}/database.env
+    volumes:
+      - ${ICMS_SMOKE_DIR:?}/server.crt:/fixture/server.crt:ro
+      - ${ICMS_SMOKE_DIR:?}/server.key:/fixture/server.key:ro
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        install -o postgres -g postgres -m 0400 /fixture/server.key /tmp/icms-postgres.key
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/fixture/server.crt -c ssl_key_file=/tmp/icms-postgres.key
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U icms_app -d icms"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  identity:
+    image: quay.io/keycloak/keycloak:26.6.3@sha256:9b0330756022422149aa6502eb2def8cd47c6e1b000c7c65cdb13e7c0133e992
+    command:
+      - start-dev
+      - --import-realm
+      - --hostname
+      - https://idp.icms.test:3553
+      - --https-port
+      - "3553"
+      - --https-certificate-file
+      - /fixture/server.crt
+      - --https-certificate-key-file
+      - /fixture/server.key
+    volumes:
+      - ${ICMS_SMOKE_DIR:?}/server.crt:/fixture/server.crt:ro
+      - ${ICMS_SMOKE_DIR:?}/server.key:/fixture/server.key:ro
+      - ${ICMS_SMOKE_DIR:?}/realm.json:/opt/keycloak/data/import/realm.json:ro
+    ports: ["127.0.0.1:3553:3553"]
+    networks:
+      default:
+        aliases: [idp.icms.test]
+  app:
+    volumes:
+      - ${ICMS_SMOKE_DIR:?}/ca.crt:/fixture/ca.crt:ro
+    environment:
+      SSL_CERT_FILE: /fixture/ca.crt
+      NO_PROXY: idp.icms.test,database,localhost,127.0.0.1
+      no_proxy: idp.icms.test,database,localhost,127.0.0.1
+  migrate:
+    volumes:
+      - ${ICMS_SMOKE_DIR:?}/ca.crt:/fixture/ca.crt:ro
+  edge:
+    image: nginx:1.28-alpine
+    ports: ["127.0.0.1:3453:3453"]
+    volumes:
+      - ${ICMS_SMOKE_DIR:?}/server.crt:/fixture/server.crt:ro
+      - ${ICMS_SMOKE_DIR:?}/server.key:/fixture/server.key:ro
+      - ${ICMS_SMOKE_DIR:?}/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy

@@ -637,7 +637,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M33.02 | Banking systems | Pending | — |
 | M33.03 | Microsoft Entra ID | Pending | — |
 | M33.04 | Google Workspace | Pending | — |
-| M33.05 | Enterprise SSO | Partial | OIDC verification and PKCE browser flow. Live provider test remains open. |
+| M33.05 | Enterprise SSO | Partial | OIDC verification and S256 PKCE with a Keycloak OTP smoke test. Institution IdP configuration and acceptance remain open. |
 | M33.06 | Biometric systems | Pending | — |
 | M33.07 | SMS gateways | Pending | — |
 | M33.08 | Email providers | Pending | — |
@@ -762,5 +762,5 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | Governance | Versioned sequential review, history and independent reviewer checks | Delegation, financial limits, conditional/parallel routing, SLAs and notifying workers |
 | Audit | Per-group chain, append-only trigger, transactional writes and verification | External anchoring, privacy retention and security event operations |
 | Reporting | Database-driven counts and lists, scoped search and drill-in navigation | Configurable KPI, scheduled reporting and exports |
-| Delivery | Compose, migration job, lockfiles and GitHub Actions checks | Staging/production environments, Redis, message broker, outbox, workers, Terraform, AWS and Jenkins |
+| Delivery | Release OCI image, migration job, database preflight, HTTPS Compose, AWS Terraform and a GitHub ECR release workflow | Target-account staging, production rollout, Redis, message broker, outbox and workers |
 | QA | SQLite/PostgreSQL, API, migrations, Vitest and Chromium E2E coverage | Load tests, recovery exercises, SonarQube and full security/accessibility acceptance |

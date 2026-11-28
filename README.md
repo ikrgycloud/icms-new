@@ -20,6 +20,10 @@ Choose one initial account setup:
 
 See the [deployment guide](docs/DEPLOYMENT_GUIDE.md) for local TLS proxy builds and external OIDC configuration.
 
+## Release deployment
+
+The production image packages the workspace and API together. It requires verified PostgreSQL TLS, a restricted database role and an HTTPS OIDC deployment. See the [deployment guide](docs/DEPLOYMENT_GUIDE.md) for release builds, the Keycloak smoke test, single-host Compose and AWS Terraform.
+
 ## Native development
 
 Use Python 3.12 and Node 22.13 or newer. The native default is SQLite.
