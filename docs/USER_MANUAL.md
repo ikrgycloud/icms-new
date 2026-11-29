@@ -4,7 +4,7 @@ Use the sign-in method configured by your administrator. The sidebar adapts to y
 
 ## Organization directory
 
-Choose Institutions, Campuses, Schools, Departments or Programs. Filter by organization, name or status and select the name column to change sort order. **Add** creates a record under an eligible parent. The edit action lets permitted roles rename a record and lets administrators of its parent change its status.
+Choose Institutions, Campuses, Schools, Departments, Programs or Rooms. Filter by organization, name or status and select the name column to change sort order. **Add** creates a record under an eligible parent. The edit action lets permitted roles rename a record and lets administrators of its parent change its status.
 
 ## Academic structure
 
@@ -16,6 +16,19 @@ Use **Academic structure** to manage program regulations, academic years, semest
 - Use **Admissions → New application** to record intake details. Edit the draft and submit it for review.
 - After a different authorized user completes the review, record the offer and its acceptance. **Enrol student** asks for a registration number and can record an initial section at the same institution.
 - Use **Student records** to find registered students by name or registration number.
+
+## Course delivery
+
+1. Select an academic regulation in **Curricula**. Choose active courses from its program. Mark each as required or elective, then publish the version.
+2. Open **Offerings and registration** and select the section. Choose a curriculum version and course, set capacity and create the offering.
+3. Open **Roster** to register or withdraw students. The list of eligible students uses initial section placement. The offering's **Manage** action changes capacity and opens or closes registration.
+
+## Timetable and attendance
+
+1. Add rooms in **Organization directory** under the campus that owns the section.
+2. In **Timetable & attendance**, choose the section and schedule a course offering in an available room. Choose a date within the semester and times in the campus local clock. Use **Reschedule** or **Cancel session** before the first attendance save.
+3. Open **Attendance** on a session. Mark each student or start with **Mark all present** and edit exceptions. **Save draft** records the roster and lets you return to the sheet. **Finalize attendance** closes it for editing.
+4. Open **Show course totals** for each student's present, late, absent and excused counts across finalized sessions of that offering.
 
 ## Audit history
 

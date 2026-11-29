@@ -1,0 +1,218 @@
+from fastapi import HTTPException
+from sqlalchemy import func, select
+
+from backend.app.academics.models import Course, Regulation
+from backend.app.admissions.models import Application, Student
+from backend.app.core.database import iso_utc, lock_versioned, uid, utcnow
+from backend.app.directory.catalog import Kind, require_active
+from backend.app.directory.models import Program
+from backend.app.identity.permissions import Permission
+from backend.app.teaching.models import Curriculum, CurriculumCourse, Offering, Registration
+from backend.app.teaching.schemas import CurriculumView, OfferingView, RegistrationView
+from backend.app.teaching.scope import authorized_path, path_member
+
+
+def curriculum_view(curriculum, courses):
+    return CurriculumView(
+        id=curriculum.id,
+        regulation_id=curriculum.regulation_id,
+        title=curriculum.title,
+        version=curriculum.version,
+        published_at=iso_utc(curriculum.published_at),
+        courses=courses,
+    )
+
+
+def curricula_for(session, regulation_id, offset=0):
+    rows = session.scalars(
+        select(Curriculum)
+        .where(Curriculum.regulation_id == regulation_id)
+        .order_by(Curriculum.version.desc())
+        .offset(offset)
+        .limit(26)
+    ).all()
+    revisions = rows[:25]
+    entries = {item.id: [] for item in revisions}
+    if entries:
+        for course in session.scalars(
+            select(CurriculumCourse)
+            .where(CurriculumCourse.curriculum_id.in_(entries))
+            .order_by(CurriculumCourse.code, CurriculumCourse.course_id)
+        ):
+            entries[course.curriculum_id].append(course)
+    return {
+        "items": [curriculum_view(item, entries[item.id]) for item in revisions],
+        "has_more": len(rows) > len(revisions),
+    }
+
+
+def publish_curriculum(session, path, body, user_id):
+    regulation = path[0]
+    lock_versioned(session, regulation)
+    require_active(path)
+    latest = session.scalar(
+        select(func.max(Curriculum.version)).where(Curriculum.regulation_id == regulation.id)
+    )
+    if body.expected_version != (latest or 0):
+        raise HTTPException(
+            409, "Another curriculum version was published. Refresh this regulation and try again"
+        )
+    selected = {item.course_id: item.required for item in body.courses}
+    if len(selected) != len(body.courses):
+        raise HTTPException(422, "Select each course only once")
+    program = path_member(path, Program)
+    courses = session.scalars(
+        select(Course)
+        .where(Course.program_id == program.id, Course.active.is_(True), Course.id.in_(selected))
+        .order_by(Course.code, Course.id)
+    ).all()
+    if len(courses) != len(selected):
+        raise HTTPException(422, "Use active courses from this regulation's program")
+    curriculum = Curriculum(
+        id=uid(),
+        regulation_id=regulation.id,
+        title=body.title,
+        version=(latest or 0) + 1,
+        course_count=len(courses),
+        published_by=user_id,
+    )
+    session.add(curriculum)
+    session.flush()
+    snapshots = [
+        CurriculumCourse(
+            curriculum_id=curriculum.id,
+            course_id=course.id,
+            code=course.code,
+            name=course.name,
+            credits=course.credits,
+            required=selected[course.id],
+        )
+        for course in courses
+    ]
+    session.add_all(snapshots)
+    return curriculum, snapshots
+
+
+def selected_course(session, path, curriculum_id, course_id):
+    regulation = path_member(path, Regulation)
+    snapshot = session.scalar(
+        select(CurriculumCourse)
+        .join(Curriculum, Curriculum.id == CurriculumCourse.curriculum_id)
+        .join(Course, Course.id == CurriculumCourse.course_id)
+        .where(
+            Curriculum.regulation_id == regulation.id,
+            CurriculumCourse.curriculum_id == curriculum_id,
+            CurriculumCourse.course_id == course_id,
+            Course.active.is_(True),
+        )
+    )
+    if not snapshot:
+        raise HTTPException(422, "Choose an active course from this section's curriculum")
+    return snapshot
+
+
+def lock_offering(session, offering):
+    # Both capacity edits and roster mutations serialize through this row.
+    lock_versioned(session, offering)
+
+
+def offering_context(
+    session, actor, group_id, offering_id, permission: Permission, *, active=False, lock=False
+):
+    actor.require(group_id, permission)
+    row = session.get(Offering, offering_id)
+    if row is None:
+        raise HTTPException(404, "Course offering not found")
+    path = authorized_path(session, actor, group_id, Kind.SECTION, row.section_id, permission, active=active)
+    if lock:
+        lock_offering(session, row)
+    return row, path
+
+
+def registered_count(offering_id):
+    return (
+        select(func.count())
+        .select_from(Registration)
+        .where(Registration.offering_id == offering_id, Registration.withdrawn_at.is_(None))
+    )
+
+
+def offering_view(row, snapshot, count):
+    return OfferingView(
+        id=row.id,
+        section_id=row.section_id,
+        curriculum_id=row.curriculum_id,
+        course=snapshot,
+        version=row.version,
+        capacity=row.capacity,
+        registered_count=count,
+        registration_open=row.registration_open,
+    )
+
+
+def offerings_for(session, section_id, offset=0):
+    rows = session.execute(
+        select(Offering, CurriculumCourse, registered_count(Offering.id).scalar_subquery())
+        .join(
+            CurriculumCourse,
+            (CurriculumCourse.curriculum_id == Offering.curriculum_id)
+            & (CurriculumCourse.course_id == Offering.course_id),
+        )
+        .where(Offering.section_id == section_id)
+        .order_by(CurriculumCourse.code, Offering.id)
+        .offset(offset)
+        .limit(26)
+    ).all()
+    return {"items": [offering_view(*row) for row in rows[:25]], "has_more": len(rows) > 25}
+
+
+def student_query(group_id, inst_id, section_id):
+    return (
+        select(Student, Application.applicant_name)
+        .join(
+            Application,
+            (Application.id == Student.application_id)
+            & (Application.group_id == Student.group_id)
+            & (Application.institution_id == Student.institution_id),
+        )
+        .where(
+            Student.group_id == group_id,
+            Student.institution_id == inst_id,
+            Student.initial_section_id == section_id,
+        )
+    )
+
+
+def registration_view(registration, student, name):
+    return RegistrationView(
+        id=student.id,
+        name=name,
+        registration_number=student.registration_number,
+        registered_at=iso_utc(registration.registered_at),
+        withdrawn_at=iso_utc(registration.withdrawn_at) if registration.withdrawn_at else None,
+    )
+
+
+def change_registration(session, offering, student, registered):
+    row = session.get(Registration, (offering.id, student.id))
+    if not registered:
+        if row is None:
+            raise HTTPException(404, "This student has no registration to withdraw")
+        if row.withdrawn_at is not None:
+            return row, False
+        row.withdrawn_at = utcnow()
+        return row, True
+
+    if row and row.withdrawn_at is None:
+        return row, False
+    if not offering.registration_open:
+        raise HTTPException(409, "Registration is closed for this course offering")
+    if session.scalar(registered_count(offering.id)) >= offering.capacity:
+        raise HTTPException(409, "This course offering has no available seats")
+    if not row:
+        row = Registration(offering_id=offering.id, student_id=student.id, registered_at=utcnow())
+        session.add(row)
+    else:
+        row.registered_at = utcnow()
+        row.withdrawn_at = None
+    return row, True

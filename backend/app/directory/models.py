@@ -61,3 +61,10 @@ class Program(RegistryRecord, Base):
     __table_args__ = (UniqueConstraint("department_id", "name"),)
 
     department_id: Mapped[str] = mapped_column(ForeignKey("departments.id"), index=True)
+
+
+class Room(RegistryRecord, Base):
+    __tablename__ = "campus_rooms"
+    __table_args__ = (UniqueConstraint("campus_id", "name"),)
+
+    campus_id: Mapped[str] = mapped_column(ForeignKey("campuses.id"), index=True)

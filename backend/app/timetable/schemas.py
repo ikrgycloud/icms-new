@@ -1,0 +1,85 @@
+from datetime import date, time
+from enum import StrEnum
+from typing import Self
+
+from pydantic import BaseModel, Field, model_validator
+
+from backend.app.teaching.schemas import Input, RecordId, StudentChoice
+
+
+class Period(Input):
+    room_id: RecordId
+    session_date: date
+    starts_at: time
+    ends_at: time
+
+    @model_validator(mode="after")
+    def validate_clock(self) -> Self:
+        if self.starts_at.tzinfo or self.ends_at.tzinfo:
+            raise ValueError("Use the campus local clock without a UTC offset")
+        if any(clock.second or clock.microsecond for clock in (self.starts_at, self.ends_at)):
+            raise ValueError("Enter start and end times in whole minutes")
+        if self.starts_at >= self.ends_at:
+            raise ValueError("The end time must be after the start time")
+        return self
+
+
+class SessionInput(Period):
+    offering_id: RecordId
+
+
+class Reschedule(Period):
+    version: int = Field(ge=1)
+
+
+class Cancel(Input):
+    version: int = Field(ge=1)
+
+
+class SessionView(BaseModel):
+    id: str
+    offering_id: str
+    course_code: str
+    course_name: str
+    room_id: str
+    room_name: str
+    session_date: date
+    starts_at: time
+    ends_at: time
+    version: int
+    status: str
+
+
+class Mark(StrEnum):
+    PRESENT = "present"
+    LATE = "late"
+    ABSENT = "absent"
+    EXCUSED = "excused"
+
+
+class MarkInput(Input):
+    student_id: RecordId
+    mark: Mark
+
+
+class AttendanceInput(Input):
+    version: int = Field(ge=1)
+    marks: list[MarkInput] = Field(min_length=1, max_length=5000)
+    finalize: bool = False
+
+
+class AttendanceEntry(StudentChoice):
+    mark: Mark | None
+
+
+class AttendanceSheet(BaseModel):
+    version: int
+    status: str
+    students: list[AttendanceEntry]
+
+
+class AttendanceSummary(StudentChoice):
+    present: int
+    late: int
+    absent: int
+    excused: int

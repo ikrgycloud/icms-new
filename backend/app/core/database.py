@@ -4,7 +4,7 @@ from typing import Annotated
 from uuid import uuid4
 
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import create_engine, event, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Session
 
@@ -66,3 +66,15 @@ def insert_on_conflict(session: Session, model):
     else:
         from sqlalchemy.dialects.sqlite import insert
     return insert(model)
+
+
+def lock_versioned(session: Session, row) -> None:
+    """Acquire a write lock in SQLite and PostgreSQL without changing the record version."""
+    model = type(row)
+    session.execute(
+        update(model)
+        .where(model.id == row.id)
+        .values(version=model.version)
+        .execution_options(synchronize_session=False)
+    )
+    session.refresh(row)

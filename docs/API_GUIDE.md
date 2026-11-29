@@ -15,8 +15,22 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `/groups/{id}/admissions` | List or create cases, edit drafts, transition and enrol |
 | `GET /groups/{id}/admissions/section-choices` | Find active sections at an authorized institution for initial placement |
 | `GET /groups/{id}/students` | Search and page through scoped student records |
+| `GET /groups/{id}/teaching/choices/{kind}`, `GET .../catalog` | Find regulations, sections and active program courses |
+| `GET, POST /groups/{id}/teaching/curricula` | List or publish curriculum versions for a regulation |
+| `GET /groups/{id}/teaching/sections/{section_id}/curricula`, `GET .../offerings` | Find available curricula and existing course offerings for a section |
+| `POST /groups/{id}/teaching/offerings`, `PATCH .../{offering_id}` | Create an offering or edit its capacity and registration status |
+| `GET /groups/{id}/teaching/offerings/{offering_id}/registrations`, `GET .../students` | Read the roster and find eligible students |
+| `PUT /groups/{id}/teaching/offerings/{offering_id}/registrations/{student_id}` | Register or withdraw a student |
+| `GET /groups/{id}/timetable/sections/{section_id}/sessions`, `GET .../rooms` | Read section sessions and find its active campus rooms |
+| `POST /groups/{id}/timetable/sessions`, `PATCH .../{session_id}`, `POST .../{session_id}/cancel` | Schedule, reschedule or cancel a session |
+| `GET, PUT /groups/{id}/timetable/sessions/{session_id}/attendance` | Read or save one sheet for a teaching period |
+| `GET /groups/{id}/timetable/offerings/{offering_id}/attendance-summary` | Read student totals from finalized sessions |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 
 Use `X-ICMS-Grant` with an assignment ID returned by the session endpoint to select a role. Omit it to use the first active assignment. In OIDC mode send `Authorization: Bearer <access-token>`. Local API clients keep the session cookie and set `Origin` to the application origin when mutating. Most paged lists accept `q` and `offset`. The audit ledger pages using the `next_before` cursor.
 
 A v1 error includes `error.message` and `error.request_id`. Validation errors include field paths and error codes. A `409` on a versioned resource means the client must reload or resolve a data conflict before retrying. Missing or out-of-scope objects use `404`. The `X-Request-ID` response header correlates API requests with application and audit records.
+
+Curriculum publication uses `expected_version`, with zero for the first version. An offering references one published curriculum and one of its courses. Registration uses an idempotent `registered` boolean and enforces the offering's current capacity and state. It accepts students placed in that section.
+
+Session times use `HH:MM` in the campus local clock. Dates must fall in the section's semester. Room and section bookings may share a boundary minute. An attendance save includes the session version and one mark per roster member. The first save snapshots the roster. Send `finalize: true` to finalize the sheet. The four marks are `present`, `late`, `absent` and `excused`.

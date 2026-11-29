@@ -85,7 +85,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M05.08 | Scholarships | Pending | — |
 | M05.09 | Transfers | Pending | — |
 | M05.10 | Re-admission | Pending | — |
-| M05.11 | Course registration | Pending | — |
+| M05.11 | Course registration | Verified | Scoped registrar workflow for section rosters, seat limits, registration windows controlled by staff, and withdrawal. API, concurrency and browser checks. |
 | M05.12 | Student status history | Pending | — |
 | M05.13 | Student ID card | Pending | — |
 | M05.14 | Disciplinary records | Pending | — |
@@ -100,14 +100,14 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M06.02 | Terms and semesters | Verified | Time-bounded periods, status, calendar validation and year filters. |
 | M06.03 | Academic regulations | Partial | Regulation directory organized by program. Versioned academic policies remain open. |
 | M06.04 | Academic calendars | Partial | Academic year and semester date ranges. Events, holidays and publication remain open. |
-| M06.05 | Programs | Partial | Program directory with regulations and course catalog. Curriculum and academic policies remain open. |
+| M06.05 | Programs | Partial | Program directory with regulations, course catalog and curriculum versions. Broader academic policies remain open. |
 | M06.06 | Courses and subjects | Verified | Scoped, searchable course catalog with program-unique codes and status. |
 | M06.07 | Credits | Verified | Fixed-precision course credit configuration. Earned credit and progression are tracked in Module 7. |
-| M06.08 | Curriculum | Pending | — |
-| M06.09 | Electives | Pending | — |
+| M06.08 | Curriculum | Verified | Publish successive curriculum snapshots with course codes, labels, credits and requirements. Offerings retain the selected version. API and browser checks. |
+| M06.09 | Electives | Partial | Curriculum publishers classify courses as required or elective. Choice groups, selection policies and student requests remain open. |
 | M06.10 | Prerequisites | Pending | — |
 | M06.11 | Course equivalency | Pending | — |
-| M06.12 | Course offerings | Pending | — |
+| M06.12 | Course offerings | Verified | Section offerings use an eligible curriculum course and have a versioned capacity and open or closed registration state. API and browser checks. |
 | M06.13 | Faculty allocations | Pending | — |
 | M06.14 | Section allocation | Partial | Optional initial placement during enrolment. Allocation policies, transfers and capacity controls remain open. |
 | M06.15 | Academic plans | Pending | — |
@@ -149,10 +149,10 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M08.01 | Faculty availability | Pending | — |
 | M08.02 | Faculty workload | Pending | — |
 | M08.03 | Subject allocation | Pending | — |
-| M08.04 | Classroom allocation | Pending | — |
+| M08.04 | Classroom allocation | Verified | Campus room directory and room assignment for dated teaching sessions. API and browser checks. |
 | M08.05 | Laboratory scheduling | Pending | — |
-| M08.06 | Timetable generation | Pending | — |
-| M08.07 | Conflict detection | Pending | — |
+| M08.06 | Timetable generation | Partial | Staff schedule, reschedule, cancel and view section sessions. Recurrence and automatic generation remain open. |
+| M08.07 | Conflict detection | Partial | Concurrent booking and interval validation for rooms and sections. Faculty conflicts and other activity overlaps remain open. |
 | M08.08 | Substitution management | Pending | — |
 | M08.09 | Academic timetable approvals | Pending | — |
 | M08.10 | Examination timetables | Pending | — |
@@ -163,12 +163,12 @@ The IDs below track the individual functional requirements in the 38 modules of 
 
 | ID | Requirement | Status | Milestone evidence or gap |
 | --- | --- | --- | --- |
-| M09.01 | Student attendance | Pending | — |
+| M09.01 | Student attendance | Verified | Registered student marks with draft and finalized states, scoped permissions and finalized totals. API and browser checks. |
 | M09.02 | Faculty attendance | Pending | — |
 | M09.03 | Staff attendance | Pending | — |
-| M09.04 | Period-wise attendance | Pending | — |
+| M09.04 | Period-wise attendance | Verified | Each scheduled session has its own roster snapshot and attendance sheet. API and browser checks. |
 | M09.05 | Daily attendance | Pending | — |
-| M09.06 | Bulk attendance | Pending | — |
+| M09.06 | Bulk attendance | Verified | Mark all present in the screen, edit exceptions and save a full session roster atomically. Multi-session imports remain open. |
 | M09.07 | QR-based attendance | Pending | — |
 | M09.08 | Biometric integration | Pending | — |
 | M09.09 | Attendance correction requests | Pending | — |

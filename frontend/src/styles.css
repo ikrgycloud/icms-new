@@ -286,3 +286,9 @@ table strong, .table-link { font-weight: 750; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.teaching-selection { display: grid; gap: 4px; max-height: 17rem; overflow: auto; min-width: 0; }
+fieldset.teaching-selection { border: 1px solid var(--line); border-radius: 8px; margin: 0; }
+.teaching-selection > .MuiFormControlLabel-root { margin-left: 0; }
+.teaching-selected-item { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.teaching-course-list { margin: 0.5rem 0; padding-left: 1.35rem; min-width: 11rem; }

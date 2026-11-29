@@ -2,11 +2,15 @@ from datetime import date
 from decimal import Decimal
 
 from fastapi import HTTPException
-from sqlalchemy import func, update
+from sqlalchemy import func, or_, select, update
 
+from backend.app.academics.models import Section
 from backend.app.academics.policies import validate_window
+from backend.app.core.database import lock_versioned
 from backend.app.directory.catalog import CATALOG, Kind, lookup, require_active
 from backend.app.directory.models import Campus, Institution
+from backend.app.teaching.models import Offering
+from backend.app.timetable.models import TeachingSession
 
 
 def to_item(path):
@@ -45,8 +49,32 @@ def validates_fields(session, kind: Kind, group_id: str, parent, values: dict, *
         if school_path[1].id != parent[0].id:
             raise HTTPException(404, "School not found on this campus")
         require_active(school_path)
+    changing_semester_dates = (
+        kind == Kind.SEMESTER and current is not None and bool({"starts_on", "ends_on"} & values.keys())
+    )
+    if changing_semester_dates:
+        # Timetable writers and semester date edits hold the same campus gate.
+        campus = next(node for node in parent if isinstance(node, Campus))
+        lock_versioned(session, campus)
+        session.refresh(current)
     if kind in {Kind.YEAR, Kind.SEMESTER}:
         validate_window(session, values, current, parent[0] if kind == Kind.SEMESTER else None)
+    if changing_semester_dates:
+        starts = values.get("starts_on", current.starts_on)
+        ends = values.get("ends_on", current.ends_on)
+        excluded = session.scalar(
+            select(TeachingSession.id)
+            .join(Offering)
+            .join(Section)
+            .where(
+                Section.semester_id == current.id,
+                TeachingSession.cancelled_at.is_(None),
+                or_(TeachingSession.session_date < starts, TeachingSession.session_date > ends),
+            )
+            .limit(1)
+        )
+        if excluded:
+            raise HTTPException(409, "These dates would exclude an existing teaching session")
     if kind == Kind.COURSE:
         code = values.get("code", current.code if current else None)
         credits = values.get("credits", current.credits if current else None)

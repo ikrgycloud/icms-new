@@ -17,6 +17,8 @@ from backend.app.directory.router import router as directory_router
 from backend.app.governance.router import router as governance_router
 from backend.app.identity.jwks import SigningKeys
 from backend.app.identity.router import router as identity_router
+from backend.app.teaching.router import router as teaching_router
+from backend.app.timetable.router import router as timetable_router
 
 
 def make_app(
@@ -70,7 +72,15 @@ def make_app(
             raise HTTPException(503, "Application is not ready") from None
         return {"status": "ok"}
 
-    for router in (identity_router, directory_router, audit_router, governance_router, admissions_router):
+    for router in (
+        identity_router,
+        directory_router,
+        audit_router,
+        governance_router,
+        admissions_router,
+        teaching_router,
+        timetable_router,
+    ):
         app.include_router(router, prefix="/api/v1")
     if legacy and settings.auth_mode == "local":
         from backend.app.legacy import mount_legacy

@@ -10,8 +10,15 @@ from backend.app.core.database import Base
 from backend.app.directory import models as directory_models
 from backend.app.governance import models as governance_models
 from backend.app.identity import models as identity_models
+from backend.app.teaching import models as teaching_models
+from backend.app.timetable import models as timetable_models
 
-assert academic_models.Section.metadata is Base.metadata
+assert (
+    academic_models.Section.metadata
+    is teaching_models.Offering.metadata
+    is timetable_models.Attendance.metadata
+    is Base.metadata
+)
 assert admissions_models.Application.metadata is governance_models.Approval.metadata is Base.metadata
 assert audit_models.AuditEntry.metadata is directory_models.Group.metadata is identity_models.User.metadata
 url = load_database_url()

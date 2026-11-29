@@ -10,6 +10,7 @@ export const DIRECTORY_TYPES: Record<Exclude<Kind, 'group'>, {
   school: { title: 'Schools', singular: 'School', parent: 'campus', scopes: ['group', 'institution', 'campus'] },
   department: { title: 'Departments', singular: 'Department', parent: 'campus', scopes: ['group', 'institution', 'campus', 'department'] },
   program: { title: 'Programs', singular: 'Program', parent: 'department', scopes: academicScopes },
+  room: { title: 'Rooms', singular: 'Room', parent: 'campus', scopes: ['group', 'institution', 'campus'] },
   regulation: { title: 'Regulations', singular: 'Regulation', parent: 'program', scopes: academicScopes, academic: true },
   'academic-year': { title: 'Academic years', singular: 'Academic year', parent: 'regulation', scopes: academicScopes, academic: true },
   semester: { title: 'Semesters', singular: 'Semester', parent: 'academic-year', scopes: academicScopes, academic: true },

@@ -46,6 +46,10 @@ const STATUS: Record<string, [string, string]> = {
   accepted: ['Accepted', 'positive'],
   enrolled: ['Enrolled', 'positive'],
   offered: ['Offered', 'informative'],
+  scheduled: ['Scheduled', 'informative'],
+  draft: ['Draft', 'neutral'],
+  finalized: ['Finalized', 'positive'],
+  cancelled: ['Cancelled', 'neutral'],
 };
 export function StatusPill({ status }: { status: string }) {
   const [label, tone] = STATUS[status] ?? [status.replaceAll('_', ' '), 'neutral'];

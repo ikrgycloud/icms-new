@@ -192,3 +192,80 @@ test('academic staff can maintain the course catalog and teaching periods', asyn
   await expect(page.getByRole('cell', { name: 'Autumn teaching term', exact: true })).toBeVisible();
 
 });
+
+test('academic staff publish a curriculum, register a student and finalize attendance', async ({ page }) => {
+  await signIn(page, 'aster-admin');
+  await navigate(page, 'Course delivery');
+  const regulation = page.getByRole('combobox', { name: 'Academic regulation' });
+  const regulationOption = regulation.locator('option').filter({ hasText: /2026 Academic Regulations .* Aster Institute of Technology$/ });
+  await expect(regulationOption).toHaveCount(1);
+  await regulation.selectOption(await regulationOption.getAttribute('value') ?? '');
+
+  const dialog = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Publish curriculum' }).click();
+  await dialog.getByLabel('Curriculum title').fill('BCA teaching plan');
+  await dialog.getByRole('checkbox', { name: /CS101.*Programming Foundations.*credits/ }).check();
+  await dialog.getByRole('button', { name: 'Publish version' }).click();
+  await expect(page.getByRole('cell', { name: 'BCA teaching plan' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Version 1' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Offerings and registration' }).click();
+  const section = page.getByRole('combobox', { name: 'Academic section' });
+  const sectionOption = section.locator('option').filter({ hasText: /Section A .* Aster Institute of Technology$/ });
+  await expect(sectionOption).toHaveCount(1);
+  await section.selectOption(await sectionOption.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'Create offering' }).click();
+  await dialog.getByRole('combobox', { name: 'Curriculum version' }).selectOption({ label: 'BCA teaching plan · Version 1' });
+  await dialog.getByRole('combobox', { name: 'Course', exact: true }).selectOption({ label: 'CS101 · Programming Foundations' });
+  await dialog.getByLabel('Capacity').fill('1');
+  await dialog.getByRole('button', { name: 'Create offering' }).click();
+  await page.getByRole('button', { name: 'Roster' }).click();
+  await page.getByRole('button', { name: 'Register student' }).click();
+  await dialog.getByRole('combobox', { name: 'Student', exact: true }).selectOption({ label: 'ASTER-26001 · Aanya Rao' });
+  await dialog.getByRole('button', { name: 'Register student' }).click();
+  await expect(page.getByText('1 of 1 seats filled')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Register student' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Withdraw', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Withdraw student' }).click();
+  await expect(page.getByRole('cell', { name: 'Withdrawn' })).toBeVisible();
+  await expect(page.getByText('0 of 1 seats filled')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Register student' }).click();
+  await dialog.getByRole('combobox', { name: 'Student', exact: true }).selectOption({ label: 'ASTER-26001 · Aanya Rao' });
+  await dialog.getByRole('button', { name: 'Register student' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await navigate(page, 'Organization directory');
+  await page.getByRole('button', { name: 'Rooms', exact: true }).click();
+  await page.getByRole('button', { name: 'Add room' }).click();
+  await dialog.getByRole('combobox', { name: 'Campus', exact: true }).selectOption({ label: 'Bengaluru Main Campus' });
+  await dialog.getByLabel('Room name').fill('Seminar Room 1');
+  await dialog.getByRole('button', { name: 'Add record' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await navigate(page, 'Timetable & attendance');
+  await expect(sectionOption).toHaveCount(1);
+  await section.selectOption(await sectionOption.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'Schedule session' }).click();
+  await dialog.getByRole('combobox', { name: 'Course offering' }).selectOption({ label: 'CS101 · Programming Foundations' });
+  await dialog.getByRole('combobox', { name: 'Room', exact: true }).selectOption({ label: 'Seminar Room 1' });
+  await dialog.getByLabel('Session date').fill('2026-11-05');
+  await dialog.getByLabel('Start time (campus local)').fill('09:00');
+  await dialog.getByLabel('End time (campus local)').fill('10:30');
+  await dialog.getByRole('button', { name: 'Schedule session' }).click();
+  const scheduled = page.getByRole('row').filter({ hasText: 'Seminar Room 1' });
+  await expect(scheduled.getByRole('cell', { name: '09:00–10:30' })).toBeVisible();
+  await scheduled.getByRole('button', { name: 'Attendance', exact: true }).click();
+  const mark = page.getByRole('combobox', { name: /Mark for Aanya Rao/ });
+  await mark.selectOption('late');
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await expect(scheduled.getByRole('cell', { name: 'Draft', exact: true })).toBeVisible();
+  await expect(mark).toHaveValue('late');
+  await page.getByRole('button', { name: 'Finalize attendance', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Finalize', exact: true }).click();
+  await expect(scheduled.getByRole('cell', { name: 'Finalized', exact: true })).toBeVisible();
+  await expect(mark).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show course totals' }).click();
+  const totals = page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: 'Excused' }) });
+  await expect(totals.getByRole('row').filter({ hasText: 'Aanya Rao' }).getByRole('cell').nth(3)).toHaveText('1');
+});

@@ -1,6 +1,6 @@
 # ICMS Enterprise
 
-ICMS Enterprise is an education ERP in development by IKRGY Infotech Pvt Ltd. This milestone connects tenant administration, a scoped organization and academic catalog, approval decisions, and a staff-operated admissions workflow through enrolment and initial section placement. See [development status](DEVELOPMENT_STATUS.md) for the implementation boundary.
+ICMS Enterprise is an education ERP in development by IKRGY Infotech Pvt Ltd. The workspace connects tenant administration, academic setup and admissions to curriculum publication, course registration, teaching timetables and student attendance. See [development status](DEVELOPMENT_STATUS.md) for the implementation boundary.
 
 ## Local PostgreSQL and web workspace
 
@@ -55,7 +55,7 @@ cd ..
 ./scripts/test-browser.sh
 ```
 
-The [test strategy](docs/TEST_STRATEGY.md) describes PostgreSQL and browser coverage. The [user manual](docs/USER_MANUAL.md) walks through provisioning, approval review, and enrolment.
+The [test strategy](docs/TEST_STRATEGY.md) describes PostgreSQL and browser coverage. The [user manual](docs/USER_MANUAL.md) covers admissions, course delivery and attendance.
 
 ## Engineering references
 

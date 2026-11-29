@@ -2,18 +2,21 @@
 
 ## Current milestone
 
-The versioned workspace implements a working path from educational-group provisioning through academic setup, scoped access, sequenced review and staff-driven enrolment into an initial section. The implemented workflows now have a deployment candidate with a single release image, an HTTPS Compose deployment and an AWS Terraform path. Product acceptance is pending.
+The application connects educational-group provisioning, scoped access and admissions to initial section placement, curriculum publication, course registration, teaching sessions and student attendance. AWS rollout is deferred while application development continues. Product acceptance is pending.
 
 | Feature | Backend | Database | Frontend | Authorization | Workflow | Reporting | Testing | Known gaps or dependencies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tenant provisioning | API and service | Group state and admin linkage | Platform workspace | Platform only | Provision, assign owner, suspend and reactivate | Platform group counts | API and browser | Billing, licensing, export and offboarding |
 | Organization directory | Search, filters, pagination and writes | Migration and parent constraints | Registry and scoped filters | Active role and ancestry checks | Create, edit and suspend | In-scope counts and status chart | API and browser | Shared service configuration and bulk actions |
-| Academic structure and course catalog | Date policies, course codes and scoped lists | Calendar, course and placement migration with PostgreSQL RLS | Academic structure and date filters | Same tenant and organization path | Create, edit and suspend with year and semester date validation | Searchable course and academic records | API, concurrency and browser | Curriculum, prerequisites, academic calendar events, offerings and rollover |
+| Academic structure and course catalog | Date policies, course codes and scoped lists | Calendar, course and placement migration with PostgreSQL RLS | Academic structure and date filters | Same tenant and organization path | Create, edit and suspend with year and semester date validation | Searchable course and academic records | API, concurrency and browser | Prerequisites, course equivalency, calendar events and rollover |
 | Roles and sessions | Scoped assignments, revocation, local and OIDC auth | User, role, grant and session tables | Access registry and role switching | Time, role and scope enforced | Account provisioning and revocation | Assignment lists | API, browser and signed-token tests | Institution IdP acceptance, default role catalog, delegation and access reviews |
 | Audit ledger | Append and verify | Stream head, append-only entries and RLS | History and verification | Group permissions | Transactional event writes | Cursor-paged history | API, concurrency and browser | External audit anchor and retention |
 | Approval inbox | Versioned sequential review | Templates, requests, decisions and RLS | Templates, inbox and decision screens | Maker-checker, scope and role eligibility | Approve, return, reject and cancel | State-filtered inbox and pending counts | API, concurrency and browser | Parallel and conditional approvals, delegation and SLA escalation |
 | Admissions | Drafts, review integration, offers and acceptance | Application and admission-to-approval relationship | Staff queue and case screen | Group/institution permissions | Draft to enrolment with controlled withdrawal | Scoping, case lists and live counts | API and browser | Eligibility rules, merit lists, seats, fees and public portal |
 | Student records | Enrollment conversion, section placement and search | Group-scoped unique registration, one enrollment per application and institution-checked placement | Student registry | Group/institution reader | Accepted offer to student with optional initial section | Scoped list and counts | API and browser | Full SIS and student self-service |
+| Course delivery and registration | Publish revisions, manage offerings and register students | Published snapshots and section-linked rosters with PostgreSQL RLS | Course delivery workspace | Planner and registrar permissions within the academic hierarchy | Required or elective courses, registration controls, capacity enforcement and withdrawal | Version history and seat counts | API, concurrency and browser | Elective choice rules, prerequisites, faculty allocation and student self-service |
+| Teaching timetable | Create, reschedule and cancel dated sessions with overlap detection | Campus rooms and teaching sessions with PostgreSQL RLS | Rooms registry and section timetable | Scheduler permission within the academic hierarchy | Campus-local room and section assignment in a semester | Section schedule | API, concurrency and browser | Recurring times, faculty schedules, labs, timetable approvals and auto-generation |
+| Student attendance | Save draft and finalize student marks | Scoped session roster snapshots and finalized mark protection | Attendance editor with bulk marking | Attendance read and record permissions | Snapshots course registrations at first save and preserves finalized marks | Per-student counts across finalized sessions | API and browser | Attendance corrections, daily attendance, shortages and eligibility |
 | Runtime | Schema-aware readiness and startup gates | Verified PostgreSQL TLS, separate runtime and migration roles and Alembic locking | Same-origin release image | Keycloak-compatible OIDC with PKCE and MFA ACR | Release preflight, standalone bootstrap, Compose, ECS migration and GitHub image publication workflow | Request logs and health endpoints | Automated app and infrastructure checks | Target-account rollout, Redis, worker/broker and production monitoring |
 
 ## Module coverage
@@ -26,11 +29,11 @@ Percentages use **verified functional requirements ÷ functional requirements li
 | 2. Educational group management | 0 verified, 2 partial | 0 / 9 | 0.0% | Academic milestone |
 | 3. Institution and campus management | 0 verified, 4 partial | 0 / 10 | 0.0% | Foundation milestone |
 | 4. Admissions and CRM | 1 verified, 5 partial | 1 / 21 | 4.8% | Academic milestone |
-| 5. Student information system | 1 verified, 2 partial | 1 / 16 | 6.2% | Academic milestone |
-| 6. Academic management | 4 verified, 4 partial | 4 / 17 | 23.5% | Academic milestone |
+| 5. Student information system | 2 verified, 2 partial | 2 / 16 | 12.5% | Course delivery and attendance milestone |
+| 6. Academic management | 6 verified, 5 partial | 6 / 17 | 35.3% | Course delivery and attendance milestone |
 | 7. Academic progression and rollover | Pending | 0 / 23 | 0.0% | — |
-| 8. Timetable and scheduling | Pending | 0 / 12 | 0.0% | — |
-| 9. Attendance management | Pending | 0 / 13 | 0.0% | — |
+| 8. Timetable and scheduling | 1 verified, 2 partial | 1 / 12 | 8.3% | Course delivery and attendance milestone |
+| 9. Attendance management | 3 verified, 0 partial | 3 / 13 | 23.1% | Course delivery and attendance milestone |
 | 10. Examination management | Pending | 0 / 24 | 0.0% | — |
 | 11. Learning management system | Pending | 0 / 15 | 0.0% | — |
 | 12. Fee management | Pending | 0 / 20 | 0.0% | — |
@@ -63,9 +66,9 @@ Percentages use **verified functional requirements ÷ functional requirements li
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 11 SQLite cases and eight additional PostgreSQL cases, including database-enforced initial placement and concurrent calendar updates. The PostgreSQL cases ran with a role subject to row-level security.
-- Five Chromium flows passed against the Compose web and PostgreSQL services. They covered tenant provisioning, role assignment, directory and audit, independent admissions review and section placement, and academic course and calendar maintenance.
-- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. The locked Python and JavaScript dependency audits reported no known vulnerabilities.
+- Pytest passed 30 cases with the PostgreSQL fixture enabled, including 10 PostgreSQL cases using row-level security. The new cases cover immutable curricula, competition for the last seat, concurrent bookings, tenant boundaries and finalized attendance.
+- All six Chromium flows passed against a disposable local workspace. They include a curriculum, course registration and attendance workflow with a draft, finalization and course totals.
+- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite upgrades and downgrades between revisions `0004` and `0006` and the Alembic metadata check passed.
 
 ## Deployment candidate verification
 
@@ -82,7 +85,7 @@ Percentages use **verified functional requirements ÷ functional requirements li
 
 ## Resume development
 
-Implement versioned curricula and course offerings against regulations, academic years and sections. Use the offerings to connect intake and enrollment to course registration. Expand governance with conditional routing, delegation and notifications before using approval decisions for finance or rollover. Run the SQLite, PostgreSQL and browser regressions as the academic model expands.
+Connect attendance corrections to the approval inbox, then build assessments and academic results. Course completions and earned credits will support prerequisites and progression. Staff assignments will support faculty allocation and timetable conflicts. The requirements matrix tracks the remaining SIS, governance and enterprise workflows.
 
 | Source milestone | Git commit |
 | --- | --- |

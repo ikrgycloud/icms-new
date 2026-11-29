@@ -1,0 +1,50 @@
+import type { Named } from '../../services/types';
+
+export type AcademicChoice = Named & { active: boolean };
+export type CatalogCourse = Named & { code: string; credits: string };
+export type CurriculumCourse = Omit<CatalogCourse, 'id'> & { course_id: string; required: boolean };
+export interface Curriculum {
+  id: string;
+  regulation_id: string;
+  title: string;
+  version: number;
+  published_at: string;
+  courses: CurriculumCourse[];
+}
+export interface Offering {
+  id: string;
+  section_id: string;
+  curriculum_id: string;
+  course: CurriculumCourse;
+  capacity: number;
+  registered_count: number;
+  registration_open: boolean;
+  version: number;
+}
+export type StudentChoice = Named & { registration_number: string };
+export type Registration = StudentChoice & { registered_at: string; withdrawn_at: string | null };
+
+type SessionStatus = 'scheduled' | 'draft' | 'finalized' | 'cancelled';
+export interface TeachingSession {
+  id: string;
+  offering_id: string;
+  course_code: string;
+  course_name: string;
+  room_id: string;
+  room_name: string;
+  session_date: string;
+  starts_at: string;
+  ends_at: string;
+  version: number;
+  status: SessionStatus;
+}
+export const attendanceOptions = [
+  { id: 'present', name: 'Present' },
+  { id: 'late', name: 'Late' },
+  { id: 'absent', name: 'Absent' },
+  { id: 'excused', name: 'Excused' },
+] as const;
+export type AttendanceMark = typeof attendanceOptions[number]['id'];
+export type AttendanceStudent = StudentChoice & { mark: AttendanceMark | null };
+export type AttendanceSheet = { version: number; status: SessionStatus; students: AttendanceStudent[] };
+export type AttendanceSummaryRow = StudentChoice & Record<AttendanceMark, number>;

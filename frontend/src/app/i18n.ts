@@ -9,6 +9,8 @@ void i18next.use(initReactI18next).init({
       overview: 'Overview',
       directory: 'Organization directory',
       academics: 'Academic structure',
+      teaching: 'Course delivery',
+      timetable: 'Timetable & attendance',
       access: 'Users & roles',
       approvals: 'Approvals',
       admissions: 'Admissions',

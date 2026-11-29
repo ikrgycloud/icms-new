@@ -11,6 +11,8 @@ import { WorkspaceContext, useCan, useWorkspace } from './workspace';
 import { Shell } from './Shell';
 
 const Overview = lazy(() => import('../features/Overview').then((file) => ({ default: file.Overview })));
+const Teaching = lazy(() => import('../features/teaching/Teaching').then((file) => ({ default: file.Teaching })));
+const Timetable = lazy(() => import('../features/teaching/Timetable').then((file) => ({ default: file.Timetable })));
 const Directory = lazy(() => import('../features/Directory').then((file) => ({ default: file.Directory })));
 const Platform = lazy(() => import('../features/Platform').then((file) => ({ default: file.Platform })));
 const AccessPage = lazy(() => import('../features/Access').then((file) => ({ default: file.AccessPage })));
@@ -119,6 +121,8 @@ function Sessions({ dark, toggleTheme }: { dark: boolean; toggleTheme: () => voi
         <Route index element={session.platform ? <Platform /> : <Overview />} />
         <Route path="/directory" element={<Permissions permission="directory.read"><Directory /></Permissions>} />
         <Route path="/academics" element={<Permissions permission="directory.read"><Directory academic /></Permissions>} />
+        <Route path="/teaching" element={<Permissions permission="academic.read"><Teaching /></Permissions>} />
+        <Route path="/timetable" element={<Permissions permission="academic.read"><Timetable /></Permissions>} />
         <Route path="/access" element={<Permissions permission="access.manage" groupOnly><AccessPage /></Permissions>} />
         <Route path="/audit" element={<Permissions permission="audit.read" groupOnly><AuditPage /></Permissions>} />
         <Route path="/approvals" element={<Permissions permission="approval.read" institutionLevel><Approvals /></Permissions>} />

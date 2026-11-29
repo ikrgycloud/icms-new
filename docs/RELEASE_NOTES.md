@@ -1,5 +1,12 @@
 # Release notes
 
+## Course delivery, timetable and attendance
+
+- Publish versioned curricula with required and elective courses. Offer a published course to a section and manage its registration capacity.
+- Register or withdraw placed students and retain the roster's registration state.
+- Maintain campus rooms and schedule, reschedule or cancel dated teaching sessions with room and section conflict checks.
+- Save and finalize student attendance sheets, and view totals for finalized sessions of a course offering.
+
 ## Deployment candidate
 
 - Package the API and web workspace in one non-root image with a pinned runtime and separate migration job.

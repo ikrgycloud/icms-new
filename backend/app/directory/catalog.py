@@ -6,13 +6,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.app.academics.models import AcademicYear, Course, Regulation, Section, Semester
-from backend.app.directory.models import Campus, Department, Group, Institution, Program, School
+from backend.app.directory.models import Campus, Department, Group, Institution, Program, Room, School
 
 
 class Kind(StrEnum):
     GROUP = "group"
     INSTITUTION = "institution"
     CAMPUS = "campus"
+    ROOM = "room"
     SCHOOL = "school"
     DEPARTMENT = "department"
     PROGRAM = "program"
@@ -35,6 +36,7 @@ CATALOG = {
     Kind.GROUP: Registry(Group, None, None),
     Kind.INSTITUTION: Registry(Institution, Kind.GROUP, "group_id", ("category", "city")),
     Kind.CAMPUS: Registry(Campus, Kind.INSTITUTION, "institution_id", ("city",)),
+    Kind.ROOM: Registry(Room, Kind.CAMPUS, "campus_id"),
     Kind.SCHOOL: Registry(School, Kind.CAMPUS, "campus_id"),
     Kind.DEPARTMENT: Registry(Department, Kind.CAMPUS, "campus_id", ("school_id",)),
     Kind.PROGRAM: Registry(Program, Kind.DEPARTMENT, "department_id"),
