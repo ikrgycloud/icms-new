@@ -88,8 +88,23 @@ export interface Approval {
   template: Template;
 }
 export type DecisionAction = 'approve' | 'return' | 'reject' | 'cancel';
+export type AttendanceMark = 'present' | 'late' | 'absent' | 'excused';
+export interface AttendanceCorrection {
+  approval_id: string;
+  student_id: string;
+  student_name: string;
+  registration_number: string;
+  course_code: string;
+  session_date: string;
+  previous_mark: AttendanceMark;
+  requested_mark: AttendanceMark;
+  reason: string;
+  status: string;
+  submitted_at: string;
+}
 export interface ApprovalDetail extends Approval {
   application_id: string | null;
+  attendance_correction: AttendanceCorrection | null;
   actions: DecisionAction[];
   history: { actor_id: string; role: string; action: DecisionAction; reason: string; stage: number; occurred_at: string }[];
 }

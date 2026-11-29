@@ -193,7 +193,8 @@ test('academic staff can maintain the course catalog and teaching periods', asyn
 
 });
 
-test('academic staff publish a curriculum, register a student and finalize attendance', async ({ page }) => {
+test('academic staff deliver a course and independently review an attendance correction', async ({ page }) => {
+  test.setTimeout(60_000);
   await signIn(page, 'aster-admin');
   await navigate(page, 'Course delivery');
   const regulation = page.getByRole('combobox', { name: 'Academic regulation' });
@@ -257,6 +258,8 @@ test('academic staff publish a curriculum, register a student and finalize atten
   await expect(scheduled.getByRole('cell', { name: '09:00–10:30' })).toBeVisible();
   await scheduled.getByRole('button', { name: 'Attendance', exact: true }).click();
   const mark = page.getByRole('combobox', { name: /Mark for Aanya Rao/ });
+  await page.getByRole('button', { name: 'Mark all present' }).click();
+  await expect(mark).toHaveValue('present');
   await mark.selectOption('late');
   await page.getByRole('button', { name: 'Save draft', exact: true }).click();
   await expect(scheduled.getByRole('cell', { name: 'Draft', exact: true })).toBeVisible();
@@ -268,4 +271,35 @@ test('academic staff publish a curriculum, register a student and finalize atten
   await page.getByRole('button', { name: 'Show course totals' }).click();
   const totals = page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: 'Excused' }) });
   await expect(totals.getByRole('row').filter({ hasText: 'Aanya Rao' }).getByRole('cell').nth(3)).toHaveText('1');
+
+  await page.getByRole('button', { name: 'Request correction' }).click();
+  await dialog.getByRole('combobox', { name: 'Corrected mark' }).selectOption('excused');
+  await dialog.getByLabel('Reason for correction').fill('Attendance staff confirmed an approved leave.');
+  await dialog.getByRole('button', { name: 'Submit for approval' }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show corrections' }).click();
+  await expect(page.getByRole('cell', { name: 'Pending', exact: true })).toBeVisible();
+  const approvalLink = page.getByRole('link', { name: 'Open request' });
+  await expect(approvalLink).toBeVisible();
+  const approvalUrl = await approvalLink.getAttribute('href');
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in to ICMS' })).toBeVisible();
+  await signIn(page, 'aster-attendance-reviewer');
+  await page.goto(approvalUrl!);
+  await expect(page.getByText('Late → Excused', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Approve', exact: true }).click();
+  await dialog.getByLabel('Reason for decision').fill('Reviewed the approved leave record.');
+  await dialog.getByRole('button', { name: 'Record decision' }).click();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in to ICMS' })).toBeVisible();
+  await signIn(page, 'aster-admin');
+  await navigate(page, 'Timetable & attendance');
+  await expect(sectionOption).toHaveCount(1);
+  await section.selectOption(await sectionOption.getAttribute('value') ?? '');
+  await scheduled.getByRole('button', { name: 'Attendance', exact: true }).click();
+  await page.getByRole('button', { name: 'Show course totals' }).click();
+  await expect(totals.getByRole('row').filter({ hasText: 'Aanya Rao' }).getByRole('cell').nth(5)).toHaveText('1');
 });

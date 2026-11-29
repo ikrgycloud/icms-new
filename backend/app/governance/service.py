@@ -6,6 +6,7 @@ from backend.app.governance.models import Approval, Decision, Template
 from backend.app.identity.permissions import Permission
 
 ADMISSIONS = "admissions"
+ATTENDANCE_CORRECTION = "attendance-correction"
 
 
 def latest_template(session, group_id, key):
@@ -61,6 +62,8 @@ def permitted_actions(actor, row, template, prior_actors: set[str]):
         return []
     if row.submitted_by == actor.user.id:
         return ["cancel"] if Permission.APPROVAL_SUBMIT in actor.access.permissions else []
+    if template.key == ATTENDANCE_CORRECTION and Permission.ATTENDANCE_READ not in actor.access.permissions:
+        return []
     required_role = template.stages[row.stage]["role_id"]
     if (
         Permission.APPROVAL_DECIDE not in actor.access.permissions

@@ -1,4 +1,4 @@
-import type { Named } from '../../services/types';
+import type { AttendanceMark, Named } from '../../services/types';
 
 export type AcademicChoice = Named & { active: boolean };
 export type CatalogCourse = Named & { code: string; credits: string };
@@ -38,13 +38,11 @@ export interface TeachingSession {
   version: number;
   status: SessionStatus;
 }
-export const attendanceOptions = [
-  { id: 'present', name: 'Present' },
-  { id: 'late', name: 'Late' },
-  { id: 'absent', name: 'Absent' },
-  { id: 'excused', name: 'Excused' },
-] as const;
-export type AttendanceMark = typeof attendanceOptions[number]['id'];
+const markLabels: Record<AttendanceMark, string> = { present: 'Present', late: 'Late', absent: 'Absent', excused: 'Excused' };
+export const attendanceOptions = (Object.keys(markLabels) as AttendanceMark[]).map((id) => ({ id, name: markLabels[id] }));
+export function markLabel(mark: AttendanceMark) {
+  return markLabels[mark];
+}
 export type AttendanceStudent = StudentChoice & { mark: AttendanceMark | null };
 export type AttendanceSheet = { version: number; status: SessionStatus; students: AttendanceStudent[] };
 export type AttendanceSummaryRow = StudentChoice & Record<AttendanceMark, number>;

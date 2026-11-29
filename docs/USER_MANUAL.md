@@ -29,6 +29,7 @@ Use **Academic structure** to manage program regulations, academic years, semest
 2. In **Timetable & attendance**, choose the section and schedule a course offering in an available room. Choose a date within the semester and times in the campus local clock. Use **Reschedule** or **Cancel session** before the first attendance save.
 3. Open **Attendance** on a session. Mark each student or start with **Mark all present** and edit exceptions. **Save draft** records the roster and lets you return to the sheet. **Finalize attendance** closes it for editing.
 4. Open **Show course totals** for each student's present, late, absent and excused counts across finalized sessions of that offering.
+5. For a finalized sheet, use **Request correction** beside a student. Choose a revised mark and enter a reason. **Show corrections** lists submissions and their status. An independent reviewer can see the requested change in **Approvals**. Totals reflect the revised mark after final approval.
 
 ## Audit history
 

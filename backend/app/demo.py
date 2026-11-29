@@ -21,6 +21,7 @@ from backend.app.core.config import Settings
 from backend.app.core.database import make_engine, set_tenant, uid
 from backend.app.directory.models import Campus, Department, Group, Institution, Program, School
 from backend.app.governance.models import Approval, Decision, Template
+from backend.app.governance.service import ATTENDANCE_CORRECTION
 from backend.app.identity.models import Grant, Role, User
 from backend.app.identity.permissions import Permission
 
@@ -266,6 +267,38 @@ def sample_admissions(session, request, credentials, group, institution, prefix)
             )
 
 
+def sample_attendance_review(session, credentials, group, institution, prefix):
+    reviewer = create_account(session, credentials, f"{prefix}-attendance-reviewer", "member", group.id)
+    role = Role(
+        id=uid(),
+        group_id=group.id,
+        name="Attendance Reviewer",
+        permissions=[Permission.APPROVAL_READ, Permission.APPROVAL_DECIDE, Permission.ATTENDANCE_READ],
+    )
+    session.add(role)
+    session.flush()
+    session.add_all(
+        [
+            Grant(
+                id=uid(),
+                group_id=group.id,
+                user_id=reviewer.id,
+                role_id=role.id,
+                scope_kind="institution",
+                scope_id=institution.id,
+            ),
+            Template(
+                id=uid(),
+                group_id=group.id,
+                key=ATTENDANCE_CORRECTION,
+                version=1,
+                name="Attendance correction",
+                stages=[{"label": "Attendance review", "role_id": role.id}],
+            ),
+        ]
+    )
+
+
 def seed(session):
     if session.scalar(select(User.id).limit(1)) or session.scalar(select(Group.id).limit(1)):
         raise SystemExit("Demo setup requires an empty, migrated development database.")
@@ -287,6 +320,7 @@ def seed(session):
             institutions.append(institution)
             sample_campuses(session, request, owner, group, institution)
         sample_admissions(session, request, credentials, group, institutions[0], prefix)
+        sample_attendance_review(session, credentials, group, institutions[0], prefix)
     session.commit()
     return credentials
 

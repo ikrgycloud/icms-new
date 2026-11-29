@@ -19,9 +19,13 @@
 | Schedule, reschedule and cancel teaching sessions | — | Own group | `academic.schedule` within assigned scope |
 | Read attendance sheets and course totals | — | Own group | `attendance.read` within assigned scope |
 | Save and finalize attendance sheets | — | Own group | `attendance.record` within assigned scope |
+| Request a finalized attendance correction | — | Own group | `attendance.record` and `approval.submit` at group or institution scope |
+| Decide an attendance correction | — | Own group when eligible | `attendance.read`, `approval.read` and `approval.decide` at group or institution scope and any role required by the stage |
 
 A role never combines permissions from another assignment. Effective scope is the assigned node and permitted descendants. The requester cannot decide their own request. Each earlier stage reviewer is ineligible at subsequent stages. A template can require a specific custom approver role. Group administrators are subject to those stage rules.
 
 The demo provisions institution-scoped Admissions Officer and Admissions Reviewer roles with disjoint write and decision rights. The full default office catalog from the product brief is pending.
 
 The course delivery and timetable screens require `academic.read`. Attendance recorders using the workspace also need `attendance.read` to open the sheet. Room maintenance uses `directory.write` at group, institution or campus scope.
+
+Publish a template with key `attendance-correction` from **Approvals → Templates**. A reviewer sees the student and correction details with `attendance.read` and `approval.read`. In the local demo, `aster-attendance-reviewer` can review changes for Aster Institute of Technology under its seeded template.

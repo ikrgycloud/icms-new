@@ -24,6 +24,7 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET /groups/{id}/timetable/sections/{section_id}/sessions`, `GET .../rooms` | Read section sessions and find its active campus rooms |
 | `POST /groups/{id}/timetable/sessions`, `PATCH .../{session_id}`, `POST .../{session_id}/cancel` | Schedule, reschedule or cancel a session |
 | `GET, PUT /groups/{id}/timetable/sessions/{session_id}/attendance` | Read or save one sheet for a teaching period |
+| `GET, POST /groups/{id}/timetable/sessions/{session_id}/attendance-corrections` | Browse or request a correction to a finalized student's mark |
 | `GET /groups/{id}/timetable/offerings/{offering_id}/attendance-summary` | Read student totals from finalized sessions |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 
@@ -34,3 +35,5 @@ A v1 error includes `error.message` and `error.request_id`. Validation errors in
 Curriculum publication uses `expected_version`, with zero for the first version. An offering references one published curriculum and one of its courses. Registration uses an idempotent `registered` boolean and enforces the offering's current capacity and state. It accepts students placed in that section.
 
 Session times use `HH:MM` in the campus local clock. Dates must fall in the section's semester. Room and section bookings may share a boundary minute. An attendance save includes the session version and one mark per roster member. The first save snapshots the roster. Send `finalize: true` to finalize the sheet. The four marks are `present`, `late`, `absent` and `excused`.
+
+An attendance correction supplies `student_id`, `expected_mark`, `requested_mark` and `reason`. Submit to a finalized session with an `attendance-correction` approval template. A mark can have one pending correction at a time. Record reviewer decisions via the approvals API. Final approval updates the mark used in the sheet and summary, while the original mark and prior requests remain in history.

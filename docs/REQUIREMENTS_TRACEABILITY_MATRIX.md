@@ -171,8 +171,8 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M09.06 | Bulk attendance | Verified | Mark all present in the screen, edit exceptions and save a full session roster atomically. Multi-session imports remain open. |
 | M09.07 | QR-based attendance | Pending | — |
 | M09.08 | Biometric integration | Pending | — |
-| M09.09 | Attendance correction requests | Pending | — |
-| M09.10 | Approval workflows | Pending | — |
+| M09.09 | Attendance correction requests | Verified | Request a revised student mark with a reason. Correction history and revised totals preserve the original finalized mark. API and browser checks. |
+| M09.10 | Approval workflows | Verified | A versioned attendance-correction template routes the request to independent reviewers. Only final approval changes the effective mark. API and browser checks. |
 | M09.11 | Attendance shortage | Pending | — |
 | M09.12 | Parent notifications | Pending | — |
 | M09.13 | Eligibility reports | Pending | — |

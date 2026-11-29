@@ -10,17 +10,20 @@ from backend.app.core.schemas import Named, Page
 from backend.app.directory.catalog import Kind, require_active
 from backend.app.directory.models import Campus, Room
 from backend.app.identity.permissions import Permission
-from backend.app.identity.policy import CurrentActor
+from backend.app.identity.policy import CurrentActor, institution_scope
 from backend.app.teaching.models import CurriculumCourse
 from backend.app.teaching.schemas import RecordId
 from backend.app.teaching.scope import authorized_path, institution_id, path_member
 from backend.app.teaching.service import lock_offering, offering_context
+from backend.app.timetable.corrections import correction_history, create_correction, effective_mark
 from backend.app.timetable.models import Attendance, TeachingSession
 from backend.app.timetable.schemas import (
     AttendanceInput,
     AttendanceSheet,
     AttendanceSummary,
     Cancel,
+    CorrectionInput,
+    CorrectionView,
     Mark,
     Reschedule,
     SessionInput,
@@ -177,18 +180,18 @@ def save_attendance(
     proposed = {row.student_id: row.mark for row in body.marks}
     if len(proposed) != len(body.marks):
         raise HTTPException(422, "Provide one mark per student")
-    if set(proposed) != {student.id for student, _, _ in roster}:
+    if set(proposed) != {student.id for student, _, _, _ in roster}:
         raise HTTPException(
             409, "The attendance roster changed. Reload and mark every student on the new roster"
         )
     updated = []
-    for student, name, mark in roster:
+    for student, name, mark, _ in roster:
         if mark is None:
             mark = Attendance(session_id=meeting.id, student_id=student.id, mark=proposed[student.id])
             session.add(mark)
         else:
             mark.mark = proposed[student.id]
-        updated.append((student, name, mark))
+        updated.append((student, name, mark, mark.mark))
     session.flush()
     meeting.version += 1
     if body.finalize:
@@ -207,15 +210,41 @@ def save_attendance(
     return result
 
 
+@router.get("/sessions/{session_id}/attendance-corrections", response_model=Page[CorrectionView])
+def corrections(
+    group_id: str, session_id: RecordId, actor: CurrentActor, session: Database, offset: Offset = 0
+):
+    meeting, _, _ = session_context(session, actor, group_id, session_id, Permission.ATTENDANCE_READ)
+    return correction_history(session, group_id, meeting.id, offset)
+
+
+@router.post("/sessions/{session_id}/attendance-corrections", response_model=CorrectionView, status_code=201)
+def request_correction(
+    body: CorrectionInput,
+    group_id: str,
+    session_id: RecordId,
+    actor: CurrentActor,
+    session: Database,
+    request: Request,
+):
+    meeting, _, path = session_context(session, actor, group_id, session_id, Permission.ATTENDANCE_RECORD)
+    inst_id = institution_id(path)
+    institution_scope(session, actor, group_id, Permission.APPROVAL_SUBMIT, inst_id)
+    result = create_correction(session, request, actor, group_id, inst_id, meeting, body)
+    commit(session)
+    return result
+
+
 @router.get("/offerings/{offering_id}/attendance-summary", response_model=Page[AttendanceSummary])
 def summary(group_id: str, offering_id: RecordId, actor: CurrentActor, session: Database, offset: Offset = 0):
     _, path = offering_context(session, actor, group_id, offering_id, Permission.ATTENDANCE_READ)
+    counted_mark = effective_mark()
     rows = session.execute(
         select(
             Student.id,
             Student.registration_number,
             Application.applicant_name,
-            *(func.count().filter(Attendance.mark == mark).label(mark.value) for mark in Mark),
+            *(func.count().filter(counted_mark == mark).label(mark.value) for mark in Mark),
         )
         .select_from(Attendance)
         .join(TeachingSession, TeachingSession.id == Attendance.session_id)

@@ -83,3 +83,24 @@ class AttendanceSummary(StudentChoice):
     late: int
     absent: int
     excused: int
+
+
+class CorrectionInput(Input):
+    student_id: RecordId
+    expected_mark: Mark
+    requested_mark: Mark
+    reason: str = Field(min_length=1, max_length=600)
+
+
+class CorrectionView(BaseModel):
+    approval_id: str
+    student_id: str
+    student_name: str
+    registration_number: str
+    course_code: str
+    session_date: date
+    previous_mark: Mark
+    requested_mark: Mark
+    reason: str
+    status: str
+    submitted_at: str

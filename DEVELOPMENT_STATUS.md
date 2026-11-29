@@ -16,7 +16,7 @@ The application connects educational-group provisioning, scoped access and admis
 | Student records | Enrollment conversion, section placement and search | Group-scoped unique registration, one enrollment per application and institution-checked placement | Student registry | Group/institution reader | Accepted offer to student with optional initial section | Scoped list and counts | API and browser | Full SIS and student self-service |
 | Course delivery and registration | Publish revisions, manage offerings and register students | Published snapshots and section-linked rosters with PostgreSQL RLS | Course delivery workspace | Planner and registrar permissions within the academic hierarchy | Required or elective courses, registration controls, capacity enforcement and withdrawal | Version history and seat counts | API, concurrency and browser | Elective choice rules, prerequisites, faculty allocation and student self-service |
 | Teaching timetable | Create, reschedule and cancel dated sessions with overlap detection | Campus rooms and teaching sessions with PostgreSQL RLS | Rooms registry and section timetable | Scheduler permission within the academic hierarchy | Campus-local room and section assignment in a semester | Section schedule | API, concurrency and browser | Recurring times, faculty schedules, labs, timetable approvals and auto-generation |
-| Student attendance | Save draft and finalize student marks | Scoped session roster snapshots and finalized mark protection | Attendance editor with bulk marking | Attendance read and record permissions | Snapshots course registrations at first save and preserves finalized marks | Per-student counts across finalized sessions | API and browser | Attendance corrections, daily attendance, shortages and eligibility |
+| Student attendance | Save drafts, finalize student marks and submit corrections | Scoped roster snapshots, frozen baseline marks and append-only corrections | Attendance editor, correction history and reviewer screen | Attendance permissions and independent approver eligibility | Snapshots course registrations at first save and applies revisions after final approval | Per-student counts across finalized sessions | API, concurrency and browser | Daily attendance, shortages, integrations and eligibility |
 | Runtime | Schema-aware readiness and startup gates | Verified PostgreSQL TLS, separate runtime and migration roles and Alembic locking | Same-origin release image | Keycloak-compatible OIDC with PKCE and MFA ACR | Release preflight, standalone bootstrap, Compose, ECS migration and GitHub image publication workflow | Request logs and health endpoints | Automated app and infrastructure checks | Target-account rollout, Redis, worker/broker and production monitoring |
 
 ## Module coverage
@@ -33,7 +33,7 @@ Percentages use **verified functional requirements ÷ functional requirements li
 | 6. Academic management | 6 verified, 5 partial | 6 / 17 | 35.3% | Course delivery and attendance milestone |
 | 7. Academic progression and rollover | Pending | 0 / 23 | 0.0% | — |
 | 8. Timetable and scheduling | 1 verified, 2 partial | 1 / 12 | 8.3% | Course delivery and attendance milestone |
-| 9. Attendance management | 3 verified, 0 partial | 3 / 13 | 23.1% | Course delivery and attendance milestone |
+| 9. Attendance management | 5 verified, 0 partial | 5 / 13 | 38.5% | Attendance correction milestone |
 | 10. Examination management | Pending | 0 / 24 | 0.0% | — |
 | 11. Learning management system | Pending | 0 / 15 | 0.0% | — |
 | 12. Fee management | Pending | 0 / 20 | 0.0% | — |
@@ -66,9 +66,9 @@ Percentages use **verified functional requirements ÷ functional requirements li
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 30 cases with the PostgreSQL fixture enabled, including 10 PostgreSQL cases using row-level security. The new cases cover immutable curricula, competition for the last seat, concurrent bookings, tenant boundaries and finalized attendance.
-- All six Chromium flows passed against a disposable local workspace. They include a curriculum, course registration and attendance workflow with a draft, finalization and course totals.
-- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite upgrades and downgrades between revisions `0004` and `0006` and the Alembic metadata check passed.
+- Pytest passed 32 cases with the PostgreSQL fixture enabled, including 11 PostgreSQL cases using row-level security. The new cases cover immutable curricula, competition for the last seat, concurrent bookings, tenant boundaries and two-stage attendance correction.
+- All six Chromium flows passed against a disposable local workspace, including curriculum publication, course registration, finalized attendance and a correction decided by a separate reviewer.
+- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite upgrades and downgrades from `0004` through `0007` and the Alembic metadata checks passed.
 
 ## Deployment candidate verification
 
@@ -85,11 +85,12 @@ Percentages use **verified functional requirements ÷ functional requirements li
 
 ## Resume development
 
-Connect attendance corrections to the approval inbox, then build assessments and academic results. Course completions and earned credits will support prerequisites and progression. Staff assignments will support faculty allocation and timetable conflicts. The requirements matrix tracks the remaining SIS, governance and enterprise workflows.
+Build assessments and academic results. Course completions and earned credits will support prerequisites and progression. Staff assignments will support faculty allocation and timetable conflicts. The requirements matrix tracks the remaining SIS, governance and enterprise workflows.
 
 | Source milestone | Git commit |
 | --- | --- |
 | Foundation milestone | `ae9d59dc05c6ef93bbb25696f0371ea982c1444e` |
 | Academic milestone | `b0ae3f6a49ece03b3832dff608b02a0dc7c98129` |
+| Course delivery and attendance milestone | `e0737b7fd67f1b2b8185f86070d0ad1e286ac9ba` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.

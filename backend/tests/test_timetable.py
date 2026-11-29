@@ -248,3 +248,111 @@ def test_attendance_roster_draft_finalize_and_scoping(icms, timetable_setup):
                     update(TeachingSession).where(TeachingSession.id == visit["id"]).values(finalized_at=None)
                 )
         assert checked(owner.post(f"{root}/audit/verify"))["valid"]
+
+
+def test_finalized_attendance_correction_requires_independent_approval(icms, timetable_setup):
+    root, group, institution, _, section, _, period = timetable_setup
+    institution_id = institution["id"]
+    timetable = f"{root}/timetable"
+    offering_id = period["offering_id"]
+    student = insert_placed_student(icms, group, institution_id, section["id"], "timetable-owner", "DB-100")
+    enrollment = f"{root}/teaching/offerings/{offering_id}/registrations/{student}"
+    summary = f"{timetable}/offerings/{offering_id}/attendance-summary"
+    body = {
+        "student_id": student,
+        "expected_mark": "absent",
+        "requested_mark": "present",
+        "reason": "The session sign-in sheet confirms presence.",
+    }
+    decision = {"action": "approve", "reason": "Checked attendance record", "version": 1}
+    reviewers = ["approval.read", "approval.decide", "attendance.read"]
+    with icms.client("timetable-owner") as owner:
+        visit = checked(owner.post(f"{timetable}/sessions", json=period), 201)
+        slot = f"{timetable}/sessions/{visit['id']}"
+        corrections = f"{slot}/attendance-corrections"
+        checked(owner.post(corrections, json=body), 409)
+        checked(owner.put(enrollment, json={"registered": True}))
+        checked(
+            owner.put(
+                f"{slot}/attendance",
+                json={"version": 1, "marks": [{"student_id": student, "mark": "absent"}], "finalize": True},
+            )
+        )
+        checked(owner.post(corrections, json=body), 409)
+
+        _, blind_role, _ = icms.member(
+            owner, root, "approval-only", ["approval.read", "approval.decide"], "institution", institution_id
+        )
+        for username in ("attendance-first", "attendance-final"):
+            icms.member(owner, root, username, reviewers, "institution", institution_id)
+        template = {
+            "key": "attendance-correction",
+            "name": "Attendance correction",
+            "expected_version": 0,
+            "stages": [{"label": label} for label in ("Review", "Final approval")],
+        }
+        checked(
+            owner.post(
+                f"{root}/approvals/templates",
+                json={**template, "stages": [{"label": "Review", "role_id": blind_role["id"]}]},
+            ),
+            422,
+        )
+        checked(owner.post(f"{root}/approvals/templates", json=template), 201)
+        checked(
+            owner.post(
+                f"{root}/approvals",
+                json={"institution_id": institution_id, "template_key": template["key"], "title": "Unlinked"},
+            ),
+            422,
+        )
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(owner.post, corrections, json=body) for _ in range(2)]
+            responses = [future.result() for future in futures]
+        assert sorted(response.status_code for response in responses) == [201, 409]
+        submitted = next(response.json() for response in responses if response.status_code == 201)
+        assert submitted["status"] == "pending"
+        url = f"{root}/approvals/{submitted['approval_id']}"
+        assert checked(owner.get(url))["actions"] == ["cancel"]
+        checked(owner.post(f"{url}/decisions", json=decision), 403)
+        assert checked(owner.get(summary))["items"][0]["absent"] == 1
+
+        with icms.client("approval-only") as blind:
+            data = checked(blind.get(url))
+            assert data["attendance_correction"] is None and data["actions"] == []
+            checked(blind.post(f"{url}/decisions", json=decision), 403)
+        with icms.client("attendance-first") as first:
+            detail = checked(first.get(url))
+            assert detail["attendance_correction"]["reason"] == body["reason"]
+            checked(first.post(f"{url}/decisions", json=decision), 204)
+            assert checked(first.get(url))["status"] == "pending"
+            checked(first.post(f"{url}/decisions", json={**decision, "version": 2}), 403)
+        assert checked(owner.get(f"{slot}/attendance"))["students"][0]["mark"] == "absent"
+        with icms.client("attendance-final") as final:
+            checked(final.post(f"{url}/decisions", json={**decision, "version": 2}), 204)
+        assert checked(owner.get(f"{slot}/attendance"))["students"][0]["mark"] == "present"
+        counts = checked(owner.get(summary))["items"][0]
+        assert counts["present"] == 1 and counts["absent"] == 0
+        checked(owner.post(corrections, json=body), 409)
+
+        requested_late = checked(
+            owner.post(corrections, json={**body, "expected_mark": "present", "requested_mark": "late"}),
+            201,
+        )
+        with icms.client("attendance-final") as final:
+            checked(
+                final.post(
+                    f"{root}/approvals/{requested_late['approval_id']}/decisions",
+                    json={**decision, "action": "reject"},
+                ),
+                204,
+            )
+        assert [item["status"] for item in checked(owner.get(corrections))["items"]] == [
+            "rejected",
+            "approved",
+        ]
+        assert checked(owner.get(f"{slot}/attendance"))["students"][0]["mark"] == "present"
+        with Session(icms.app.state.engine) as session:
+            set_tenant(session, group)
+            assert session.get(Attendance, (visit["id"], student)).mark == "absent"
+        assert checked(owner.post(f"{root}/audit/verify"))["valid"]

@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.app.timetable.schemas import CorrectionView
+
 
 class Input(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
@@ -64,5 +66,6 @@ class DecisionView(BaseModel):
 
 class ApprovalDetail(ApprovalView):
     application_id: str | None
+    attendance_correction: CorrectionView | None = None
     actions: list[Literal["approve", "reject", "return", "cancel"]]
     history: list[DecisionView]

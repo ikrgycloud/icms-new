@@ -19,6 +19,7 @@ from backend.app.governance.schemas import (
 )
 from backend.app.governance.service import (
     ADMISSIONS,
+    ATTENDANCE_CORRECTION,
     decide,
     latest_template,
     permitted_actions,
@@ -30,6 +31,7 @@ from backend.app.governance.service import (
 from backend.app.identity.models import Role
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor, institution_scope
+from backend.app.timetable.corrections import find_correction
 
 router = APIRouter(prefix="/groups/{group_id}/approvals", tags=["Approvals"])
 
@@ -70,6 +72,10 @@ def create_template(
         roles = session.scalars(select(Role).where(Role.group_id == group_id, Role.id.in_(ids))).all()
         if {role.id for role in roles if Permission.APPROVAL_DECIDE in role.permissions} != ids:
             raise HTTPException(422, "Every required role must have permission to decide approvals")
+        if body.key == ATTENDANCE_CORRECTION and any(
+            Permission.ATTENDANCE_READ not in role.permissions for role in roles
+        ):
+            raise HTTPException(422, "Attendance correction reviewers need permission to view attendance")
     row = Template(
         id=uid(),
         group_id=group_id,
@@ -130,6 +136,8 @@ def submit(body: RequestInput, group_id: str, actor: CurrentActor, session: Data
     institution_scope(session, actor, group_id, Permission.APPROVAL_SUBMIT, body.institution_id)
     if body.template_key == ADMISSIONS:
         raise HTTPException(422, "Submit admission reviews from the application record")
+    if body.template_key == ATTENDANCE_CORRECTION:
+        raise HTTPException(422, "Submit attendance corrections from the finalized attendance sheet")
     row, template = start_request(
         session, actor, group_id, body.institution_id, body.template_key, body.title
     )
@@ -169,8 +177,12 @@ def detail(group_id: str, request_id: str, actor: CurrentActor, session: Databas
                 Application.approval_id == row.id,
             )
         )
+    correction = None
+    if template.key == ATTENDANCE_CORRECTION and Permission.ATTENDANCE_READ in actor.access.permissions:
+        correction = find_correction(session, group_id, row.id)
     return show_request(row, template, institution_name) | {
         "application_id": application_id,
+        "attendance_correction": correction,
         "actions": permitted_actions(actor, row, template, {event.actor_id for event in history}),
         "history": [
             {

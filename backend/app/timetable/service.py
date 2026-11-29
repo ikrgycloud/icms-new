@@ -10,6 +10,7 @@ from backend.app.identity.permissions import Permission
 from backend.app.teaching.models import CurriculumCourse, Offering, Registration
 from backend.app.teaching.scope import path_member
 from backend.app.teaching.service import offering_context
+from backend.app.timetable.corrections import effective_mark
 from backend.app.timetable.models import Attendance, TeachingSession
 from backend.app.timetable.schemas import SessionView
 
@@ -124,7 +125,7 @@ def attendance_roster(session, meeting, offering, group_id, institution_id):
         select(Attendance.session_id).where(Attendance.session_id == meeting.id).correlate(None).exists()
     )
     return session.execute(
-        select(Student, Application.applicant_name, Attendance)
+        select(Student, Application.applicant_name, Attendance, effective_mark())
         .select_from(Student)
         .join(
             Application,
@@ -146,14 +147,14 @@ def attendance_roster(session, meeting, offering, group_id, institution_id):
 def attendance_view(meeting, roster):
     return {
         "version": meeting.version,
-        "status": session_status(meeting, any(mark is not None for _, _, mark in roster)),
+        "status": session_status(meeting, any(mark is not None for _, _, _, mark in roster)),
         "students": [
             {
                 "id": student.id,
                 "registration_number": student.registration_number,
                 "name": name,
-                "mark": mark.mark if mark else None,
+                "mark": mark,
             }
-            for student, name, mark in roster
+            for student, name, _, mark in roster
         ],
     }

@@ -4,7 +4,7 @@
 | --- | --- |
 | Organization | Shared services, subscriptions, branding and retention remain pending. Legacy audit history predates ledger verification. |
 | Academics | Curriculum publishers can flag electives. Prerequisites, elective choice rules, course completion and rollover remain pending. |
-| Timetable and attendance | Staff schedule individual sessions and record attendance. Recurring timetables, faculty allocations, attendance corrections, shortage rules and eligibility reports remain pending. |
+| Timetable and attendance | Staff schedule individual sessions, record attendance and review corrections. Recurring timetables, faculty allocations, daily attendance, shortage rules and eligibility reports remain pending. |
 | Identity | The default catalog, institution identity-provider acceptance, delegated admin reviews, password reset and external session revocation remain pending. |
 | Governance | Sequential approvals are implemented. Conditional and parallel routing, SLAs, delegation, financial limits and notifications remain pending. |
 | Admissions and student lifecycle | Staff enrol students and manage course registration in the initial section. Public applications, admissions merit lists and fee collection, section transfers and later student lifecycle remain pending. |
