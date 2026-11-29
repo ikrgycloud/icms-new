@@ -55,6 +55,12 @@ const STATUS: Record<string, [string, string]> = {
   no_sessions: ['No counted sessions', 'neutral'],
   unconfigured: ['Unconfigured', 'neutral'],
   withdrawn: ['Withdrawn', 'neutral'],
+  published: ['Published', 'positive'],
+  scored: ['Scored', 'informative'],
+  absent: ['Absent', 'warning'],
+  unmarked: ['Unmarked', 'neutral'],
+  passed: ['Pass', 'positive'],
+  failed: ['Fail', 'negative'],
 };
 export function StatusPill({ status }: { status: string }) {
   const [label, tone] = STATUS[status] ?? [status.replaceAll('_', ' '), 'neutral'];

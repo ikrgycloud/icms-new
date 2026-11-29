@@ -7,6 +7,7 @@ from backend.app.identity.permissions import Permission
 
 ADMISSIONS = "admissions"
 ATTENDANCE_CORRECTION = "attendance-correction"
+ASSESSMENT_RESULTS = "assessment-results"
 
 
 def latest_template(session, group_id, key):

@@ -181,7 +181,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 
 | ID | Requirement | Status | Milestone evidence or gap |
 | --- | --- | --- | --- |
-| M10.01 | Examination configuration | Pending | — |
+| M10.01 | Examination configuration | Partial | Internal assessments use an offering, semester date, maximum points and grade bands. Exam series and external and practical exam setup remain open. |
 | M10.02 | Examination registration | Pending | — |
 | M10.03 | Eligibility | Pending | — |
 | M10.04 | Examination fees | Pending | — |
@@ -189,16 +189,16 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M10.06 | Seating arrangements | Pending | — |
 | M10.07 | Invigilator allocation | Pending | — |
 | M10.08 | Question bank | Pending | — |
-| M10.09 | Internal assessments | Pending | — |
+| M10.09 | Internal assessments | Verified | Scoped offering-based assessment setup, draft roster and published results workspace. API and browser checks. |
 | M10.10 | External examinations | Pending | — |
 | M10.11 | Practical examinations | Pending | — |
-| M10.12 | Marks entry | Pending | — |
-| M10.13 | Marks verification | Pending | — |
+| M10.12 | Marks entry | Partial | Internal assessments support roster snapshots, paged draft scores, absent marks and version checks. External and practical results remain open. |
+| M10.13 | Marks verification | Partial | A separate verifier reviews internal marks before approval. Mark authors and the submitter are ineligible. External and practical verification remain open. |
 | M10.14 | Moderation | Pending | — |
-| M10.15 | Grading | Pending | — |
+| M10.15 | Grading | Partial | Configurable internal assessment grade bands compare exact percentages and produce pass and fail outcomes. Course aggregation and institutional result policies remain open. |
 | M10.16 | SGPA and CGPA | Pending | — |
-| M10.17 | Result approval | Pending | — |
-| M10.18 | Result publishing | Pending | — |
+| M10.17 | Result approval | Partial | Independent internal results approval uses versioned templates and retained decision history. External, practical and consolidated result approvals remain open. |
+| M10.18 | Result publishing | Partial | Publish approved internal registers with PostgreSQL and SQLite write protection and a published-results reader role. Course-wide publication and student self-service remain open. |
 | M10.19 | Supplementary examinations | Pending | — |
 | M10.20 | Revaluation | Pending | — |
 | M10.21 | Malpractice management | Pending | — |

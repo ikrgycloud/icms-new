@@ -4,6 +4,7 @@ from sqlalchemy import create_engine, pool, text
 # Import the models into the shared metadata without starting the application.
 from backend.app.academics import models as academic_models
 from backend.app.admissions import models as admissions_models
+from backend.app.assessments import models as assessment_models
 from backend.app.audit import models as audit_models
 from backend.app.core.config import load_database_url
 from backend.app.core.database import Base
@@ -20,6 +21,7 @@ assert (
     is Base.metadata
 )
 assert admissions_models.Application.metadata is governance_models.Approval.metadata is Base.metadata
+assert assessment_models.Assessment.metadata is Base.metadata
 assert audit_models.AuditEntry.metadata is directory_models.Group.metadata is identity_models.User.metadata
 url = load_database_url()
 

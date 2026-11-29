@@ -45,7 +45,7 @@ function TemplateEditor({ template, close }: { template: Template | null; close:
     <Field name="name" label="Template name" defaultValue={template?.name ?? ''} required
       slotProps={{ htmlInput: { maxLength: 160 } }} />
     {!template && <Field name="key" label="Template key" required
-      helperText="Use “admissions” for admissions reviews or “attendance-correction” for attendance corrections."
+      helperText="Use admissions, attendance-correction, or assessment-results for linked workflows."
       slotProps={{ htmlInput: { maxLength: 60, pattern: '[a-z][a-z0-9\\-]*' } }} />}
     <fieldset className="stage-fields"><legend>Sequential stages</legend>
       {stages.map((stage, index) => <div key={stage.rowId} className="stage-fields-row">
@@ -87,7 +87,7 @@ function NewRequest({ close }: { close: () => void }) {
     <Field name="title" label="Request title" required slotProps={{ htmlInput: { maxLength: 160 } }} />
     <InstitutionField />
     <SelectField name="template" label="Approval template" required
-      options={(templates.data ?? []).filter((item) => !['admissions', 'attendance-correction'].includes(item.key))
+      options={(templates.data ?? []).filter((item) => !['admissions', 'attendance-correction', 'assessment-results'].includes(item.key))
         .map((item) => ({ id: item.key, name: item.name }))} helperText={templates.isError ? 'Templates could not be loaded.' : undefined} />
   </FormDialog>;
 }
@@ -161,9 +161,15 @@ export function ApprovalRecord() {
         <p className="muted">Template version {request.template.version} · submitted {formatDate(request.submitted_at)}</p>
         {request.application_id && <Button component={Link} to={`/admissions/${request.application_id}`}>Open application</Button>}
         {request.attendance_correction && <CorrectionDetails correction={request.attendance_correction} />}
+        {request.assessment_review && <div>
+          <h3>{request.assessment_review.title}</h3>
+          <p>{request.assessment_review.course_code} · {request.assessment_review.course_name}</p>
+          <p className="muted">Assessment version {request.assessment_review.submitted_version} submitted</p>
+          <Button component={Link} to={`/assessments/${request.assessment_review.assessment_id}`}>View assessment</Button>
+        </div>}
         {request.actions.length > 0 && <div className="row-actions">
           {request.actions.map((action) => <Button key={action} variant={action === 'approve' ? 'contained' : 'outlined'}
-            color={action === 'reject' ? 'error' : 'primary'} onClick={() => setDecision(action)}>{decisionLabels[action]}</Button>)}
+            color={action === 'reject' ? 'error' : 'primary'} onClick={() => setDecision(action)}>{decisionLabel(request, action)}</Button>)}
         </div>}
       </section>
       <section className="panel detail-panel">
@@ -176,7 +182,7 @@ export function ApprovalRecord() {
           </li>)}</ul>}
       </section>
     </div>
-    {decision && <FormDialog title={decisionLabels[decision]} close={() => setDecision(undefined)} submitLabel="Record decision"
+    {decision && <FormDialog title={decisionLabel(request, decision)} close={() => setDecision(undefined)} submitLabel="Record decision"
       submit={(values) => write(`/approvals/${request.id}/decisions`, 'POST', {
         action: decision, reason: formText(values, 'reason'), version: request.version,
       })}>
@@ -184,6 +190,11 @@ export function ApprovalRecord() {
         slotProps={{ htmlInput: { maxLength: 600 } }} />
     </FormDialog>}
   </>}</QueryView>;
+}
+
+function decisionLabel(request: ApprovalDetail, action: DecisionAction) {
+  if (request.assessment_review && action === 'approve') return request.stage === 0 ? 'Verify marks' : 'Approve results';
+  return decisionLabels[action];
 }
 
 function CorrectionDetails({ correction }: { correction: NonNullable<ApprovalDetail['attendance_correction']> }) {

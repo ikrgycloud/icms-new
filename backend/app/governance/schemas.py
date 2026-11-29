@@ -2,6 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.app.assessments.schemas import AssessmentReviewView
 from backend.app.timetable.schemas import CorrectionView
 
 
@@ -67,5 +68,6 @@ class DecisionView(BaseModel):
 class ApprovalDetail(ApprovalView):
     application_id: str | None
     attendance_correction: CorrectionView | None = None
+    assessment_review: AssessmentReviewView | None = None
     actions: list[Literal["approve", "reject", "return", "cancel"]]
     history: list[DecisionView]

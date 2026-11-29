@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-The application connects educational-group provisioning, scoped access and admissions to initial section placement, curriculum publication, course registration, teaching sessions, student attendance and eligibility reports. AWS rollout is deferred while application development continues. Product acceptance is pending.
+The application connects educational-group provisioning and admissions to course registration, teaching sessions, attendance eligibility and approved internal assessment results. AWS rollout is deferred while application development continues. Product acceptance is pending.
 
 | Feature | Backend | Database | Frontend | Authorization | Workflow | Reporting | Testing | Known gaps or dependencies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,6 +18,7 @@ The application connects educational-group provisioning, scoped access and admis
 | Teaching timetable | Create, reschedule and cancel dated sessions with overlap detection | Campus rooms and teaching sessions with PostgreSQL RLS | Rooms registry and section timetable | Scheduler permission within the academic hierarchy | Campus-local room and section assignment in a semester | Section schedule | API, concurrency and browser | Recurring times, faculty schedules, labs, timetable approvals and auto-generation |
 | Student attendance | Save drafts, finalize student marks and submit corrections | Scoped roster snapshots, frozen baseline marks and append-only corrections | Attendance editor, correction history and reviewer screen | Attendance permissions and independent approver eligibility | Snapshots course registrations at first save and applies revisions after final approval | Per-student counts across finalized sessions | API, concurrency and browser | Daily, faculty and staff attendance, notifications and external capture |
 | Attendance eligibility | Configure minimum, late and excused handling for an offering | Fixed-precision thresholds and policy versions with PostgreSQL RLS | Eligibility report on each course offering | Separate read and policy permissions within the academic hierarchy | Versioned policy updates with audit history | Finalized counts, percentages, eligibility and shortages | API and browser | Progression, exam registration and parent notifications |
+| Internal assessments | Setup, selected draft marks, grade bands and result reports | Scoped roster, approval history and immutable publication with PostgreSQL RLS | Assessment workspace, approval links and published register | Separate mark, review, publish and results-read permissions | Independent marks verification and result approval before final publication | Points, grade, outcome and totals | SQLite, PostgreSQL, concurrency and browser | Course-wide outcomes, earned credits, external and practical exams, GPA and transcripts |
 | Runtime | Schema-aware readiness and startup gates | Verified PostgreSQL TLS, separate runtime and migration roles and Alembic locking | Same-origin release image | Keycloak-compatible OIDC with PKCE and MFA ACR | Release preflight, standalone bootstrap, Compose, ECS migration and GitHub image publication workflow | Request logs and health endpoints | Automated app and infrastructure checks | Target-account rollout, Redis, worker/broker and production monitoring |
 
 ## Module coverage
@@ -35,7 +36,7 @@ Percentages use **verified functional requirements ÷ functional requirements li
 | 7. Academic progression and rollover | 0 verified, 1 partial | 0 / 23 | 0.0% | Attendance eligibility milestone |
 | 8. Timetable and scheduling | 1 verified, 2 partial | 1 / 12 | 8.3% | Course delivery and attendance milestone |
 | 9. Attendance management | 7 verified, 0 partial | 7 / 13 | 53.8% | Attendance eligibility milestone |
-| 10. Examination management | Pending | 0 / 24 | 0.0% | — |
+| 10. Examination management | 1 verified, 6 partial | 1 / 24 | 4.2% | Internal assessment milestone |
 | 11. Learning management system | Pending | 0 / 15 | 0.0% | — |
 | 12. Fee management | Pending | 0 / 20 | 0.0% | — |
 | 13. Enterprise accounting and finance | Pending | 0 / 24 | 0.0% | — |
@@ -67,9 +68,9 @@ Percentages use **verified functional requirements ÷ functional requirements li
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 34 cases with the PostgreSQL fixture enabled, including 12 PostgreSQL cases using row-level security. These cover immutable curricula, competition for the last seat, concurrent bookings, tenant boundaries, two-stage attendance correction and threshold calculations.
-- All six Chromium flows passed against a disposable local workspace, including a workflow from curriculum publication to registration, attendance correction and shortage reporting.
-- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL upgrade and downgrade checks from `0004` through `0008` passed with no Alembic metadata differences.
+- Pytest passed 38 cases with the PostgreSQL fixture enabled, including 14 PostgreSQL cases using row-level security. Assessment cases verify grade boundaries, roster stability, institutional isolation, concurrent submission and immutable publication.
+- Seven Chromium flows passed against a disposable local workspace. The new assessment flow confirms separate marks verification and result approval, then checks the published register from a results-reader account.
+- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0008` through `0009` passed with no Alembic metadata differences.
 
 ## Deployment candidate verification
 
@@ -87,7 +88,7 @@ Percentages use **verified functional requirements ÷ functional requirements li
 
 ## Resume development
 
-Build assessments and academic results. Course completions and earned credits will support prerequisites and progression. Staff assignments will support faculty allocation and timetable conflicts. The requirements matrix tracks the remaining SIS, governance and enterprise workflows.
+Build course completion from published assessment results. Let staff configure component weights, preview outcomes and award curriculum credits through a reviewed publication. Use those earned credits and attendance policy to build progression previews. Staff assignments will support faculty allocation and timetable conflicts.
 
 | Source milestone | Git commit |
 | --- | --- |

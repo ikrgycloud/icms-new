@@ -1,5 +1,10 @@
 # Release notes
 
+## Internal assessments and results
+
+- Configure internal assessments and grade bands on course offerings and record scores or absences against the registered roster.
+- Verify marks and approve results through separate reviewers. Publish immutable registers for scoped results readers.
+
 ## Course delivery, timetable and attendance
 
 - Publish versioned curricula with required and elective courses. Offer a published course to a section and manage its registration capacity.

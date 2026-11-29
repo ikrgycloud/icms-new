@@ -20,6 +20,12 @@ class Permission(StrEnum):
     ATTENDANCE_READ = "attendance.read"
     ATTENDANCE_RECORD = "attendance.record"
     ATTENDANCE_POLICY = "attendance.policy"
+    ASSESSMENT_READ = "assessment.read"
+    ASSESSMENT_MANAGE = "assessment.manage"
+    ASSESSMENT_MARK = "assessment.mark"
+    ASSESSMENT_VERIFY = "assessment.verify"
+    ASSESSMENT_PUBLISH = "assessment.publish"
+    ASSESSMENT_RESULTS = "assessment.results"
 
 
 LABELS = {
@@ -41,4 +47,10 @@ LABELS = {
     Permission.ATTENDANCE_READ: "View student attendance and reports",
     Permission.ATTENDANCE_RECORD: "Record and finalize attendance",
     Permission.ATTENDANCE_POLICY: "Set course attendance eligibility rules",
+    Permission.ASSESSMENT_READ: "View internal assessments and results",
+    Permission.ASSESSMENT_MANAGE: "Configure assessments and submit results for review",
+    Permission.ASSESSMENT_MARK: "Enter internal assessment marks",
+    Permission.ASSESSMENT_VERIFY: "Independently verify internal assessment marks",
+    Permission.ASSESSMENT_PUBLISH: "Publish approved internal assessment results",
+    Permission.ASSESSMENT_RESULTS: "View published assessment results",
 }

@@ -31,3 +31,9 @@ Each decision compares the record version. If it has changed, reload the detail 
 Publish a template with key `attendance-correction`. Each reviewer needs permission to read attendance and decide approvals. An attendance recorder with institutional approval submission permission requests a change from a finalized sheet. The request carries the current mark, the proposed mark and a reason.
 
 While a correction is pending, the sheet and totals use the existing mark. Final approval applies the proposed mark to the sheet and reports. Rejected, returned and cancelled requests remain in the correction history. A new request can be submitted once the previous request reaches a decision.
+
+## Internal assessment results
+
+Use the `assessment-results` template. Its first stage verifies marks and a later independent reviewer approves results. The application scopes reviewers to the institution and excludes the submitter and everyone who saved marks for that assessment. Each reviewer can decide one stage.
+
+Submitting freezes the marks and assessment settings. Return, rejection or cancellation reopens the draft and retains the decision history. Final approval makes the assessment available for publication. An authorized publisher releases the approved marks register to published-results readers.

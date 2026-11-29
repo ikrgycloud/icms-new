@@ -28,6 +28,10 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET /groups/{id}/timetable/offerings/{offering_id}/attendance-summary` | Read student totals from finalized sessions |
 | `PUT /groups/{id}/timetable/offerings/{offering_id}/attendance-policy` | Configure the minimum percentage and whether late and excused marks count |
 | `GET /groups/{id}/timetable/offerings/{offering_id}/attendance-eligibility` | Report the outcome for each roster member using the applied policy and finalized marks |
+| `GET, POST /groups/{id}/assessments/offerings/{offering_id}` | List or create internal assessments for a course offering |
+| `GET, PATCH /groups/{id}/assessments/{assessment_id}` | Read assessment details or edit a draft |
+| `GET, PATCH /groups/{id}/assessments/{assessment_id}/marks` | Page through a marks register and its totals or update selected draft marks |
+| `POST /groups/{id}/assessments/{assessment_id}/submit`, `POST .../publish` | Submit a complete marks register to review or publish approved results |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 
 Use `X-ICMS-Grant` with an assignment ID returned by the session endpoint to select a role. Omit it to use the first active assignment. In OIDC mode send `Authorization: Bearer <access-token>`. Local API clients keep the session cookie and set `Origin` to the application origin when mutating. Most paged lists accept `q` and `offset`. The audit ledger pages using the `next_before` cursor.
@@ -41,3 +45,7 @@ Session times use `HH:MM` in the campus local clock. Dates must fall in the sect
 An attendance correction supplies `student_id`, `expected_mark`, `requested_mark` and `reason`. Submit to a finalized session with an `attendance-correction` approval template. A mark can have one pending correction at a time. Record reviewer decisions via the approvals API. Final approval updates the mark used in the sheet and summary, while the original mark and prior requests remain in history.
 
 Configure attendance policy with `version`, `minimum_percent`, `late_as_present` and `excused_in_total`. Version zero creates the policy. The eligibility report compares the unrounded ratio with the threshold and displays the percentage to two decimals. Pass `shortages_only=true` to see active registrations below the threshold. Rows without counted sessions have a null percentage.
+
+Internal assessment setup takes `title`, `assessment_date`, `max_points` and `grade_bands`. A band has a unique `label`, a distinct `minimum_percent` and a `passing` flag. Include a zero-percent band. Points and percentages use two decimal places. Grading compares the unrounded ratio against the configured cutoffs. Absences carry no points or grade.
+
+Send the current `version` with all edits, submissions and publication requests. A marks patch updates selected `student_id` rows using `status` and `points`. The first successful patch freezes the active offering roster. Review requires a score or confirmed absence for each roster member. Use the linked `assessment-results` approval request for verification and approval. A repeated publication request with the original publication version returns the saved result. Published-only access uses `assessment.results`.

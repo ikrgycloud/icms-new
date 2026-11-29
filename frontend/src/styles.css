@@ -222,6 +222,8 @@ table strong, .table-link { font-weight: 750; color: var(--ink); }
 .permission-list .MuiFormControlLabel-root { margin: 0; }
 .permission-list .MuiFormControlLabel-label { font-size: 13px; }
 .stage-fields-row { display: flex; align-items: center; gap: 6px; margin: 6px 0 12px; }
+.assessment-band { display: grid; gap: 8px; padding: 10px 0; }
+fieldset.assessment-band { padding: 10px; }
 .search-results { display: grid; }
 .search-results .MuiButton-root { justify-content: space-between; text-align: left; }
 .search-results small { display: block; color: var(--muted); }

@@ -32,6 +32,13 @@ Use **Academic structure** to manage program regulations, academic years, semest
 5. For a finalized sheet, use **Request correction** beside a student. Choose a revised mark and enter a reason. **Show corrections** lists submissions and their status. An independent reviewer can see the requested change in **Approvals**. Totals reflect the revised mark after final approval.
 6. In **Course delivery → Offerings and registration**, open **Attendance eligibility** for the course. An authorized role can configure a minimum percentage and decide how late and excused marks count. **Show shortages only** filters active registrations below the minimum. Students without counted sessions are listed separately from shortages.
 
+## Internal assessments
+
+1. Under **Course delivery → Offerings and registration**, open the offering's **Assessments** panel and choose **New assessment**. Enter the date, maximum points and grade bands. The lowest cutoff is 0%. Mark the passing bands.
+2. Open the assessment and choose **Enter marks**. Set each student to **Scored** and enter points, or select **Absent**. Unmarked rows can be completed later. The first save freezes the course roster for the assessment.
+3. With every row completed, choose **Submit results**. In **Approvals**, a separate verifier opens the marks register and selects **Verify marks**. An independent approver then selects **Approve results**. A return reopens the draft for edits and resubmission.
+4. A publisher opens the approved assessment and chooses **Publish results**. The official register shows points, grades, outcomes and totals. Published results readers can open the register from the offering or its direct link.
+
 ## Audit history
 
 An audit role can expand a row to view its request identifier and digest. Use **Verify ledger** to check sequence and integrity of the tenant's recorded entries.

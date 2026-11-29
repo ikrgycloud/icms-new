@@ -6,6 +6,7 @@ from sqlalchemy import func, or_, select, update
 
 from backend.app.academics.models import Section
 from backend.app.academics.policies import validate_window
+from backend.app.assessments.models import Assessment
 from backend.app.core.database import lock_versioned
 from backend.app.directory.catalog import CATALOG, Kind, lookup, require_active
 from backend.app.directory.models import Campus, Institution
@@ -75,6 +76,18 @@ def validates_fields(session, kind: Kind, group_id: str, parent, values: dict, *
         )
         if excluded:
             raise HTTPException(409, "These dates would exclude an existing teaching session")
+        excluded_assessment = session.scalar(
+            select(Assessment.id)
+            .join(Offering)
+            .join(Section)
+            .where(
+                Section.semester_id == current.id,
+                or_(Assessment.assessment_date < starts, Assessment.assessment_date > ends),
+            )
+            .limit(1)
+        )
+        if excluded_assessment:
+            raise HTTPException(409, "These dates would exclude an existing internal assessment")
     if kind == Kind.COURSE:
         code = values.get("code", current.code if current else None)
         credits = values.get("credits", current.credits if current else None)

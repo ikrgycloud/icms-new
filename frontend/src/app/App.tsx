@@ -7,11 +7,12 @@ import { Empty } from '../components/ui';
 import { ApiError, api, explain, setAccessToken } from '../services/api';
 import { oidc } from '../services/oidc';
 import type { AuthConfig, Session } from '../services/types';
-import { WorkspaceContext, useCan, useWorkspace } from './workspace';
+import { WorkspaceContext, useWorkspace } from './workspace';
 import { Shell } from './Shell';
 
 const Overview = lazy(() => import('../features/Overview').then((file) => ({ default: file.Overview })));
 const Teaching = lazy(() => import('../features/teaching/Teaching').then((file) => ({ default: file.Teaching })));
+const AssessmentRecord = lazy(() => import('../features/assessments/AssessmentRecord').then((file) => ({ default: file.AssessmentRecord })));
 const Timetable = lazy(() => import('../features/teaching/Timetable').then((file) => ({ default: file.Timetable })));
 const Directory = lazy(() => import('../features/Directory').then((file) => ({ default: file.Directory })));
 const Platform = lazy(() => import('../features/Platform').then((file) => ({ default: file.Platform })));
@@ -36,10 +37,10 @@ function StatusPage({ children }: { children: React.ReactNode }) {
 }
 
 function Permissions({ permission, groupOnly, institutionLevel, children }: {
-  permission: string; groupOnly?: boolean; institutionLevel?: boolean; children: React.ReactNode;
+  permission: string | string[]; groupOnly?: boolean; institutionLevel?: boolean; children: React.ReactNode;
 }) {
-  const permitted = useCan(permission);
   const { access } = useWorkspace();
+  const permitted = (Array.isArray(permission) ? permission : [permission]).some((item) => access?.permissions.includes(item));
   const hasScope = (!groupOnly || access?.scope_kind === 'group') &&
     (!institutionLevel || access?.scope_kind === 'institution' || access?.scope_kind === 'group');
   if (!permitted || !hasScope) return <Alert severity="warning">Your active role cannot open this workspace.</Alert>;
@@ -122,6 +123,7 @@ function Sessions({ dark, toggleTheme }: { dark: boolean; toggleTheme: () => voi
         <Route path="/directory" element={<Permissions permission="directory.read"><Directory /></Permissions>} />
         <Route path="/academics" element={<Permissions permission="directory.read"><Directory academic /></Permissions>} />
         <Route path="/teaching" element={<Permissions permission="academic.read"><Teaching /></Permissions>} />
+        <Route path="/assessments/:assessmentId" element={<Permissions permission={['assessment.read', 'assessment.results']}><AssessmentRecord /></Permissions>} />
         <Route path="/timetable" element={<Permissions permission="academic.read"><Timetable /></Permissions>} />
         <Route path="/access" element={<Permissions permission="access.manage" groupOnly><AccessPage /></Permissions>} />
         <Route path="/audit" element={<Permissions permission="audit.read" groupOnly><AuditPage /></Permissions>} />

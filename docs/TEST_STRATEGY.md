@@ -12,9 +12,10 @@ The backend suite runs against disposable SQLite databases. When `ICMS_TEST_POST
 | Timetable and attendance | Room and section conflicts, concurrent booking, semester limits, roster snapshots, permission and tenant checks, immutable finalized marks and totals |
 | Attendance corrections | One concurrent request per mark, two-stage independent review, reviewer access, unchanged baseline, and effective marks after approval |
 | Attendance eligibility | Exact percentage boundaries, late and excused rules, access to policy edits, finalized counts, and exclusion of withdrawn students from shortages |
+| Internal assessments | Grade boundaries, semester and roster constraints, draft revisions, stale writes, scoped review, concurrent submission and publication, and database protection for published marks |
 | Migration and identity | Original data adoption, Alembic schema consistency and signed OIDC claim verification |
 | Vitest | Scope-based directory navigation and query encoding |
-| Playwright | Platform group provisioning, directory create/search, audit verification, mobile navigation, role assignment, academic catalog and calendar, cross-role admissions and placement, course registration, attendance correction and shortage reporting |
+| Playwright | Platform group provisioning, directory create/search, audit verification, mobile navigation, role assignment, academic catalog and calendar, cross-role admissions and placement, course registration, attendance reporting, and multi-role assessment publication |
 
 Run the browser suite using `scripts/test-browser.sh` after building the frontend. It starts a disposable SQLite-backed app and uses generated synthetic accounts. Set `ICMS_CHROMIUM_PATH` to use a compatible installed Chromium instead of Playwright's downloaded browser. GitHub Actions defines the build, lint, API and browser checks. CI run results are separate from locally executed checks.
 

@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 
 from backend.app.admissions.models import Application
 from backend.app.admissions.service import sync_approval
+from backend.app.assessments.reviews import can_review_results, review_context, sync_result_review
 from backend.app.core.database import Database, commit, iso_utc, uid
 from backend.app.core.schemas import Named, Page
 from backend.app.directory.models import Institution
@@ -19,6 +20,7 @@ from backend.app.governance.schemas import (
 )
 from backend.app.governance.service import (
     ADMISSIONS,
+    ASSESSMENT_RESULTS,
     ATTENDANCE_CORRECTION,
     decide,
     latest_template,
@@ -67,6 +69,10 @@ def create_template(
     version = existing.version if existing else 0
     if body.expected_version != version:
         raise HTTPException(409, "This template changed. Reload it and try again")
+    if body.key == ASSESSMENT_RESULTS and len(body.stages) < 2:
+        raise HTTPException(
+            422, "Assessment results require a marks verification stage and a result approval stage"
+        )
     ids = {stage.role_id for stage in body.stages if stage.role_id}
     if ids:
         roles = session.scalars(select(Role).where(Role.group_id == group_id, Role.id.in_(ids))).all()
@@ -76,6 +82,12 @@ def create_template(
             Permission.ATTENDANCE_READ not in role.permissions for role in roles
         ):
             raise HTTPException(422, "Attendance correction reviewers need permission to view attendance")
+        if body.key == ASSESSMENT_RESULTS:
+            if any(Permission.ASSESSMENT_READ not in role.permissions for role in roles):
+                raise HTTPException(422, "Assessment reviewers need permission to view internal assessments")
+            first_role = next((role for role in roles if role.id == body.stages[0].role_id), None)
+            if first_role is not None and Permission.ASSESSMENT_VERIFY not in first_role.permissions:
+                raise HTTPException(422, "The first stage role needs permission to verify assessment marks")
     row = Template(
         id=uid(),
         group_id=group_id,
@@ -138,6 +150,8 @@ def submit(body: RequestInput, group_id: str, actor: CurrentActor, session: Data
         raise HTTPException(422, "Submit admission reviews from the application record")
     if body.template_key == ATTENDANCE_CORRECTION:
         raise HTTPException(422, "Submit attendance corrections from the finalized attendance sheet")
+    if body.template_key == ASSESSMENT_RESULTS:
+        raise HTTPException(422, "Submit results from the internal assessment record")
     row, template = start_request(
         session, actor, group_id, body.institution_id, body.template_key, body.title
     )
@@ -165,6 +179,17 @@ def read_request(session, actor, group_id, request_id):
     return approval, template, institution_name, history
 
 
+def request_actions(session, actor, row, template, history):
+    actions = permitted_actions(actor, row, template, {event.actor_id for event in history})
+    if (
+        template.key == ASSESSMENT_RESULTS
+        and "approve" in actions
+        and not can_review_results(session, actor, row)
+    ):
+        return []
+    return actions
+
+
 @router.get("/{request_id}", response_model=ApprovalDetail)
 def detail(group_id: str, request_id: str, actor: CurrentActor, session: Database):
     row, template, institution_name, history = read_request(session, actor, group_id, request_id)
@@ -183,7 +208,10 @@ def detail(group_id: str, request_id: str, actor: CurrentActor, session: Databas
     return show_request(row, template, institution_name) | {
         "application_id": application_id,
         "attendance_correction": correction,
-        "actions": permitted_actions(actor, row, template, {event.actor_id for event in history}),
+        "assessment_review": review_context(session, actor, row)
+        if template.key == ASSESSMENT_RESULTS
+        else None,
+        "actions": request_actions(session, actor, row, template, history),
         "history": [
             {
                 "actor_id": event.actor_id,
@@ -216,10 +244,12 @@ def decision(
         row,
         template,
         body,
-        permitted_actions(actor, row, template, {event.actor_id for event in history}),
+        request_actions(session, actor, row, template, history),
     )
     if template.key == ADMISSIONS:
         sync_approval(session, request, actor, row, status)
+    if template.key == ASSESSMENT_RESULTS:
+        sync_result_review(session, request, actor, row, status)
     actor.record(
         session,
         request,

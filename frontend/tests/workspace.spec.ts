@@ -319,3 +319,101 @@ test('academic staff deliver a course and independently review an attendance cor
   await expect(shortage.getByRole('cell', { name: '0.00%', exact: true })).toBeVisible();
   await expect(shortage.getByRole('cell', { name: 'Shortage', exact: true })).toBeVisible();
 });
+
+test('staff enter, verify, approve and publish assessment results for a course roster', async ({ page }) => {
+  test.setTimeout(60_000);
+  await signIn(page, 'cedar-admin');
+  await navigate(page, 'Course delivery');
+  const regulation = page.getByRole('combobox', { name: 'Academic regulation' });
+  const regulationOption = regulation.locator('option').filter({ hasText: /2026 Academic Regulations .* Cedar College of Engineering$/ });
+  await expect(regulationOption).toHaveCount(1);
+  await regulation.selectOption(await regulationOption.getAttribute('value') ?? '');
+  const dialog = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Publish curriculum' }).click();
+  await dialog.getByLabel('Curriculum title').fill('Cedar assessment curriculum');
+  await dialog.getByRole('checkbox', { name: /CS101.*Programming Foundations.*credits/ }).check();
+  await dialog.getByRole('button', { name: 'Publish version' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Offerings and registration' }).click();
+  const section = page.getByRole('combobox', { name: 'Academic section' });
+  const sectionOption = section.locator('option').filter({ hasText: /Section A .* Cedar College of Engineering$/ });
+  await expect(sectionOption).toHaveCount(1);
+  await section.selectOption(await sectionOption.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'Create offering' }).click();
+  await dialog.getByRole('combobox', { name: 'Curriculum version' }).selectOption({ label: 'Cedar assessment curriculum · Version 1' });
+  await dialog.getByRole('combobox', { name: 'Course', exact: true }).selectOption({ label: 'CS101 · Programming Foundations' });
+  await dialog.getByRole('button', { name: 'Create offering' }).click();
+  await page.getByRole('button', { name: 'Roster', exact: true }).click();
+  await page.getByRole('button', { name: 'Register student' }).click();
+  await dialog.getByRole('combobox', { name: 'Student', exact: true }).selectOption({ label: 'CEDAR-26001 · Aanya Rao' });
+  await dialog.getByRole('button', { name: 'Register student' }).click();
+  await expect(page.getByText('1 of 30 seats filled')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Assessments', exact: true }).click();
+  await page.getByRole('button', { name: 'New assessment' }).click();
+  await dialog.getByLabel('Assessment title').fill('Programming midterm');
+  await dialog.getByLabel('Assessment date').fill('2026-11-10');
+  await dialog.getByLabel('Maximum points').fill('80');
+  await dialog.getByLabel('Grade 1 label').fill('Needs improvement');
+  await dialog.getByRole('button', { name: 'Add grade band' }).click();
+  await dialog.getByLabel('Grade 2 label').fill('Distinction');
+  await dialog.getByLabel('Grade 2 minimum percentage').fill('75');
+  await dialog.getByRole('checkbox', { name: 'Grade 2 counts as passing' }).check();
+  await dialog.getByRole('button', { name: 'Create assessment' }).click();
+  await page.getByRole('link', { name: 'Programming midterm' }).click();
+  const assessmentUrl = page.url();
+  await expect(page.getByRole('button', { name: 'Submit results' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Enter marks' }).click();
+  await dialog.getByRole('combobox', { name: 'Mark status for CEDAR-26001' }).selectOption('scored');
+  await dialog.getByLabel('Points for CEDAR-26001').fill('60');
+  await dialog.getByRole('button', { name: 'Save marks' }).click();
+  await expect(page.getByRole('cell', { name: 'Distinction', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Submit results' }).click();
+  await dialog.getByRole('button', { name: 'Submit for review' }).click();
+  const review = page.getByRole('link', { name: 'Open result review' });
+  await expect(review).toBeVisible();
+  const reviewUrl = (await review.getAttribute('href'))!;
+  await expect(page.getByRole('button', { name: 'Publish results' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-results-reader');
+  await page.goto(assessmentUrl);
+  await expect(page.getByRole('alert').filter({ hasText: 'Assessment not found' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-marks-verifier');
+  await page.goto(reviewUrl);
+  await page.getByRole('link', { name: 'View assessment' }).click();
+  await expect(page.getByRole('cell', { name: '60.00', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enter marks' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Open result review' }).click();
+  await page.getByRole('button', { name: 'Verify marks' }).click();
+  await dialog.getByLabel('Reason for decision').fill('Checked entries against the graded scripts.');
+  await dialog.getByRole('button', { name: 'Record decision' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Approve results' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-results-approver');
+  await page.goto(reviewUrl);
+  await page.getByRole('button', { name: 'Approve results' }).click();
+  await dialog.getByLabel('Reason for decision').fill('Approved the verified results for publication.');
+  await dialog.getByRole('button', { name: 'Record decision' }).click();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-admin');
+  await page.goto(assessmentUrl);
+  await page.getByRole('button', { name: 'Publish results' }).click();
+  await dialog.getByRole('button', { name: 'Confirm publication' }).click();
+  await expect(page.getByRole('heading', { name: 'Published results' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-results-reader');
+  await page.goto(assessmentUrl);
+  const result = page.getByRole('row').filter({ hasText: 'CEDAR-26001' });
+  await expect(result.getByRole('cell', { name: '75.00%', exact: true })).toBeVisible();
+  await expect(result.getByRole('cell', { name: 'Distinction', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enter marks' })).toHaveCount(0);
+});

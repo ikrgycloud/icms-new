@@ -21,7 +21,7 @@ from backend.app.core.config import Settings
 from backend.app.core.database import make_engine, set_tenant, uid
 from backend.app.directory.models import Campus, Department, Group, Institution, Program, School
 from backend.app.governance.models import Approval, Decision, Template
-from backend.app.governance.service import ATTENDANCE_CORRECTION
+from backend.app.governance.service import ASSESSMENT_RESULTS, ATTENDANCE_CORRECTION
 from backend.app.identity.models import Grant, Role, User
 from backend.app.identity.permissions import Permission
 
@@ -299,6 +299,48 @@ def sample_attendance_review(session, credentials, group, institution, prefix):
     )
 
 
+def sample_assessment_review(session, credentials, group, institution, prefix):
+    review_permissions = [Permission.APPROVAL_READ, Permission.APPROVAL_DECIDE, Permission.ASSESSMENT_READ]
+    roles = []
+    for suffix, name, permissions in (
+        ("marks-verifier", "Marks Verifier", [*review_permissions, Permission.ASSESSMENT_VERIFY]),
+        ("results-approver", "Results Approver", review_permissions),
+        (
+            "results-reader",
+            "Published Results Reader",
+            [Permission.ACADEMIC_READ, Permission.ASSESSMENT_RESULTS],
+        ),
+    ):
+        user = create_account(session, credentials, f"{prefix}-{suffix}", "member", group.id)
+        role = Role(id=uid(), group_id=group.id, name=name, permissions=permissions)
+        session.add(role)
+        session.flush()
+        roles.append(role.id)
+        session.add(
+            Grant(
+                id=uid(),
+                group_id=group.id,
+                user_id=user.id,
+                role_id=role.id,
+                scope_kind="institution",
+                scope_id=institution.id,
+            )
+        )
+    session.add(
+        Template(
+            id=uid(),
+            group_id=group.id,
+            key=ASSESSMENT_RESULTS,
+            version=1,
+            name="Internal assessment results",
+            stages=[
+                {"label": "Marks verification", "role_id": roles[0]},
+                {"label": "Result approval", "role_id": roles[1]},
+            ],
+        )
+    )
+
+
 def seed(session):
     if session.scalar(select(User.id).limit(1)) or session.scalar(select(Group.id).limit(1)):
         raise SystemExit("Demo setup requires an empty, migrated development database.")
@@ -321,6 +363,7 @@ def seed(session):
             sample_campuses(session, request, owner, group, institution)
         sample_admissions(session, request, credentials, group, institutions[0], prefix)
         sample_attendance_review(session, credentials, group, institutions[0], prefix)
+        sample_assessment_review(session, credentials, group, institutions[0], prefix)
     session.commit()
     return credentials
 

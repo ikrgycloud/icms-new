@@ -5,6 +5,7 @@ import { useCan, useGroupQuery, useGroupWrite } from '../../app/workspace';
 import { Empty, Field, FormDialog, Pagination, QueryView, SearchField, SelectField, StatusPill, formText } from '../../components/ui';
 import { params } from '../../services/api';
 import type { Page } from '../../services/types';
+import { AssessmentList } from '../assessments/AssessmentList';
 import type { AcademicChoice, Curriculum, Offering, Registration, StudentChoice } from './model';
 import { AcademicPicker } from './AcademicPicker';
 import { Eligibility } from './Eligibility';
@@ -91,10 +92,12 @@ function SectionOfferings({ section }: { section: AcademicChoice }) {
   const canPlan = useCan('academic.plan');
   const canRegister = useCan('academic.register');
   const canReadAttendance = useCan('attendance.read');
-  const hasActions = canPlan || canRegister || canReadAttendance;
+  const canReadAssessments = useCan('assessment.read');
+  const canReadResults = useCan('assessment.results');
+  const hasActions = canPlan || canRegister || canReadAttendance || canReadAssessments || canReadResults;
   const [offset, setOffset] = useState(0);
   const [editing, setEditing] = useState<Offering | null | undefined>();
-  const [detail, setDetail] = useState<{ id: string; view: 'roster' | 'eligibility' }>();
+  const [detail, setDetail] = useState<{ id: string; view: 'roster' | 'eligibility' | 'assessments' }>();
   const offerings = useGroupQuery<Page<Offering>>(`/teaching/sections/${section.id}/offerings?offset=${offset}`);
   return <>
     <div className="panel-heading"><div><h2>Section offerings</h2><p>Manage course seats and registration for this section.</p></div>
@@ -110,12 +113,17 @@ function SectionOfferings({ section }: { section: AcademicChoice }) {
             <td><StatusPill status={item.registration_open ? 'open' : 'closed'} /></td>
             {hasActions && <td>{canRegister && <Button size="small" onClick={() => setDetail({ id: item.id, view: 'roster' })}>Roster</Button>}
               {canReadAttendance && <Button size="small" onClick={() => setDetail({ id: item.id, view: 'eligibility' })}>Attendance eligibility</Button>}
+              {(canReadAssessments || canReadResults) && <Button size="small" onClick={() => setDetail({ id: item.id, view: 'assessments' })}>
+                {canReadAssessments ? 'Assessments' : 'Published results'}
+              </Button>}
               {canPlan && (section.active || item.registration_open) && <Button size="small" onClick={() => setEditing(item)}>Manage</Button>}</td>}
           </tr>)}</tbody>
         </table></div> : <Empty title="No course offerings in this section" />}
         <Pagination offset={offset} hasMore={data.has_more} onChange={(value) => { setOffset(value); setDetail(undefined); }} />
         {selected && detail?.view === 'roster' && canRegister && <Roster key={selected.id} offering={selected} active={section.active} />}
         {selected && detail?.view === 'eligibility' && canReadAttendance && <Eligibility key={selected.id} offering={selected} active={section.active} />}
+        {selected && detail?.view === 'assessments' && (canReadAssessments || canReadResults) &&
+          <AssessmentList key={selected.id} offering={selected} active={section.active} />}
       </>;
     }}</QueryView>
     {editing !== undefined && <OfferingForm section={section} existing={editing ?? undefined} close={() => {
