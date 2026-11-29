@@ -8,6 +8,7 @@ from backend.app.directory.catalog import Kind, require_active
 from backend.app.directory.models import Program
 from backend.app.identity.permissions import Permission
 from backend.app.progression.placement import effective_section_id
+from backend.app.standing.state import REGISTERABLE, standing_version
 from backend.app.teaching.models import Curriculum, CurriculumCourse, Offering, Registration
 from backend.app.teaching.schemas import CurriculumView, OfferingView, RegistrationView
 from backend.app.teaching.scope import authorized_path, path_member
@@ -206,6 +207,8 @@ def change_registration(session, offering, student, registered):
 
     if row and row.withdrawn_at is None:
         return row, False
+    if standing_version(session, student.id)[0] not in REGISTERABLE:
+        raise HTTPException(409, "The student's academic standing blocks course registration")
     if not offering.registration_open:
         raise HTTPException(409, "Registration is closed for this course offering")
     if session.scalar(registered_count(offering.id)) >= offering.capacity:

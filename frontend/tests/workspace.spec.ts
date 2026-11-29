@@ -529,3 +529,40 @@ test('published course credits support a reviewed rollover and reversal', async 
   await navigate(page, 'Student records');
   await expect(student.getByRole('cell', { name: 'Section A', exact: true })).toBeVisible();
 });
+
+test('a registrar applies an independently reviewed suspension and the registry shows the new standing', async ({ page }) => {
+  await signIn(page, 'aster-admin');
+  await navigate(page, 'Student records');
+  const student = page.getByRole('row').filter({ hasText: 'ASTER-26001' });
+  await student.getByRole('link', { name: 'View standing' }).click();
+  await page.getByRole('button', { name: 'Request standing change' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('combobox', { name: 'Standing action' }).selectOption({ label: 'Suspend' });
+  await dialog.getByLabel('Reason for change').fill('Registrar recorded the academic committee decision.');
+  await dialog.getByRole('button', { name: 'Send for review' }).click();
+  const review = page.getByRole('link', { name: 'Open standing review' });
+  await expect(review).toBeVisible();
+  const standingUrl = page.url();
+  const reviewUrl = (await review.getAttribute('href'))!;
+  await expect(page.getByRole('button', { name: 'Apply change' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'aster-rollover-reviewer');
+  await page.goto(reviewUrl);
+  await expect(page.getByText('Registrar recorded the academic committee decision.')).toBeVisible();
+  await page.getByRole('button', { name: 'Approve standing change' }).click();
+  await dialog.getByLabel('Reason for decision').fill('Verified the committee decision and the student record.');
+  await dialog.getByRole('button', { name: 'Record decision' }).click();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'aster-admin');
+  await page.goto(standingUrl);
+  await page.getByRole('button', { name: 'Apply change' }).click();
+  await dialog.getByRole('button', { name: 'Confirm standing change' }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'Registrar recorded the academic committee decision.' })
+    .getByRole('cell', { name: 'Applied', exact: true })).toBeVisible();
+  await navigate(page, 'Student records');
+  await page.getByRole('combobox', { name: 'Academic standing' }).selectOption({ label: 'Suspended' });
+  await expect(student.getByRole('cell', { name: 'Suspended', exact: true })).toBeVisible();
+});

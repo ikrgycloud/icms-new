@@ -17,6 +17,8 @@ from backend.app.governance.service import ADMISSIONS, record_submission, start_
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor, institution_scope
 from backend.app.progression.placement import effective_section_id
+from backend.app.standing.schemas import Standing
+from backend.app.standing.state import current_standing
 
 router = APIRouter(prefix="/groups/{group_id}", tags=["Admissions and enrollment"])
 ApplicationStatus = Literal[
@@ -225,7 +227,7 @@ def enroll(
     if row.status == "enrolled":
         current = aliased(Section)
         existing = session.execute(
-            select(Student, Section.name, current.id, current.name)
+            select(Student, Section.name, current.id, current.name, current_standing())
             .outerjoin(Section, Section.id == Student.initial_section_id)
             .outerjoin(current, current.id == effective_section_id())
             .where(
@@ -274,13 +276,17 @@ def students(
     actor: CurrentActor,
     session: Database,
     institution: str | None = None,
+    standing: Standing | None = None,
     q: Search = "",
     offset: Offset = 0,
 ):
     institution = institution_scope(session, actor, group_id, Permission.STUDENT_READ, institution)
     current = aliased(Section)
+    academic_standing = current_standing()
     query = (
-        select(Student, Application, Institution.name, Section.name, current.id, current.name)
+        select(
+            Student, Application, Institution.name, Section.name, current.id, current.name, academic_standing
+        )
         .join(
             Application,
             (Application.id == Student.application_id) & (Application.group_id == Student.group_id),
@@ -299,6 +305,8 @@ def students(
     )
     if institution:
         query = query.where(Student.institution_id == institution)
+    if standing:
+        query = query.where(academic_standing == standing)
     rows = session.execute(
         query.order_by(Student.registration_number, Student.id).offset(offset).limit(26)
     ).all()

@@ -16,6 +16,11 @@ const pipeline = [
   ['offered', 'Offered'], ['accepted', 'Accepted'], ['enrolled', 'Enrolled'], ['withdrawn', 'Withdrawn'],
 ];
 
+const standings = [
+  { id: 'active', name: 'Active' }, { id: 'detained', name: 'Detained' }, { id: 'suspended', name: 'Suspended' },
+  { id: 'absconded', name: 'Absconded' }, { id: 'discontinued', name: 'Discontinued' }, { id: 'expired', name: 'Expired registration' },
+];
+
 function ApplicationForm({ item, close }: { item?: Application; close: () => void }) {
   const write = useGroupWrite();
   const navigate = useNavigate();
@@ -145,11 +150,13 @@ export function ApplicationRecord() {
 export function Students({ initialSearch }: { initialSearch: string }) {
   const { access } = useWorkspace();
   const canReadHistory = useCan('progression.read');
+  const canReadStanding = useCan('student.standing.read');
   const [q, setQ] = useState(initialSearch);
   const [institution, setInstitution] = useState('');
+  const [standing, setStanding] = useState('');
   const [offset, setOffset] = useState(0);
   const institutions = useInstitutions(access?.scope_kind === 'group');
-  const records = useGroupQuery<Page<Student>>(`/students${params({ q, institution, offset })}`);
+  const records = useGroupQuery<Page<Student>>(`/students${params({ q, institution, standing, offset })}`);
   return <>
     <PageHeading title="Student records" description="Find students registered through the admissions workflow." />
     <section className="panel">
@@ -157,15 +164,21 @@ export function Students({ initialSearch }: { initialSearch: string }) {
         <SearchField label="Search students or registration numbers" value={q} onChange={(value) => { setQ(value); setOffset(0); }} />
         {access?.scope_kind === 'group' && <SelectField label="Institution" placeholder="All institutions" options={institutions.data ?? []}
           value={institution} onChange={(event) => { setInstitution(event.target.value); setOffset(0); }} />}
+        <SelectField label="Academic standing" placeholder="All standings" options={standings} value={standing}
+          onChange={(event) => { setStanding(event.target.value); setOffset(0); }} />
       </div>
       <QueryView query={records}>{(data) => <>
         {data.items.length ? <div className="table-wrap"><table>
-          <thead><tr><th>Registration number</th><th>Student</th><th>Institution</th><th>Intake</th><th>Current section</th><th>Enrolled</th>
-            {canReadHistory && <th>History</th>}</tr></thead>
+          <thead><tr><th>Registration number</th><th>Student</th><th>Institution</th><th>Intake</th><th>Current section</th><th>Standing</th><th>Enrolled</th>
+            {(canReadHistory || canReadStanding) && <th>Actions</th>}</tr></thead>
           <tbody>{data.items.map((item) => <tr key={item.id}>
             <td><strong>{item.registration_number}</strong></td><td>{item.name}</td>
-            <td>{item.institution_name}</td><td>{item.intake}</td><td>{item.current_section_name ?? 'Unassigned'}</td><td>{formatDate(item.enrolled_at)}</td>
-            {canReadHistory && <td><Button component={Link} to={`/progression/students/${item.id}`} size="small">Placement history</Button></td>}
+            <td>{item.institution_name}</td><td>{item.intake}</td><td>{item.current_section_name ?? 'Unassigned'}</td>
+            <td><StatusPill status={item.academic_standing} /></td><td>{formatDate(item.enrolled_at)}</td>
+            {(canReadHistory || canReadStanding) && <td>
+              {canReadHistory && <Button component={Link} to={`/progression/students/${item.id}`} size="small">Placement history</Button>}
+              {canReadStanding && <Button component={Link} to={`/students/${item.id}/standing`} size="small">View standing</Button>}
+            </td>}
           </tr>)}</tbody>
         </table></div> : <Empty title="No student records found" />}
         <Pagination offset={offset} hasMore={data.has_more} onChange={setOffset} />

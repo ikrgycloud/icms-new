@@ -15,6 +15,8 @@ const eventLabels: Record<string, string> = {
   'admissions.created': 'Application recorded',
   'admissions.submit': 'Application sent for review',
   'student.enrolled': 'Student enrolled',
+  'standing.requested': 'Student standing change sent for review',
+  'standing.applied': 'Student standing changed',
   'assessment.created': 'Internal assessment created',
   'assessment.updated': 'Assessment settings updated',
   'assessment.marks_saved': 'Assessment marks saved',

@@ -10,6 +10,7 @@ from backend.app.identity.permissions import Permission
 from backend.app.progression.evaluation import transition_kind, transition_paths
 from backend.app.progression.models import CurrentPlacement, Rollover, RolloverMember, RolloverReversal
 from backend.app.progression.schemas import ApprovalRollover, PolicyView, RolloverRow, RolloverView
+from backend.app.standing.state import current_standing
 from backend.app.teaching.models import Offering, Registration
 from backend.app.teaching.scope import path_member
 
@@ -155,9 +156,19 @@ def report_rows(session, rollover, view, offset):
 
 def moves_for(session, rollover, *, reversal=False):
     # Lock student rows so registration and placement changes serialize for the same student.
+    affected = select(RolloverMember.student_id).where(
+        RolloverMember.rollover_id == rollover.id, RolloverMember.outcome != "held"
+    )
+    session.execute(
+        select(Student.id).where(Student.id.in_(affected)).order_by(Student.id).with_for_update()
+    ).all()
     current = session.execute(
         select(
-            Student.id, Student.initial_section_id, CurrentPlacement.section_id, CurrentPlacement.rollover_id
+            Student.id,
+            Student.initial_section_id,
+            CurrentPlacement.section_id,
+            CurrentPlacement.rollover_id,
+            current_standing(),
         )
         .select_from(Student)
         .join(RolloverMember, RolloverMember.student_id == Student.id)
@@ -169,11 +180,14 @@ def moves_for(session, rollover, *, reversal=False):
             Student.institution_id == rollover.institution_id,
         )
         .order_by(Student.id)
-        .with_for_update(of=Student)
     ).all()
     expected_section = rollover.target_section_id if reversal else rollover.source_section_id
     target_section = rollover.source_section_id if reversal else rollover.target_section_id
-    for _, initial, placement, movement_id in current:
+    for _, initial, placement, movement_id, standing in current:
+        if not reversal and standing != "active":
+            raise HTTPException(
+                409, "An approved student's academic standing changed. Prepare a fresh preview"
+            )
         if (placement or initial) != expected_section or reversal and movement_id != rollover.id:
             raise HTTPException(409, "An approved student has moved. Reconcile the roster before continuing")
     if reversal and session.scalar(
@@ -195,7 +209,7 @@ def moves_for(session, rollover, *, reversal=False):
         )
     return [
         {"student_id": student_id, "rollover_id": rollover.id, "section_id": target_section}
-        for student_id, _, _, _ in current
+        for student_id, _, _, _, _ in current
     ]
 
 

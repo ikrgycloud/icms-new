@@ -1,5 +1,10 @@
 # Release notes
 
+## Reviewed student academic standing
+
+- Staff can request, review and apply academic standing changes while retaining the student's enrollment and course records.
+- The student registry shows and filters academic standing. Course registration and rollover respect the applied standing.
+
 ## Reviewed academic rollover
 
 - Configure progression policy and preview credit, result, attendance and backlog checks for each student.

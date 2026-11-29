@@ -12,6 +12,7 @@ from backend.app.directory.catalog import Kind
 from backend.app.directory.models import Program
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor
+from backend.app.standing.state import REGISTERABLE, current_standing
 from backend.app.teaching.models import CurriculumCourse, Offering, Registration
 from backend.app.teaching.schemas import (
     CurriculumInput,
@@ -223,6 +224,7 @@ def eligible_students(
         student_query(group_id, institution_id(path), offering.section_id)
         .where(
             Student.id.not_in(registered),
+            current_standing().in_(REGISTERABLE),
             or_(
                 Student.registration_number.icontains(q, autoescape=True),
                 Application.applicant_name.icontains(q, autoescape=True),

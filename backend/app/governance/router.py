@@ -27,6 +27,7 @@ from backend.app.governance.service import (
     ATTENDANCE_CORRECTION,
     COURSE_COMPLETION,
     ROLLOVER_REVERSAL,
+    STUDENT_STANDING,
     decide,
     latest_template,
     permitted_actions,
@@ -39,6 +40,8 @@ from backend.app.identity.models import Role
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor, institution_scope
 from backend.app.progression.service import rollover_review, validate_reviewer_scope
+from backend.app.standing.models import StandingChange
+from backend.app.standing.service import standing_review
 from backend.app.timetable.corrections import find_correction
 
 router = APIRouter(prefix="/groups/{group_id}/approvals", tags=["Approvals"])
@@ -96,6 +99,10 @@ def create_template(
             Permission.PROGRESSION_READ not in role.permissions for role in roles
         ):
             raise HTTPException(422, "Rollover reviewers need permission to view academic progression")
+        if body.key == STUDENT_STANDING and any(
+            Permission.STANDING_READ not in role.permissions for role in roles
+        ):
+            raise HTTPException(422, "Standing reviewers need permission to view student academic standing")
         if body.key == ASSESSMENT_RESULTS:
             first_role = next((role for role in roles if role.id == body.stages[0].role_id), None)
             if first_role is not None and Permission.ASSESSMENT_VERIFY not in first_role.permissions:
@@ -168,6 +175,8 @@ def submit(body: RequestInput, group_id: str, actor: CurrentActor, session: Data
         raise HTTPException(422, "Submit course completion from the offering's course results")
     if body.template_key in {ACADEMIC_ROLLOVER, ROLLOVER_REVERSAL}:
         raise HTTPException(422, "Submit rollovers and reversals from academic progression")
+    if body.template_key == STUDENT_STANDING:
+        raise HTTPException(422, "Submit standing changes from the student record")
     row, template = start_request(
         session, actor, group_id, body.institution_id, body.template_key, body.title
     )
@@ -216,6 +225,13 @@ def request_actions(session, actor, row, template, history):
         and not validate_reviewer_scope(session, actor, row)
     ):
         return []
+    if (
+        template.key == STUDENT_STANDING
+        and "approve" in actions
+        and Permission.STANDING_READ not in actor.access.permissions
+        and session.get(StandingChange, row.id) is not None
+    ):
+        return []
     return actions
 
 
@@ -244,6 +260,7 @@ def detail(group_id: str, request_id: str, actor: CurrentActor, session: Databas
         "rollover_review": rollover_review(session, actor, row)
         if template.key in {ACADEMIC_ROLLOVER, ROLLOVER_REVERSAL}
         else None,
+        "standing_review": standing_review(session, actor, row) if template.key == STUDENT_STANDING else None,
         "actions": request_actions(session, actor, row, template, history),
         "history": [
             {

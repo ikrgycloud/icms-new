@@ -84,9 +84,9 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M05.07 | Student documents | Pending | — |
 | M05.08 | Scholarships | Pending | — |
 | M05.09 | Transfers | Pending | — |
-| M05.10 | Re-admission | Pending | — |
+| M05.10 | Re-admission | Partial | An approved readmission restores active standing for an absconded, discontinued or expired student while preserving their original identity. New intake, placement, supporting documents and fee eligibility remain open. |
 | M05.11 | Course registration | Verified | Scoped registrar workflow for section rosters, seat limits, registration windows controlled by staff, and withdrawal. API, concurrency and browser checks. |
-| M05.12 | Student status history | Pending | — |
+| M05.12 | Student status history | Verified | Student records show and filter current standing. The scoped history preserves each request, linked decision and applied transition in revision `0012`. SQLite, PostgreSQL and Chromium checks. |
 | M05.13 | Student ID card | Pending | — |
 | M05.14 | Disciplinary records | Pending | — |
 | M05.15 | Graduation | Pending | — |
@@ -125,13 +125,13 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M07.05 | Examination-based eligibility | Partial | Optional minimum published course result percentage gates advancement. Examination series and external result integration remain open. |
 | M07.06 | Backlog subjects | Partial | Rollover reports list failed course codes and compare their count with the regulation policy. Backlog registration and clearance remain open. |
 | M07.07 | Supplementary examinations | Pending | — |
-| M07.08 | Detention | Pending | — |
-| M07.09 | Suspension | Pending | — |
-| M07.10 | Reinstatement | Pending | — |
-| M07.11 | Absconded students | Pending | — |
-| M07.12 | Discontinued students | Pending | — |
-| M07.13 | Expired registration | Pending | — |
-| M07.14 | Readmission | Pending | — |
+| M07.08 | Detention | Verified | Independently reviewed detention holds the student in rollover and blocks stale approved movements and progression exceptions from overriding standing. |
+| M07.09 | Suspension | Verified | Independently reviewed suspension blocks new course registration and progression. The student registry and standing history reflect the applied decision. |
+| M07.10 | Reinstatement | Verified | A reviewed transition from detention or suspension restores active standing and releases the academic hold. |
+| M07.11 | Absconded students | Verified | A reviewed absconded transition records the reason and blocks further registrations and rollover until readmission or discontinuation. |
+| M07.12 | Discontinued students | Verified | A reviewed discontinuation preserves historical enrollment and blocks new registration and rollover. |
+| M07.13 | Expired registration | Verified | Staff record and apply independently reviewed expiry. Course registration and rollover reflect the expired standing. |
+| M07.14 | Readmission | Partial | Reviewed readmission restores active standing. Re-entry policy, placement changes and financial clearance remain open. |
 | M07.15 | Graduation | Pending | — |
 | M07.16 | Transfer certificates | Pending | — |
 | M07.17 | Outstanding fee carry-forward | Pending | — |

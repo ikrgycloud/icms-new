@@ -36,6 +36,9 @@
 | Submit an academic rollover | — | Own group | `progression.manage` and `approval.submit` at institution or group scope |
 | Review a rollover or reversal | — | Own group when eligible | `progression.read`, `approval.read` and `approval.decide` at institution or group scope |
 | Apply placements and reversals | — | Own group | `progression.execute` within scope. Requesting a reversal also requires `approval.submit` at institution or group scope. |
+| View academic standing history | — | Own group | `student.standing.read` at group or institution scope |
+| Request or apply an academic standing change | — | Own group | `student.standing.manage` at group or institution scope. Submitting also requires `approval.submit`. |
+| Decide a standing change | — | Own group when eligible | `student.standing.read`, `approval.read` and `approval.decide` at group or institution scope |
 
 A role never combines permissions from another assignment. Effective scope is the assigned node and permitted descendants. The requester cannot decide their own request. Each earlier stage reviewer is ineligible at subsequent stages. A template can require a specific custom approver role. Group administrators are subject to those stage rules.
 

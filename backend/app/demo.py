@@ -27,6 +27,7 @@ from backend.app.governance.service import (
     ATTENDANCE_CORRECTION,
     COURSE_COMPLETION,
     ROLLOVER_REVERSAL,
+    STUDENT_STANDING,
 )
 from backend.app.identity.models import Grant, Role, User
 from backend.app.identity.permissions import Permission
@@ -370,11 +371,12 @@ def sample_progression_review(session, credentials, group, institution, prefix):
     role = Role(
         id=uid(),
         group_id=group.id,
-        name="Rollover Reviewer",
+        name="Academic Workflow Reviewer",
         permissions=[
             Permission.APPROVAL_READ,
             Permission.APPROVAL_DECIDE,
             Permission.PROGRESSION_READ,
+            Permission.STANDING_READ,
         ],
     )
     session.add(role)
@@ -389,7 +391,11 @@ def sample_progression_review(session, credentials, group, institution, prefix):
             scope_id=institution.id,
         )
     )
-    for key, name in ((ACADEMIC_ROLLOVER, "Academic rollover"), (ROLLOVER_REVERSAL, "Rollover reversal")):
+    for key, name in (
+        (ACADEMIC_ROLLOVER, "Academic rollover"),
+        (ROLLOVER_REVERSAL, "Rollover reversal"),
+        (STUDENT_STANDING, "Student academic standing"),
+    ):
         session.add(
             Template(
                 id=uid(),

@@ -108,6 +108,7 @@ export interface ApprovalDetail extends Approval {
   assessment_review: { assessment_id: string; title: string; course_code: string; course_name: string; submitted_version: number } | null;
   course_review: { batch_id: string; offering_id: string; course_code: string; course_name: string; roster_count: number } | null;
   rollover_review: { rollover_id: string; source_name: string; target_name: string; student_count: number; reversal_reason: string | null } | null;
+  standing_review: { student_id: string; registration_number: string; previous_status: string; target_status: string; reason: string } | null;
   actions: DecisionAction[];
   history: { actor_id: string; role: string; action: DecisionAction; reason: string; stage: number; occurred_at: string }[];
 }
@@ -134,4 +135,5 @@ export interface Student {
   initial_section_name: string | null;
   current_section_id: string | null;
   current_section_name: string | null;
+  academic_standing: string;
 }

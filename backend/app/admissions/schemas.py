@@ -27,3 +27,4 @@ class StudentView(BaseModel):
     initial_section_name: str | None
     current_section_id: str | None
     current_section_name: str | None
+    academic_standing: str

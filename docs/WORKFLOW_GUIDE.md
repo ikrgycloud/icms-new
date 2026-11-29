@@ -47,3 +47,9 @@ Use the `course-completion` template to review a weighted batch. The preview cap
 Use the `academic-rollover` template to review a frozen eligibility snapshot and any exception reasons. The approved snapshot governs the batch. Application compares each selected student's current placement with the approved source, moves the selected students in one transaction, and records the original and destination sections.
 
 Use the `rollover-reversal` template to review a reversal reason. Execution checks that the affected students still hold the placement created by the original rollover and have no registrations in the destination section. The placement history retains both the movement and its reversal.
+
+## Student academic standing
+
+Use the `student-standing` template for detention, suspension, reinstatement, absconded status, discontinuation, expired registration and readmission. An authorized staff member submits the proposed transition and a reason from the student's standing record. An independent reviewer must approve it before the registrar can apply it. Only one request per student can await review or application at a time.
+
+Detained students can register for additional courses and are held during rollover. Suspension, absconded status, discontinuation and expired registration block new registrations and rollover. Reinstatement restores active standing after detention or suspension. An approved readmission restores active standing from absconded, discontinued or expired status under the existing student identity. Placement, fees and any new intake eligibility are separate workflows.

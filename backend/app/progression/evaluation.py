@@ -15,6 +15,7 @@ from backend.app.directory.catalog import Kind, require_active
 from backend.app.progression.models import ProgressionPolicy
 from backend.app.progression.placement import effective_section_id
 from backend.app.progression.schemas import Candidate, PolicyView
+from backend.app.standing.state import current_standing
 from backend.app.teaching.models import CurriculumCourse, Offering, Registration
 from backend.app.teaching.scope import authorized_path, institution_id, path_member
 from backend.app.timetable.corrections import effective_mark
@@ -157,7 +158,11 @@ def attendance_statuses(session, cohort, section_id):
 def evaluate(session, group_id, source, policy, exceptions):
     section = source[0]
     inst_id = institution_id(source)
-    roster = roster_query(group_id, inst_id).where(effective_section_id() == section.id)
+    roster = (
+        roster_query(group_id, inst_id)
+        .add_columns(current_standing().label("standing"))
+        .where(effective_section_id() == section.id)
+    )
     students = session.execute(roster).mappings().all()
     if not students:
         raise HTTPException(409, "The source section has no students currently placed in it")
@@ -174,6 +179,9 @@ def evaluate(session, group_id, source, policy, exceptions):
         credits = earned.get(student_id, Decimal("0.00"))
         reasons = []
         backlogs = []
+        standing = student["standing"]
+        if standing != "active":
+            reasons.append(f"Academic standing is {standing}")
         if credits < policy.minimum_credits:
             reasons.append("Earned credits below the minimum")
         if not courses[student_id]:
@@ -198,11 +206,15 @@ def evaluate(session, group_id, source, policy, exceptions):
         if len(backlogs) > policy.maximum_backlogs:
             reasons.append("Backlog limit exceeded")
         exception = overrides.pop(student_id, None)
+        if exception and standing != "active":
+            raise HTTPException(422, "Resolve the student's academic standing before proposing an exception")
         if exception and (not policy.allow_exceptions or not reasons):
             raise HTTPException(422, "Policy exceptions apply only to held students and must be enabled")
         rows.append(
             Candidate(
-                **dict(student),
+                id=student_id,
+                name=student["name"],
+                registration_number=student["registration_number"],
                 credits=credits,
                 backlogs=backlogs,
                 reasons=reasons,

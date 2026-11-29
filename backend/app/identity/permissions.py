@@ -30,6 +30,8 @@ class Permission(StrEnum):
     PROGRESSION_MANAGE = "progression.manage"
     PROGRESSION_OVERRIDE = "progression.override"
     PROGRESSION_EXECUTE = "progression.execute"
+    STANDING_READ = "student.standing.read"
+    STANDING_MANAGE = "student.standing.manage"
 
 
 LABELS = {
@@ -61,4 +63,6 @@ LABELS = {
     Permission.PROGRESSION_MANAGE: "Configure progression and prepare rollovers",
     Permission.PROGRESSION_OVERRIDE: "Propose exceptions to progression policy",
     Permission.PROGRESSION_EXECUTE: "Apply approved rollovers and reversals",
+    Permission.STANDING_READ: "View student academic standing and decision history",
+    Permission.STANDING_MANAGE: "Request and apply approved student standing changes",
 }

@@ -21,7 +21,7 @@ Use **Academic structure** to manage program regulations, academic years, semest
 
 1. Select an academic regulation in **Curricula**. Choose active courses from its program. Mark each as required or elective, then publish the version.
 2. Open **Offerings and registration** and select the section. Choose a curriculum version and course, set capacity and create the offering.
-3. Open **Roster** to register or withdraw students. The list of eligible students uses initial section placement. The offering's **Manage** action changes capacity and opens or closes registration.
+3. Open **Roster** to register or withdraw students. The list of eligible students uses current placement and academic standing. The offering's **Manage** action changes capacity and opens or closes registration.
 
 ## Timetable and attendance
 
@@ -51,6 +51,12 @@ Use **Academic structure** to manage program regulations, academic years, semest
 2. Use **Preview rollover** and choose a later section of the same regulation. Review held students, their reasons and any backlogs. When policy and role permit, submit a reason for an exception in the preview.
 3. Submit the rollover for independent approval. An authorized operator can apply the reviewed batch. Eligible and approved exception students move together. Held students stay in their original section.
 4. Use the rollover report and **Placement history** in **Student records** to reconcile placements. Reversal requires a separate approval and matching destination placements with no destination course registrations.
+
+## Student academic standing
+
+1. Filter **Student records** by academic standing, or open **View standing** for a student to see their history.
+2. Choose **Request standing change**, select an available transition and give the reason. Use **Open standing review** to find the linked approval.
+3. After a different authorized staff member approves the request, return to the standing record and choose **Apply change**. The registry reflects the new standing and the history shows the applied transition.
 
 ## Audit history
 

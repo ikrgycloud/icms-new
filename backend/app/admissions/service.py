@@ -71,6 +71,7 @@ def student_item(
     initial_section_name,
     current_section_id=None,
     current_section_name=None,
+    academic_standing="active",
 ):
     return {
         "id": row.id,
@@ -85,4 +86,5 @@ def student_item(
         "initial_section_name": initial_section_name,
         "current_section_id": current_section_id or row.initial_section_id,
         "current_section_name": current_section_name or initial_section_name,
+        "academic_standing": academic_standing,
     }
