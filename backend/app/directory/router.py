@@ -274,6 +274,7 @@ def institution_choices(
         Permission.ADMISSIONS_READ,
         Permission.ADMISSIONS_WRITE,
         Permission.STUDENT_READ,
+        Permission.ALUMNI_READ,
     }
     if not access.permissions & allowed or access.scope_kind not in {Kind.GROUP, Kind.INSTITUTION}:
         raise HTTPException(403, "An institution or group role is required")

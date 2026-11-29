@@ -48,6 +48,7 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `POST /groups/{id}/students/{student_id}/academic-history/export` | Download the matching course rows as an audited CSV |
 | `GET /groups/{id}/students/{student_id}/graduation`, `GET .../curricula`, `PUT .../policy` | Read eligibility and award history or configure the student's regulation policy |
 | `POST /groups/{id}/students/{student_id}/graduation/requests`, `POST .../requests/{request_id}/award` | Submit a graduation for review or award it after approval |
+| `GET /groups/{id}/alumni`, `GET, PUT, PATCH /groups/{id}/alumni/{student_id}` | Browse alumni, view a graduate's record, convert an awarded graduate or update contact, employment and archive status |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 
 Use `X-ICMS-Grant` with an assignment ID returned by the session endpoint to select a role. Omit it to use the first active assignment. In OIDC mode send `Authorization: Bearer <access-token>`. Local API clients keep the session cookie and set `Origin` to the application origin when mutating. Most paged lists accept `q` and `offset`. The audit ledger pages using the `next_before` cursor.
@@ -77,3 +78,5 @@ The profile version starts at zero for enrolled students without edits. Send the
 Academic history and its CSV export accept `q`, `year_id` and `outcome`. The history and placement views accept `offset`. The course history totals use the matching rows across pages and count the highest published earned credits once for each course.
 
 A graduation policy version of zero creates the regulation's rule. Request graduation using the current `policy_version` and an `award_date` from enrollment through the current UTC date. Required courses must have published passing outcomes by that date and the cumulative credits must meet the configured minimum. Award with the current approved request version. A valid retry returns the original award.
+
+The alumni directory accepts `q`, `institution`, `graduation_year`, `status` and `offset`. An awarded graduate without an alumni record returns null on the detail endpoint. `PUT` creates the record once; `PATCH` uses its current `version`. Privileged detail access includes contact email. Directory rows contain the qualification and employment summary.

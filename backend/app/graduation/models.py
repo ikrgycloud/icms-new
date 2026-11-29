@@ -49,6 +49,7 @@ class Graduation(Base):
         CheckConstraint("policy_version > 0"),
         CheckConstraint("minimum_credits > 0 AND earned_credits >= minimum_credits"),
         Index("ix_graduation_student", "student_id", "id"),
+        Index("uq_graduation_scope", "id", "student_id", "group_id", "institution_id", unique=True),
         Index(
             "uq_student_graduation_award",
             "student_id",

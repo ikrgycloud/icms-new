@@ -30,6 +30,7 @@ export function Graduation() {
   const canSubmitApproval = useCan('approval.submit');
   const canReadApprovals = useCan('approval.read');
   const canAward = useCan('graduation.award');
+  const canReadAlumni = useCan('alumni.read');
   const write = useGroupWrite();
   const [offset, setOffset] = useState(0);
   const [dialog, setDialog] = useState<Dialog>();
@@ -42,6 +43,8 @@ export function Graduation() {
     <PageHeading title={`${student.name} · Graduation`} description={student.registration_number}>
       {canReadHistory && <Button component={Link} to={`${base}/academic-history`}>Academic history</Button>}
       {student.eligibility?.standing === 'graduated' && <StatusPill status="graduated" />}
+      {canReadAlumni && student.items.some((award) => award.status === 'awarded') &&
+        <Button component={Link} to={`/alumni/${studentId}`}>Alumni record</Button>}
     </PageHeading>
     <section className="panel detail-panel" aria-labelledby="graduation-eligibility">
       <h2 id="graduation-eligibility">Graduation eligibility</h2>

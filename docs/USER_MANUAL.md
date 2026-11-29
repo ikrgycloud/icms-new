@@ -74,6 +74,12 @@ Open **Student records → Academic history** to view initial and current placem
 2. Review the student's eligibility. Use **Request graduation** to propose an award date when the required courses and credits are complete.
 3. An independent reviewer opens **Open graduation review** and reviews the recorded course evidence before approving. A registrar then chooses **Award graduation**. The student's registry row shows **Graduated**.
 
+## Alumni conversion
+
+1. After graduation is awarded, open **Alumni record** from the graduation page and choose **Convert to alumni**.
+2. Use **Edit alumni details** to record an alumni contact email and current employment. The qualification comes from the awarded graduation.
+3. Open **Alumni directory** to find alumni by institution, graduation year or employer. Use **Archive alumni record** to move the entry to the archived view and **Restore to directory** to return it to the active list.
+
 ## Audit history
 
 An audit role can expand a row to view its request identifier and digest. Use **Verify ledger** to check sequence and integrity of the tenant's recorded entries.

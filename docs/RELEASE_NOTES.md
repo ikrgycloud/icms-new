@@ -1,5 +1,11 @@
 # Release notes
 
+## Alumni conversion and directory
+
+- Convert an awarded graduate using the existing student identity and qualification.
+- Find alumni by institution, award year, status or employer, and maintain contact and employment details.
+- Archive and restore records with a retained audit trail.
+
 ## Reviewed graduation
 
 - Define curriculum and credit requirements, check eligibility and submit the published course evidence for independent review.

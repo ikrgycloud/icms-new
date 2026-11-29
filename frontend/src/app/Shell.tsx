@@ -35,6 +35,7 @@ const groupLinks = [
   { path: '/progression', key: 'progression', Icon: TimelineOutlined, permission: 'progression.read' },
   { path: '/admissions', key: 'admissions', Icon: HowToRegOutlined, permission: 'admissions.read' },
   { path: '/students', key: 'students', Icon: PeopleAltOutlined, permission: 'student.read' },
+  { path: '/alumni', key: 'alumni', Icon: SupervisorAccountOutlined, permission: 'alumni.read' },
   { path: '/approvals', key: 'approvals', Icon: FactCheckOutlined, permission: 'approval.read' },
   { path: '/access', key: 'access', Icon: SupervisorAccountOutlined, permission: 'access.manage', groupOnly: true },
   { path: '/audit', key: 'audit', Icon: HistoryOutlined, permission: 'audit.read', groupOnly: true },
@@ -55,7 +56,7 @@ export function Shell({ selectRole, dark, toggleTheme, signOut }: {
   const links = (session.platform ? platformLinks : groupLinks).filter((link) =>
     (!link.permission || access?.permissions.includes(link.permission)) &&
     (!('groupOnly' in link && link.groupOnly) || access?.scope_kind === 'group') &&
-    (!['approvals', 'admissions', 'students'].includes(link.key) ||
+    (!['approvals', 'admissions', 'students', 'alumni'].includes(link.key) ||
       access?.scope_kind === 'group' || access?.scope_kind === 'institution'));
   const active = links.find((link) => link.path !== '/' && pathname.startsWith(link.path)) ?? links[0];
   const organization = session.platform ? 'Platform workspace' : overview.data?.group.name ?? access?.scope_name ?? 'Workspace';

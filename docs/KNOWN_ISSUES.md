@@ -10,6 +10,7 @@
 | Governance | Sequential approvals are implemented. Conditional and parallel routing, SLAs, delegation, financial limits and notifications remain pending. |
 | Admissions and student lifecycle | Reviewed academic standing changes are supported. Registration expiry is recorded by staff. Readmission restores active standing under the existing student identity. Public applications, merit lists, fee collection and placement and enrollment-period changes for readmission remain pending. |
 | Student profiles | Staff maintain personal details and contacts. Guardian self-service, applicant contact intake, legal-name changes and institution privacy retention policies remain open. |
+| Alumni | Conversion, directory and current employment details are implemented for internally awarded graduates. Legacy intake, alumni self-service, networking, events, mentoring, donations, surveys and engagement reporting remain open. |
 | Audit | External anchors, archival and full security event coverage remain pending. Verification streams the whole ledger and holds its head lock on PostgreSQL. |
 | Deployment | The release image and local staging topology have executable smoke tests. AWS account validation, load certification and production disaster-recovery acceptance remain pending. |
 | Frontend | The workspace has mobile layouts and keyboard navigation. WCAG conformance and translations beyond the initial English locale remain pending. |

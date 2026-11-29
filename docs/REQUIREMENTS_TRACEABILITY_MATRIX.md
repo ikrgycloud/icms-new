@@ -90,7 +90,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M05.13 | Student ID card | Pending | — |
 | M05.14 | Disciplinary records | Pending | — |
 | M05.15 | Graduation | Verified | A registrar reviews credits and completed required courses, requests independent approval and awards the qualification. The registry shows graduated standing and links to the retained award and course evidence. |
-| M05.16 | Alumni conversion | Pending | — |
+| M05.16 | Alumni conversion | Verified | Staff convert an awarded graduate into one scoped alumni record linked to the same student and qualification. Concurrent and repeated conversion returns the existing record. |
 
 ## 6. Academic management
 
@@ -503,13 +503,13 @@ The IDs below track the individual functional requirements in the 38 modules of 
 
 | ID | Requirement | Status | Milestone evidence or gap |
 | --- | --- | --- | --- |
-| M25.01 | Alumni registration | Pending | — |
-| M25.02 | Alumni directory | Pending | — |
+| M25.01 | Alumni registration | Partial | Authorized staff register graduates from reviewed awards. Alumni self-registration and legacy alumni intake remain open. |
+| M25.02 | Alumni directory | Verified | Staff can search and page the scoped alumni directory by institution, award year and record status. Archive and restore preserve history. |
 | M25.03 | Alumni networking | Pending | — |
 | M25.04 | Events | Pending | — |
 | M25.05 | Mentoring | Pending | — |
 | M25.06 | Donations | Pending | — |
-| M25.07 | Alumni employment details | Pending | — |
+| M25.07 | Alumni employment details | Verified | Authorized staff maintain current employer, position and location. The directory can find employer records. Changes are versioned and audited. |
 | M25.08 | Alumni surveys | Pending | — |
 | M25.09 | Alumni engagement reports | Pending | — |
 

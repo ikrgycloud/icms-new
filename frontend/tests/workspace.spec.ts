@@ -320,7 +320,7 @@ test('academic staff deliver a course and independently review an attendance cor
   await expect(shortage.getByRole('cell', { name: 'Shortage', exact: true })).toBeVisible();
 });
 
-test('published course credits support rollover, reversal, academic history and reviewed graduation', async ({ page }) => {
+test('published credits support academic history, rollover, graduation and alumni conversion', async ({ page }) => {
   test.setTimeout(120_000);
   await signIn(page, 'cedar-admin');
   await navigate(page, 'Course delivery');
@@ -576,6 +576,26 @@ test('published course credits support rollover, reversal, academic history and 
   await page.getByRole('button', { name: 'Award graduation', exact: true }).click();
   await dialog.getByRole('button', { name: 'Confirm graduation award' }).click();
   await expect(page.getByRole('cell', { name: 'Awarded', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Alumni record', exact: true }).click();
+  await page.getByRole('button', { name: 'Convert to alumni' }).click();
+  await dialog.getByRole('button', { name: 'Create alumni record' }).click();
+  await page.getByRole('button', { name: 'Edit alumni details' }).click();
+  await dialog.getByLabel('Employer').fill('Synthetic Research Lab');
+  await dialog.getByLabel('Position').fill('Software engineer');
+  await dialog.getByLabel('Contact email').fill('cedar-alumna@example.com');
+  await dialog.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Synthetic Research Lab', { exact: true })).toBeVisible();
+  await navigate(page, 'Alumni directory');
+  await page.getByRole('textbox', { name: 'Search alumni' }).fill('Synthetic Research Lab');
+  const alumnus = page.getByRole('row').filter({ hasText: 'CEDAR-26001' });
+  await expect(alumnus.getByRole('cell', { name: 'Programming Foundations Diploma' })).toBeVisible();
+  await alumnus.getByRole('link', { name: 'Aanya Rao' }).click();
+  await page.getByRole('button', { name: 'Archive alumni record' }).click();
+  await dialog.getByRole('button', { name: 'Confirm archive' }).click();
+  await expect(page.getByText('Archived', { exact: true })).toBeVisible();
+  await navigate(page, 'Alumni directory');
+  await page.getByRole('combobox', { name: 'Directory status' }).selectOption({ label: 'Archived' });
+  await expect(alumnus.getByRole('cell', { name: 'Archived', exact: true })).toBeVisible();
   await navigate(page, 'Student records');
   await expect(student.getByRole('cell', { name: 'Graduated', exact: true })).toBeVisible();
 });

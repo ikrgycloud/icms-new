@@ -40,6 +40,8 @@ class Permission(StrEnum):
     GRADUATION_CONFIGURE = "graduation.configure"
     GRADUATION_SUBMIT = "graduation.submit"
     GRADUATION_AWARD = "graduation.award"
+    ALUMNI_READ = "alumni.read"
+    ALUMNI_MANAGE = "alumni.manage"
 
 
 LABELS = {
@@ -81,4 +83,6 @@ LABELS = {
     Permission.GRADUATION_CONFIGURE: "Configure curriculum and credit requirements for graduation",
     Permission.GRADUATION_SUBMIT: "Submit graduation for independent approval",
     Permission.GRADUATION_AWARD: "Record graduation after independent approval",
+    Permission.ALUMNI_READ: "View alumni records and employment details",
+    Permission.ALUMNI_MANAGE: "Convert graduates and maintain alumni records",
 }
