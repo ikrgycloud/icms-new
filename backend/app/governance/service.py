@@ -9,6 +9,8 @@ ADMISSIONS = "admissions"
 ATTENDANCE_CORRECTION = "attendance-correction"
 ASSESSMENT_RESULTS = "assessment-results"
 COURSE_COMPLETION = "course-completion"
+ACADEMIC_ROLLOVER = "academic-rollover"
+ROLLOVER_REVERSAL = "rollover-reversal"
 
 
 def latest_template(session, group_id, key):

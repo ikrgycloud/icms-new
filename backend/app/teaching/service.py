@@ -7,6 +7,7 @@ from backend.app.core.database import iso_utc, lock_versioned, uid, utcnow
 from backend.app.directory.catalog import Kind, require_active
 from backend.app.directory.models import Program
 from backend.app.identity.permissions import Permission
+from backend.app.progression.placement import effective_section_id
 from backend.app.teaching.models import Curriculum, CurriculumCourse, Offering, Registration
 from backend.app.teaching.schemas import CurriculumView, OfferingView, RegistrationView
 from backend.app.teaching.scope import authorized_path, path_member
@@ -166,8 +167,8 @@ def offerings_for(session, section_id, offset=0):
     return {"items": [offering_view(*row) for row in rows[:25]], "has_more": len(rows) > 25}
 
 
-def student_query(group_id, inst_id, section_id):
-    return (
+def student_query(group_id, inst_id, section_id=None):
+    query = (
         select(Student, Application.applicant_name)
         .join(
             Application,
@@ -178,9 +179,9 @@ def student_query(group_id, inst_id, section_id):
         .where(
             Student.group_id == group_id,
             Student.institution_id == inst_id,
-            Student.initial_section_id == section_id,
         )
     )
+    return query.where(effective_section_id() == section_id) if section_id is not None else query
 
 
 def registration_view(registration, student, name):

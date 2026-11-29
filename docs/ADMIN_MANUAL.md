@@ -9,6 +9,7 @@
 7. Add rooms to the campus directory. Grant course planning, registration, scheduling and attendance permissions to staff who operate those workflows.
 8. Publish the `attendance-correction` template and assign eligible approvers independently of the person submitting corrections. Use the relevant offering's **Attendance eligibility** panel to set attendance policy with an authorized role.
 9. Publish the `assessment-results` and `course-completion` templates. Assign a marks verifier and an independent result approver. Grant the relevant staff marks entry, configuration and publication permissions.
-10. Verify the ledger from **Audit history**. To remove access, revoke an assignment or have a group administrator suspend the member.
+10. Publish the `academic-rollover` and `rollover-reversal` templates. Assign independent reviewers and grant separate policy, exception and execution permissions where needed.
+11. Verify the ledger from **Audit history**. To remove access, revoke an assignment or have a group administrator suspend the member.
 
 Platform group suspension takes effect on the next tenant request. An institution or campus can be suspended without deleting historical rows. Take a database backup before any deployment migration. The [RBAC matrix](RBAC_MATRIX.md) documents management limits.

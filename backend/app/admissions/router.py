@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import select
+from sqlalchemy.orm import aliased
 
 from backend.app.academics.models import Section
 from backend.app.academics.placement import active_section_choices, section_for_enrollment
@@ -15,6 +16,7 @@ from backend.app.directory.models import Institution
 from backend.app.governance.service import ADMISSIONS, record_submission, start_request
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor, institution_scope
+from backend.app.progression.placement import effective_section_id
 
 router = APIRouter(prefix="/groups/{group_id}", tags=["Admissions and enrollment"])
 ApplicationStatus = Literal[
@@ -221,9 +223,11 @@ def enroll(
     )
     registration = body.registration_number.upper()
     if row.status == "enrolled":
+        current = aliased(Section)
         existing = session.execute(
-            select(Student, Section.name)
+            select(Student, Section.name, current.id, current.name)
             .outerjoin(Section, Section.id == Student.initial_section_id)
+            .outerjoin(current, current.id == effective_section_id())
             .where(
                 Student.group_id == group_id,
                 Student.institution_id == row.institution_id,
@@ -235,7 +239,7 @@ def enroll(
             and existing[0].registration_number == registration
             and existing[0].initial_section_id == body.initial_section_id
         ):
-            return student_item(existing[0], row, institution_name, existing[1])
+            return student_item(existing[0], row, institution_name, *existing[1:])
         raise HTTPException(409, "This applicant already has an enrollment")
     check_transition(session, actor, group_id, row, body.version)
     if row.status != "accepted":
@@ -274,8 +278,9 @@ def students(
     offset: Offset = 0,
 ):
     institution = institution_scope(session, actor, group_id, Permission.STUDENT_READ, institution)
+    current = aliased(Section)
     query = (
-        select(Student, Application, Institution.name, Section.name)
+        select(Student, Application, Institution.name, Section.name, current.id, current.name)
         .join(
             Application,
             (Application.id == Student.application_id) & (Application.group_id == Student.group_id),
@@ -285,6 +290,7 @@ def students(
             (Institution.id == Student.institution_id) & (Institution.group_id == Student.group_id),
         )
         .outerjoin(Section, Section.id == Student.initial_section_id)
+        .outerjoin(current, current.id == effective_section_id())
         .where(
             Student.group_id == group_id,
             Application.applicant_name.icontains(q, autoescape=True)

@@ -14,6 +14,7 @@ The backend suite runs against disposable SQLite databases. When `ICMS_TEST_POST
 | Attendance eligibility | Exact percentage boundaries, late and excused rules, access to policy edits, finalized counts, and exclusion of withdrawn students from shortages |
 | Internal assessments | Grade boundaries, semester and roster constraints, draft revisions, stale writes, scoped review, concurrent submission and publication, and database protection for published marks |
 | Course results | Published-component selection, exact weights, stale roster previews, incomplete outcomes, independent approval, earned-credit reports and immutable batches |
+| Academic rollover | Credit, result and attendance gates, reviewed exceptions, versioned snapshots, stale preview checks, concurrent application, enrollment history, independent reversal and destination registration safeguards |
 | Migration and identity | Original data adoption, Alembic schema consistency and signed OIDC claim verification |
 | Vitest | Scope-based directory navigation and query encoding |
 | Playwright | Platform group provisioning, directory create/search, audit verification, mobile navigation, role assignment, academic catalog and calendar, cross-role admissions and placement, course registration, attendance reporting, assessment publication and course credit award |

@@ -26,6 +26,10 @@ class Permission(StrEnum):
     ASSESSMENT_VERIFY = "assessment.verify"
     ASSESSMENT_PUBLISH = "assessment.publish"
     ASSESSMENT_RESULTS = "assessment.results"
+    PROGRESSION_READ = "progression.read"
+    PROGRESSION_MANAGE = "progression.manage"
+    PROGRESSION_OVERRIDE = "progression.override"
+    PROGRESSION_EXECUTE = "progression.execute"
 
 
 LABELS = {
@@ -53,4 +57,8 @@ LABELS = {
     Permission.ASSESSMENT_VERIFY: "Independently verify internal assessment marks",
     Permission.ASSESSMENT_PUBLISH: "Publish approved internal assessment results",
     Permission.ASSESSMENT_RESULTS: "View published assessment results",
+    Permission.PROGRESSION_READ: "View progression policy and rollover history",
+    Permission.PROGRESSION_MANAGE: "Configure progression and prepare rollovers",
+    Permission.PROGRESSION_OVERRIDE: "Propose exceptions to progression policy",
+    Permission.PROGRESSION_EXECUTE: "Apply approved rollovers and reversals",
 }

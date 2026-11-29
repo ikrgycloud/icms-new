@@ -25,3 +25,5 @@ class StudentView(BaseModel):
     enrolled_at: str
     initial_section_id: str | None
     initial_section_name: str | None
+    current_section_id: str | None
+    current_section_name: str | None

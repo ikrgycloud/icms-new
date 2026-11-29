@@ -79,7 +79,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M05.02 | Unique student identity | Verified | Application-linked UUID and group-unique registration number. API checks. |
 | M05.03 | Personal profile | Partial | Student name, registration and intake. Profile management remains open. |
 | M05.04 | Guardian details | Pending | — |
-| M05.05 | Academic history | Pending | — |
+| M05.05 | Academic history | Partial | Scoped placement history links applied rollovers and approved reversals. Consolidated academic records and transcripts remain open. |
 | M05.06 | Emergency contacts | Pending | — |
 | M05.07 | Student documents | Pending | — |
 | M05.08 | Scholarships | Pending | — |
@@ -109,7 +109,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M06.11 | Course equivalency | Pending | — |
 | M06.12 | Course offerings | Verified | Section offerings use an eligible curriculum course and have a versioned capacity and open or closed registration state. API and browser checks. |
 | M06.13 | Faculty allocations | Pending | — |
-| M06.14 | Section allocation | Partial | Optional initial placement during enrolment. Allocation policies, transfers and capacity controls remain open. |
+| M06.14 | Section allocation | Partial | Initial placement at enrolment and approved same-regulation rollovers. General transfer and section capacity controls remain open. |
 | M06.15 | Academic plans | Pending | — |
 | M06.16 | Course completion | Verified | Weighted published assessments produce scoped course completion outcomes and curriculum credits. Independent review and immutable publication preserve the result roster. API and browser checks. |
 | M06.17 | Academic monitoring | Pending | — |
@@ -118,12 +118,12 @@ The IDs below track the individual functional requirements in the 38 modules of 
 
 | ID | Requirement | Status | Milestone evidence or gap |
 | --- | --- | --- | --- |
-| M07.01 | Semester promotion | Pending | — |
-| M07.02 | Year promotion | Pending | — |
-| M07.03 | Credit-based progression | Partial | Published course completions retain earned curriculum credits. Term aggregation, advancement rules and rollover execution remain open. |
-| M07.04 | Attendance-based eligibility | Partial | Offering attendance policies and student eligibility reports are available. Progression gates and rollover integration remain open. |
-| M07.05 | Examination-based eligibility | Pending | — |
-| M07.06 | Backlog subjects | Pending | — |
+| M07.01 | Semester promotion | Verified | An independent approval authorizes a snapshot of eligible students to move to a later term in the same academic year and regulation. |
+| M07.02 | Year promotion | Verified | A reviewed and applied rollover can advance students to a later academic year of the same regulation. |
+| M07.03 | Credit-based progression | Verified | Regulation policy evaluates published credits for the source term or cumulative terms. Repeated courses count once at the highest earned credit value. |
+| M07.04 | Attendance-based eligibility | Verified | An enabled progression gate uses finalized attendance, approved corrections and the current offering thresholds to hold students below the minimum or with missing evidence. |
+| M07.05 | Examination-based eligibility | Partial | Optional minimum published course result percentage gates advancement. Examination series and external result integration remain open. |
+| M07.06 | Backlog subjects | Partial | Rollover reports list failed course codes and compare their count with the regulation policy. Backlog registration and clearance remain open. |
 | M07.07 | Supplementary examinations | Pending | — |
 | M07.08 | Detention | Pending | — |
 | M07.09 | Suspension | Pending | — |
@@ -135,12 +135,12 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M07.15 | Graduation | Pending | — |
 | M07.16 | Transfer certificates | Pending | — |
 | M07.17 | Outstanding fee carry-forward | Pending | — |
-| M07.18 | Historical enrollment preservation | Pending | — |
-| M07.19 | Policy-based exceptional approvals | Pending | — |
-| M07.20 | Preview before rollover | Pending | — |
-| M07.21 | Approval before execution | Pending | — |
-| M07.22 | Idempotent bulk processing | Pending | — |
-| M07.23 | Reconciliation and controlled reversal | Pending | — |
+| M07.18 | Historical enrollment preservation | Verified | Initial placements, source registrations and official course results stay linked to their original records. Applied rollovers and reversals appear in student placement history. |
+| M07.19 | Policy-based exceptional approvals | Verified | A regulation must permit exceptions and an authorized planner supplies a reason for each held student included. The exception becomes part of the independently approved snapshot. |
+| M07.20 | Preview before rollover | Verified | A paged preview shows eligibility, credits, backlogs and reasons. A changed roster or policy requires a fresh preview at submission. |
+| M07.21 | Approval before execution | Verified | The API and database require an approved rollover before any student placement moves. |
+| M07.22 | Idempotent bulk processing | Verified | Source and destination locks and atomic placement writes serialize overlapping runs. A concurrent retry returns the original applied outcome. |
+| M07.23 | Reconciliation and controlled reversal | Verified | Reports compare selected students with their current placements. A separately approved reversal restores the source when no destination course records exist and the approved placements still match. |
 
 ## 8. Timetable and scheduling
 

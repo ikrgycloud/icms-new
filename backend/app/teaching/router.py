@@ -196,7 +196,7 @@ def update_offering(
 def roster(group_id: str, offering_id: RecordId, actor: CurrentActor, session: Database, offset: Offset = 0):
     offering, path = offering_context(session, actor, group_id, offering_id, Permission.ACADEMIC_REGISTER)
     rows = session.execute(
-        student_query(group_id, institution_id(path), offering.section_id)
+        student_query(group_id, institution_id(path))
         .add_columns(Registration)
         .join(
             Registration, (Registration.student_id == Student.id) & (Registration.offering_id == offering.id)
@@ -250,9 +250,19 @@ def set_registration(
         session, actor, group_id, offering_id, Permission.ACADEMIC_REGISTER, active=body.registered, lock=True
     )
     inst_id = institution_id(path)
-    candidate = session.execute(
-        student_query(group_id, inst_id, offering.section_id).where(Student.id == student_id)
-    ).first()
+    session.scalar(
+        select(Student.id)
+        .where(Student.id == student_id, Student.group_id == group_id, Student.institution_id == inst_id)
+        .with_for_update()
+    )
+    query = student_query(group_id, inst_id, offering.section_id if body.registered else None).where(
+        Student.id == student_id
+    )
+    if not body.registered:
+        query = query.join(
+            Registration, (Registration.student_id == Student.id) & (Registration.offering_id == offering.id)
+        )
+    candidate = session.execute(query).first()
     if candidate is None:
         raise HTTPException(404, "Student is outside this course offering section")
     student, name = candidate

@@ -21,10 +21,12 @@ from backend.app.governance.schemas import (
     TemplateView,
 )
 from backend.app.governance.service import (
+    ACADEMIC_ROLLOVER,
     ADMISSIONS,
     ASSESSMENT_RESULTS,
     ATTENDANCE_CORRECTION,
     COURSE_COMPLETION,
+    ROLLOVER_REVERSAL,
     decide,
     latest_template,
     permitted_actions,
@@ -36,6 +38,7 @@ from backend.app.governance.service import (
 from backend.app.identity.models import Role
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor, institution_scope
+from backend.app.progression.service import rollover_review, validate_reviewer_scope
 from backend.app.timetable.corrections import find_correction
 
 router = APIRouter(prefix="/groups/{group_id}/approvals", tags=["Approvals"])
@@ -89,6 +92,10 @@ def create_template(
             Permission.ASSESSMENT_READ not in role.permissions for role in roles
         ):
             raise HTTPException(422, "Results reviewers need permission to view assessments and results")
+        if body.key in {ACADEMIC_ROLLOVER, ROLLOVER_REVERSAL} and any(
+            Permission.PROGRESSION_READ not in role.permissions for role in roles
+        ):
+            raise HTTPException(422, "Rollover reviewers need permission to view academic progression")
         if body.key == ASSESSMENT_RESULTS:
             first_role = next((role for role in roles if role.id == body.stages[0].role_id), None)
             if first_role is not None and Permission.ASSESSMENT_VERIFY not in first_role.permissions:
@@ -159,6 +166,8 @@ def submit(body: RequestInput, group_id: str, actor: CurrentActor, session: Data
         raise HTTPException(422, "Submit results from the internal assessment record")
     if body.template_key == COURSE_COMPLETION:
         raise HTTPException(422, "Submit course completion from the offering's course results")
+    if body.template_key in {ACADEMIC_ROLLOVER, ROLLOVER_REVERSAL}:
+        raise HTTPException(422, "Submit rollovers and reversals from academic progression")
     row, template = start_request(
         session, actor, group_id, body.institution_id, body.template_key, body.title
     )
@@ -201,6 +210,12 @@ def request_actions(session, actor, row, template, history):
         and session.get(CourseResultBatch, row.id) is not None
     ):
         return []
+    if (
+        template.key in {ACADEMIC_ROLLOVER, ROLLOVER_REVERSAL}
+        and "approve" in actions
+        and not validate_reviewer_scope(session, actor, row)
+    ):
+        return []
     return actions
 
 
@@ -226,6 +241,9 @@ def detail(group_id: str, request_id: str, actor: CurrentActor, session: Databas
         if template.key == ASSESSMENT_RESULTS
         else None,
         "course_review": course_review(session, actor, row) if template.key == COURSE_COMPLETION else None,
+        "rollover_review": rollover_review(session, actor, row)
+        if template.key in {ACADEMIC_ROLLOVER, ROLLOVER_REVERSAL}
+        else None,
         "actions": request_actions(session, actor, row, template, history),
         "history": [
             {

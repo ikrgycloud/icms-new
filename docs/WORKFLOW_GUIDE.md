@@ -41,3 +41,9 @@ Submitting freezes the marks and assessment settings. Return, rejection or cance
 ## Course results and credits
 
 Use the `course-completion` template to review a weighted batch. The preview captures the completion rule and active course roster. Submitting stores that snapshot under an approval request. A return, rejection or cancellation permits a new preview and submission while retaining the earlier batch. Final approval permits publication of the unchanged results and credits.
+
+## Academic rollover and reversal
+
+Use the `academic-rollover` template to review a frozen eligibility snapshot and any exception reasons. The approved snapshot governs the batch. Application compares each selected student's current placement with the approved source, moves the selected students in one transaction, and records the original and destination sections.
+
+Use the `rollover-reversal` template to review a reversal reason. Execution checks that the affected students still hold the placement created by the original rollover and have no registrations in the destination section. The placement history retains both the movement and its reversal.

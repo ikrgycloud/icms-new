@@ -1,5 +1,11 @@
 # Release notes
 
+## Reviewed academic rollover
+
+- Configure progression policy and preview credit, result, attendance and backlog checks for each student.
+- Review exceptions and apply authorized semester and year placements in one transaction.
+- Reconcile applied placements and approve reversals while retaining original enrollment and course history.
+
 ## Published course results and earned credits
 
 - Preview weighted outcomes from published assessments. Submit a frozen roster and result snapshot for independent review.

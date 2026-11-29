@@ -15,6 +15,9 @@ const Teaching = lazy(() => import('../features/teaching/Teaching').then((file) 
 const AssessmentRecord = lazy(() => import('../features/assessments/AssessmentRecord').then((file) => ({ default: file.AssessmentRecord })));
 const CourseResultRecord = lazy(() => import('../features/assessments/CourseResults').then((file) => ({ default: file.CourseResultRecord })));
 const Timetable = lazy(() => import('../features/teaching/Timetable').then((file) => ({ default: file.Timetable })));
+const Progression = lazy(() => import('../features/progression/Progression').then((file) => ({ default: file.Progression })));
+const RolloverRecord = lazy(() => import('../features/progression/RolloverRecord').then((file) => ({ default: file.RolloverRecord })));
+const StudentPlacementHistory = lazy(() => import('../features/progression/RolloverRecord').then((file) => ({ default: file.StudentPlacementHistory })));
 const Directory = lazy(() => import('../features/Directory').then((file) => ({ default: file.Directory })));
 const Platform = lazy(() => import('../features/Platform').then((file) => ({ default: file.Platform })));
 const AccessPage = lazy(() => import('../features/Access').then((file) => ({ default: file.AccessPage })));
@@ -127,6 +130,9 @@ function Sessions({ dark, toggleTheme }: { dark: boolean; toggleTheme: () => voi
         <Route path="/assessments/:assessmentId" element={<Permissions permission={['assessment.read', 'assessment.results']}><AssessmentRecord /></Permissions>} />
         <Route path="/course-results/:batchId" element={<Permissions permission={['assessment.read', 'assessment.results']}><CourseResultRecord /></Permissions>} />
         <Route path="/timetable" element={<Permissions permission="academic.read"><Timetable /></Permissions>} />
+        <Route path="/progression" element={<Permissions permission="progression.read"><Progression /></Permissions>} />
+        <Route path="/progression/rollovers/:rolloverId" element={<Permissions permission="progression.read"><RolloverRecord /></Permissions>} />
+        <Route path="/progression/students/:studentId" element={<Permissions permission="progression.read" institutionLevel><StudentPlacementHistory /></Permissions>} />
         <Route path="/access" element={<Permissions permission="access.manage" groupOnly><AccessPage /></Permissions>} />
         <Route path="/audit" element={<Permissions permission="audit.read" groupOnly><AuditPage /></Permissions>} />
         <Route path="/approvals" element={<Permissions permission="approval.read" institutionLevel><Approvals /></Permissions>} />

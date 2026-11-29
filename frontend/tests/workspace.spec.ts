@@ -320,8 +320,8 @@ test('academic staff deliver a course and independently review an attendance cor
   await expect(shortage.getByRole('cell', { name: 'Shortage', exact: true })).toBeVisible();
 });
 
-test('staff publish verified assessment results and award course credits after review', async ({ page }) => {
-  test.setTimeout(90_000);
+test('published course credits support a reviewed rollover and reversal', async ({ page }) => {
+  test.setTimeout(120_000);
   await signIn(page, 'cedar-admin');
   await navigate(page, 'Course delivery');
   const regulation = page.getByRole('combobox', { name: 'Academic regulation' });
@@ -461,4 +461,71 @@ test('staff publish verified assessment results and award course credits after r
   await page.goto(courseUrl);
   await expect(page.getByRole('heading', { name: 'Published course results' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'CEDAR-26001' }).getByRole('cell', { name: '4.00', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-admin');
+  await navigate(page, 'Academic progression');
+  const source = page.getByRole('combobox', { name: 'Source section' });
+  const sourceOption = source.locator('option').filter({ hasText: /Section A .* Cedar College of Engineering$/ });
+  await expect(sourceOption).toHaveCount(1);
+  await source.selectOption(await sourceOption.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'Configure policy' }).click();
+  await dialog.getByLabel('Minimum earned credits').fill('4');
+  await dialog.getByLabel('Minimum published result percentage').fill('70');
+  await dialog.getByRole('button', { name: 'Save policy' }).click();
+  await page.getByRole('button', { name: 'Preview rollover' }).click();
+  await dialog.getByRole('combobox', { name: 'Destination section' }).selectOption({ label: 'Section B · Semester 2 · 2026–27 · Cedar College of Engineering' });
+  await dialog.getByRole('button', { name: 'Calculate eligibility' }).click();
+  await expect(page.getByText('Eligible 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Submit rollover' }).click();
+  await dialog.getByRole('button', { name: 'Send to reviewer' }).click();
+  const rolloverReview = page.getByRole('link', { name: 'Open rollover review' });
+  await expect(rolloverReview).toBeVisible();
+  const rolloverUrl = page.url();
+  const rolloverReviewUrl = (await rolloverReview.getAttribute('href'))!;
+  await expect(page.getByRole('button', { name: 'Apply rollover' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-rollover-reviewer');
+  await page.goto(rolloverReviewUrl);
+  await page.getByRole('button', { name: 'Approve rollover' }).click();
+  await dialog.getByLabel('Reason for decision').fill('Checked the official credits and destination roster.');
+  await dialog.getByRole('button', { name: 'Record decision' }).click();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-admin');
+  await page.goto(rolloverUrl);
+  await page.getByRole('button', { name: 'Apply rollover' }).click();
+  await dialog.getByRole('button', { name: 'Confirm movement' }).click();
+  await expect(page.getByRole('cell', { name: 'At destination', exact: true })).toBeVisible();
+  await navigate(page, 'Student records');
+  const student = page.getByRole('row').filter({ hasText: 'CEDAR-26001' });
+  await expect(student.getByRole('cell', { name: 'Section B', exact: true })).toBeVisible();
+  await student.getByRole('link', { name: 'Placement history' }).click();
+  await expect(page.getByRole('link', { name: /Section B · Semester 2/ })).toBeVisible();
+
+  await page.goto(rolloverUrl);
+  await page.getByRole('button', { name: 'Request reversal' }).click();
+  await dialog.getByLabel('Reversal reason').fill('Restore the source cohort before the destination opens.');
+  await dialog.getByRole('button', { name: 'Send reversal for review' }).click();
+  const reversalReview = page.getByRole('link', { name: 'Open reversal review' });
+  await expect(reversalReview).toBeVisible();
+  const reversalReviewUrl = (await reversalReview.getAttribute('href'))!;
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-rollover-reviewer');
+  await page.goto(reversalReviewUrl);
+  await page.getByRole('button', { name: 'Approve reversal' }).click();
+  await dialog.getByLabel('Reason for decision').fill('Confirmed destination registration has not started.');
+  await dialog.getByRole('button', { name: 'Record decision' }).click();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-admin');
+  await page.goto(rolloverUrl);
+  await page.getByRole('button', { name: 'Apply reversal' }).click();
+  await dialog.getByRole('button', { name: 'Confirm movement' }).click();
+  await expect(page.getByRole('cell', { name: 'Reversed', exact: true })).toBeVisible();
+  await navigate(page, 'Student records');
+  await expect(student.getByRole('cell', { name: 'Section A', exact: true })).toBeVisible();
 });

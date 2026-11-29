@@ -35,6 +35,11 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET /groups/{id}/course-results/offerings/{offering_id}`, `GET .../components` | List prior course result batches or eligible published components |
 | `POST /groups/{id}/course-results/offerings/{offering_id}/preview`, `POST .../submit` | Preview the weighted rule or submit the current preview for approval |
 | `GET /groups/{id}/course-results/{batch_id}`, `POST .../publish` | Read the batch report or publish approved outcomes and credits |
+| `GET /groups/{id}/progression/sections`, `GET .../{section_id}/destinations` | Find source and later destination sections in scope |
+| `GET, PUT /groups/{id}/progression/sections/{section_id}/policy` | View or version the source regulation's progression rules |
+| `POST /groups/{id}/progression/sections/{section_id}/preview`, `GET, POST .../rollovers` | Preview eligibility or list and submit a frozen rollover |
+| `GET /groups/{id}/progression/rollovers/{rollover_id}`, `POST .../apply`, `POST .../reversals`, `POST .../reverse` | Reconcile, apply or reverse a reviewed rollover |
+| `GET /groups/{id}/progression/students/{student_id}/history` | Browse the student's applied placements and reversals |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 
 Use `X-ICMS-Grant` with an assignment ID returned by the session endpoint to select a role. Omit it to use the first active assignment. In OIDC mode send `Authorization: Bearer <access-token>`. Local API clients keep the session cookie and set `Origin` to the application origin when mutating. Most paged lists accept `q` and `offset`. The audit ledger pages using the `next_before` cursor.
@@ -54,3 +59,5 @@ Internal assessment setup takes `title`, `assessment_date`, `max_points` and `gr
 Send the current `version` with all edits, submissions and publication requests. A marks patch updates selected `student_id` rows using `status` and `points`. The first successful patch freezes the active offering roster. Review requires a score or confirmed absence for each roster member. Use the linked `assessment-results` approval request for verification and approval. A repeated publication request with the original publication version returns the saved result. Published-only access uses `assessment.results`.
 
 Course result policy supplies `components` with `assessment_id` and `weight`, plus `pass_percent` and the optional `absence_as_zero` flag. Weights must total 100%. A missing component leaves the result incomplete. Submit the policy with its `preview_token` so a roster or rule change triggers a new preview. Use the linked `course-completion` request for approval and its current version to publish the frozen batch. The `credits` values are earned when the batch is published.
+
+Progression policy version zero creates the rule. Choose term or cumulative credits, a failed-course limit and optional published result and attendance gates. Preview with `target_section_id` and any permitted `exceptions` containing a student ID and reason. Submit the preview token to freeze its roster and rule, then decide the linked `academic-rollover` approval. Apply with the current approval version. Request a reversal with a reason, obtain approval under `rollover-reversal`, and apply with that reversal ID and its current version.

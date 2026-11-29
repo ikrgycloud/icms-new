@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { CircularProgress, Drawer, IconButton, MenuItem, Select, Tooltip, Button, Alert } from '@mui/material';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined';
+import TimelineOutlined from '@mui/icons-material/TimelineOutlined';
 import MenuBookOutlined from '@mui/icons-material/MenuBookOutlined';
 import GridViewOutlined from '@mui/icons-material/GridViewOutlined';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
@@ -31,6 +32,7 @@ const groupLinks = [
   { path: '/academics', key: 'academics', Icon: CalendarMonthOutlined, permission: 'directory.read' },
   { path: '/teaching', key: 'teaching', Icon: MenuBookOutlined, permission: 'academic.read' },
   { path: '/timetable', key: 'timetable', Icon: EventAvailableOutlined, permission: 'academic.read' },
+  { path: '/progression', key: 'progression', Icon: TimelineOutlined, permission: 'progression.read' },
   { path: '/admissions', key: 'admissions', Icon: HowToRegOutlined, permission: 'admissions.read' },
   { path: '/students', key: 'students', Icon: PeopleAltOutlined, permission: 'student.read' },
   { path: '/approvals', key: 'approvals', Icon: FactCheckOutlined, permission: 'approval.read' },

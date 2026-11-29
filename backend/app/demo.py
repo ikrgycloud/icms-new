@@ -21,7 +21,13 @@ from backend.app.core.config import Settings
 from backend.app.core.database import make_engine, set_tenant, uid
 from backend.app.directory.models import Campus, Department, Group, Institution, Program, School
 from backend.app.governance.models import Approval, Decision, Template
-from backend.app.governance.service import ASSESSMENT_RESULTS, ATTENDANCE_CORRECTION, COURSE_COMPLETION
+from backend.app.governance.service import (
+    ACADEMIC_ROLLOVER,
+    ASSESSMENT_RESULTS,
+    ATTENDANCE_CORRECTION,
+    COURSE_COMPLETION,
+    ROLLOVER_REVERSAL,
+)
 from backend.app.identity.models import Grant, Role, User
 from backend.app.identity.permissions import Permission
 
@@ -70,11 +76,19 @@ def sample_academics(session, program):
         starts_on=date(2026, 7, 1),
         ends_on=date(2026, 12, 18),
     )
-    session.add(term)
+    second_term = Semester(
+        id=uid(),
+        academic_year_id=year.id,
+        name="Semester 2",
+        starts_on=date(2027, 1, 4),
+        ends_on=date(2027, 6, 25),
+    )
+    session.add_all([term, second_term])
     session.flush()
     session.add_all(
         [
             Section(id=uid(), semester_id=term.id, name="Section A"),
+            Section(id=uid(), semester_id=second_term.id, name="Section B"),
             Course(
                 id=uid(),
                 program_id=program.id,
@@ -351,6 +365,43 @@ def sample_assessment_review(session, credentials, group, institution, prefix):
     )
 
 
+def sample_progression_review(session, credentials, group, institution, prefix):
+    user = create_account(session, credentials, f"{prefix}-rollover-reviewer", "member", group.id)
+    role = Role(
+        id=uid(),
+        group_id=group.id,
+        name="Rollover Reviewer",
+        permissions=[
+            Permission.APPROVAL_READ,
+            Permission.APPROVAL_DECIDE,
+            Permission.PROGRESSION_READ,
+        ],
+    )
+    session.add(role)
+    session.flush()
+    session.add(
+        Grant(
+            id=uid(),
+            group_id=group.id,
+            user_id=user.id,
+            role_id=role.id,
+            scope_kind="institution",
+            scope_id=institution.id,
+        )
+    )
+    for key, name in ((ACADEMIC_ROLLOVER, "Academic rollover"), (ROLLOVER_REVERSAL, "Rollover reversal")):
+        session.add(
+            Template(
+                id=uid(),
+                group_id=group.id,
+                key=key,
+                name=name,
+                version=1,
+                stages=[{"label": name + " review", "role_id": role.id}],
+            )
+        )
+
+
 def seed(session):
     if session.scalar(select(User.id).limit(1)) or session.scalar(select(Group.id).limit(1)):
         raise SystemExit("Demo setup requires an empty, migrated development database.")
@@ -374,6 +425,7 @@ def seed(session):
         sample_admissions(session, request, credentials, group, institutions[0], prefix)
         sample_attendance_review(session, credentials, group, institutions[0], prefix)
         sample_assessment_review(session, credentials, group, institutions[0], prefix)
+        sample_progression_review(session, credentials, group, institutions[0], prefix)
     session.commit()
     return credentials
 

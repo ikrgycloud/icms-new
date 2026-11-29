@@ -144,6 +144,7 @@ export function ApplicationRecord() {
 
 export function Students({ initialSearch }: { initialSearch: string }) {
   const { access } = useWorkspace();
+  const canReadHistory = useCan('progression.read');
   const [q, setQ] = useState(initialSearch);
   const [institution, setInstitution] = useState('');
   const [offset, setOffset] = useState(0);
@@ -159,10 +160,12 @@ export function Students({ initialSearch }: { initialSearch: string }) {
       </div>
       <QueryView query={records}>{(data) => <>
         {data.items.length ? <div className="table-wrap"><table>
-          <thead><tr><th>Registration number</th><th>Student</th><th>Institution</th><th>Intake</th><th>Initial section</th><th>Enrolled</th></tr></thead>
+          <thead><tr><th>Registration number</th><th>Student</th><th>Institution</th><th>Intake</th><th>Current section</th><th>Enrolled</th>
+            {canReadHistory && <th>History</th>}</tr></thead>
           <tbody>{data.items.map((item) => <tr key={item.id}>
             <td><strong>{item.registration_number}</strong></td><td>{item.name}</td>
-            <td>{item.institution_name}</td><td>{item.intake}</td><td>{item.initial_section_name ?? 'Unassigned'}</td><td>{formatDate(item.enrolled_at)}</td>
+            <td>{item.institution_name}</td><td>{item.intake}</td><td>{item.current_section_name ?? 'Unassigned'}</td><td>{formatDate(item.enrolled_at)}</td>
+            {canReadHistory && <td><Button component={Link} to={`/progression/students/${item.id}`} size="small">Placement history</Button></td>}
           </tr>)}</tbody>
         </table></div> : <Empty title="No student records found" />}
         <Pagination offset={offset} hasMore={data.has_more} onChange={setOffset} />

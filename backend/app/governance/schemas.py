@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.assessments.course_schemas import CourseReviewView
 from backend.app.assessments.schemas import AssessmentReviewView
+from backend.app.progression.schemas import ApprovalRollover
 from backend.app.timetable.schemas import CorrectionView
 
 
@@ -71,5 +72,6 @@ class ApprovalDetail(ApprovalView):
     attendance_correction: CorrectionView | None = None
     assessment_review: AssessmentReviewView | None = None
     course_review: CourseReviewView | None = None
+    rollover_review: ApprovalRollover | None = None
     actions: list[Literal["approve", "reject", "return", "cancel"]]
     history: list[DecisionView]

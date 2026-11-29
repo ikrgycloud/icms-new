@@ -62,6 +62,12 @@ const STATUS: Record<string, [string, string]> = {
   passed: ['Pass', 'positive'],
   failed: ['Fail', 'negative'],
   incomplete: ['Incomplete', 'warning'],
+  held: ['Held', 'warning'],
+  exception: ['Exception', 'informative'],
+  applied: ['Applied', 'positive'],
+  reversed: ['Reversed', 'neutral'],
+  at_destination: ['At destination', 'positive'],
+  moved_on: ['Moved on', 'neutral'],
 };
 export function StatusPill({ status }: { status: string }) {
   const [label, tone] = STATUS[status] ?? [status.replaceAll('_', ' '), 'neutral'];

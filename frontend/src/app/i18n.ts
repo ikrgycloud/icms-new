@@ -11,6 +11,7 @@ void i18next.use(initReactI18next).init({
       academics: 'Academic structure',
       teaching: 'Course delivery',
       timetable: 'Timetable & attendance',
+      progression: 'Academic progression',
       access: 'Users & roles',
       approvals: 'Approvals',
       admissions: 'Admissions',

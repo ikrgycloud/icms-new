@@ -45,6 +45,13 @@ Use **Academic structure** to manage program regulations, academic years, semest
 2. Preview scores, completion outcomes and proposed credits. Submit the preview when it is ready. The application asks for a new preview if the roster has changed.
 3. An independent reviewer opens the course result batch from **Approvals** and approves it. An authorized publisher uses **Publish course results** to release the frozen roster and award curriculum credits for passing results.
 
+## Academic progression
+
+1. Open **Academic progression** and choose a source section. Configure its regulation's minimum credits, failed-course limit and any result or attendance conditions. Cumulative credits use the highest published credit value for each course once.
+2. Use **Preview rollover** and choose a later section of the same regulation. Review held students, their reasons and any backlogs. When policy and role permit, submit a reason for an exception in the preview.
+3. Submit the rollover for independent approval. An authorized operator can apply the reviewed batch. Eligible and approved exception students move together. Held students stay in their original section.
+4. Use the rollover report and **Placement history** in **Student records** to reconcile placements. Reversal requires a separate approval and matching destination placements with no destination course registrations.
+
 ## Audit history
 
 An audit role can expand a row to view its request identifier and digest. Use **Verify ledger** to check sequence and integrity of the tenant's recorded entries.

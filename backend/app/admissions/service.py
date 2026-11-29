@@ -64,7 +64,14 @@ def application_item(row, institution_name):
     }
 
 
-def student_item(row, application, institution_name, initial_section_name):
+def student_item(
+    row,
+    application,
+    institution_name,
+    initial_section_name,
+    current_section_id=None,
+    current_section_name=None,
+):
     return {
         "id": row.id,
         "institution_id": row.institution_id,
@@ -76,4 +83,6 @@ def student_item(row, application, institution_name, initial_section_name):
         "enrolled_at": iso_utc(row.enrolled_at),
         "initial_section_id": row.initial_section_id,
         "initial_section_name": initial_section_name,
+        "current_section_id": current_section_id or row.initial_section_id,
+        "current_section_name": current_section_name or initial_section_name,
     }

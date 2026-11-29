@@ -29,8 +29,8 @@ def institution_id(path):
     return path_member(path, Institution).id
 
 
-def academic_choices(session, actor, group_id, kind, term):
-    access = actor.require(group_id, Permission.ACADEMIC_READ)
+def academic_choices(session, actor, group_id, kind, term, *, permission=Permission.ACADEMIC_READ):
+    access = actor.require(group_id, permission)
     spec = CATALOG[kind]
     query = scope_filter(path_query(kind, group_id), kind, access.scope_kind, access.scope_id)
     if term:

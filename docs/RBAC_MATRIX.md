@@ -32,6 +32,10 @@
 | Publish approved results | — | Own group | `assessment.publish` within assigned scope |
 | Prepare and submit a weighted course result batch | — | Own group | `assessment.manage` to preview. Submission also requires `approval.submit` at group or institution scope. |
 | Review or publish course completion and credits | — | Own group when eligible | `assessment.read`, `approval.read` and `approval.decide` to review. Publication requires `assessment.publish`. |
+| Configure and preview academic rollover | — | Own group | `progression.manage` within scope. Exceptions also require `progression.override`. |
+| Submit an academic rollover | — | Own group | `progression.manage` and `approval.submit` at institution or group scope |
+| Review a rollover or reversal | — | Own group when eligible | `progression.read`, `approval.read` and `approval.decide` at institution or group scope |
+| Apply placements and reversals | — | Own group | `progression.execute` within scope. Requesting a reversal also requires `approval.submit` at institution or group scope. |
 
 A role never combines permissions from another assignment. Effective scope is the assigned node and permitted descendants. The requester cannot decide their own request. Each earlier stage reviewer is ineligible at subsequent stages. A template can require a specific custom approver role. Group administrators are subject to those stage rules.
 
