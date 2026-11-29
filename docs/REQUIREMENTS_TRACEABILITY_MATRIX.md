@@ -111,7 +111,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M06.13 | Faculty allocations | Pending | — |
 | M06.14 | Section allocation | Partial | Optional initial placement during enrolment. Allocation policies, transfers and capacity controls remain open. |
 | M06.15 | Academic plans | Pending | — |
-| M06.16 | Course completion | Pending | — |
+| M06.16 | Course completion | Verified | Weighted published assessments produce scoped course completion outcomes and curriculum credits. Independent review and immutable publication preserve the result roster. API and browser checks. |
 | M06.17 | Academic monitoring | Pending | — |
 
 ## 7. Academic progression and rollover
@@ -120,7 +120,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | --- | --- | --- | --- |
 | M07.01 | Semester promotion | Pending | — |
 | M07.02 | Year promotion | Pending | — |
-| M07.03 | Credit-based progression | Pending | — |
+| M07.03 | Credit-based progression | Partial | Published course completions retain earned curriculum credits. Term aggregation, advancement rules and rollover execution remain open. |
 | M07.04 | Attendance-based eligibility | Partial | Offering attendance policies and student eligibility reports are available. Progression gates and rollover integration remain open. |
 | M07.05 | Examination-based eligibility | Pending | — |
 | M07.06 | Backlog subjects | Pending | — |
@@ -195,10 +195,10 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M10.12 | Marks entry | Partial | Internal assessments support roster snapshots, paged draft scores, absent marks and version checks. External and practical results remain open. |
 | M10.13 | Marks verification | Partial | A separate verifier reviews internal marks before approval. Mark authors and the submitter are ineligible. External and practical verification remain open. |
 | M10.14 | Moderation | Pending | — |
-| M10.15 | Grading | Partial | Configurable internal assessment grade bands compare exact percentages and produce pass and fail outcomes. Course aggregation and institutional result policies remain open. |
+| M10.15 | Grading | Partial | Internal grade bands and weighted course thresholds compare exact percentages. Examination-series grading and GPA policies remain open. |
 | M10.16 | SGPA and CGPA | Pending | — |
-| M10.17 | Result approval | Partial | Independent internal results approval uses versioned templates and retained decision history. External, practical and consolidated result approvals remain open. |
-| M10.18 | Result publishing | Partial | Publish approved internal registers with PostgreSQL and SQLite write protection and a published-results reader role. Course-wide publication and student self-service remain open. |
+| M10.17 | Result approval | Partial | Independent internal and course result approvals use versioned templates and decision history. External and practical approvals remain open. |
+| M10.18 | Result publishing | Partial | Authorized staff publish immutable internal registers and course result batches for scoped readers. External and practical results and student self-service remain open. |
 | M10.19 | Supplementary examinations | Pending | — |
 | M10.20 | Revaluation | Pending | — |
 | M10.21 | Malpractice management | Pending | — |

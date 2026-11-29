@@ -106,6 +106,7 @@ export interface ApprovalDetail extends Approval {
   application_id: string | null;
   attendance_correction: AttendanceCorrection | null;
   assessment_review: { assessment_id: string; title: string; course_code: string; course_name: string; submitted_version: number } | null;
+  course_review: { batch_id: string; offering_id: string; course_code: string; course_name: string; roster_count: number } | null;
   actions: DecisionAction[];
   history: { actor_id: string; role: string; action: DecisionAction; reason: string; stage: number; occurred_at: string }[];
 }

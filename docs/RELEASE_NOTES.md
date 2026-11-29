@@ -1,5 +1,10 @@
 # Release notes
 
+## Published course results and earned credits
+
+- Preview weighted outcomes from published assessments. Submit a frozen roster and result snapshot for independent review.
+- Publish the approved batch and release curriculum credits for passing results.
+
 ## Internal assessments and results
 
 - Configure internal assessments and grade bands on course offerings and record scores or absences against the registered roster.

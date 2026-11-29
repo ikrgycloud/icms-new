@@ -39,6 +39,12 @@ Use **Academic structure** to manage program regulations, academic years, semest
 3. With every row completed, choose **Submit results**. In **Approvals**, a separate verifier opens the marks register and selects **Verify marks**. An independent approver then selects **Approve results**. A return reopens the draft for edits and resubmission.
 4. A publisher opens the approved assessment and chooses **Publish results**. The official register shows points, grades, outcomes and totals. Published results readers can open the register from the offering or its direct link.
 
+## Course completion and credits
+
+1. On the offering, open **Course results → Prepare course results**. Add published assessments, set weights totalling 100%, and enter the minimum passing percentage. Choose whether a recorded absence counts as zero. A missing mark leaves the result incomplete.
+2. Preview scores, completion outcomes and proposed credits. Submit the preview when it is ready. The application asks for a new preview if the roster has changed.
+3. An independent reviewer opens the course result batch from **Approvals** and approves it. An authorized publisher uses **Publish course results** to release the frozen roster and award curriculum credits for passing results.
+
 ## Audit history
 
 An audit role can expand a row to view its request identifier and digest. Use **Verify ledger** to check sequence and integrity of the tenant's recorded entries.

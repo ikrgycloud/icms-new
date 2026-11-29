@@ -18,6 +18,15 @@ from backend.app.teaching.scope import path_member
 from backend.app.teaching.service import offering_context, registered_count
 
 
+def assessment_read_permission(actor, group_id):
+    permissions = actor.tenant(group_id).permissions
+    return (
+        Permission.ASSESSMENT_READ
+        if Permission.ASSESSMENT_READ in permissions
+        else Permission.ASSESSMENT_RESULTS
+    )
+
+
 def assessment_context(session, actor, group_id, assessment_id, permission: Permission, *, lock=False):
     actor.require(group_id, permission)
     assessment = session.scalar(
@@ -111,7 +120,7 @@ def grade_for(points, maximum, bands):
     return next(band for band in bands if points * 100 >= maximum * band.minimum_percent)
 
 
-def roster_query(assessment):
+def roster_query(group_id, institution):
     return (
         select(Student.id, Student.registration_number, Application.applicant_name.label("name"))
         .select_from(Student)
@@ -121,14 +130,14 @@ def roster_query(assessment):
             & (Application.group_id == Student.group_id)
             & (Application.institution_id == Student.institution_id),
         )
-        .where(Student.group_id == assessment.group_id, Student.institution_id == assessment.institution_id)
+        .where(Student.group_id == group_id, Student.institution_id == institution)
         .order_by(Student.registration_number, Student.id)
     )
 
 
 def mark_page(session, assessment, offset):
     bands = [GradeBand.model_validate(band) for band in assessment.grade_bands]
-    query = roster_query(assessment)
+    query = roster_query(assessment.group_id, assessment.institution_id)
     if assessment.roster_frozen:
         query = query.add_columns(AssessmentMark.status, AssessmentMark.points).join(
             AssessmentMark,

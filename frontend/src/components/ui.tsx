@@ -61,6 +61,7 @@ const STATUS: Record<string, [string, string]> = {
   unmarked: ['Unmarked', 'neutral'],
   passed: ['Pass', 'positive'],
   failed: ['Fail', 'negative'],
+  incomplete: ['Incomplete', 'warning'],
 };
 export function StatusPill({ status }: { status: string }) {
   const [label, tone] = STATUS[status] ?? [status.replaceAll('_', ' '), 'neutral'];

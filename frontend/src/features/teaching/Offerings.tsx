@@ -6,6 +6,7 @@ import { Empty, Field, FormDialog, Pagination, QueryView, SearchField, SelectFie
 import { params } from '../../services/api';
 import type { Page } from '../../services/types';
 import { AssessmentList } from '../assessments/AssessmentList';
+import { CourseResultList } from '../assessments/CourseResults';
 import type { AcademicChoice, Curriculum, Offering, Registration, StudentChoice } from './model';
 import { AcademicPicker } from './AcademicPicker';
 import { Eligibility } from './Eligibility';
@@ -97,7 +98,7 @@ function SectionOfferings({ section }: { section: AcademicChoice }) {
   const hasActions = canPlan || canRegister || canReadAttendance || canReadAssessments || canReadResults;
   const [offset, setOffset] = useState(0);
   const [editing, setEditing] = useState<Offering | null | undefined>();
-  const [detail, setDetail] = useState<{ id: string; view: 'roster' | 'eligibility' | 'assessments' }>();
+  const [detail, setDetail] = useState<{ id: string; view: 'roster' | 'eligibility' | 'assessments' | 'course-results' }>();
   const offerings = useGroupQuery<Page<Offering>>(`/teaching/sections/${section.id}/offerings?offset=${offset}`);
   return <>
     <div className="panel-heading"><div><h2>Section offerings</h2><p>Manage course seats and registration for this section.</p></div>
@@ -116,6 +117,9 @@ function SectionOfferings({ section }: { section: AcademicChoice }) {
               {(canReadAssessments || canReadResults) && <Button size="small" onClick={() => setDetail({ id: item.id, view: 'assessments' })}>
                 {canReadAssessments ? 'Assessments' : 'Published results'}
               </Button>}
+              {(canReadAssessments || canReadResults) && <Button size="small" onClick={() => setDetail({ id: item.id, view: 'course-results' })}>
+                Course results
+              </Button>}
               {canPlan && (section.active || item.registration_open) && <Button size="small" onClick={() => setEditing(item)}>Manage</Button>}</td>}
           </tr>)}</tbody>
         </table></div> : <Empty title="No course offerings in this section" />}
@@ -124,6 +128,8 @@ function SectionOfferings({ section }: { section: AcademicChoice }) {
         {selected && detail?.view === 'eligibility' && canReadAttendance && <Eligibility key={selected.id} offering={selected} active={section.active} />}
         {selected && detail?.view === 'assessments' && (canReadAssessments || canReadResults) &&
           <AssessmentList key={selected.id} offering={selected} active={section.active} />}
+        {selected && detail?.view === 'course-results' && (canReadAssessments || canReadResults) &&
+          <CourseResultList key={selected.id} offering={selected} active={section.active} />}
       </>;
     }}</QueryView>
     {editing !== undefined && <OfferingForm section={section} existing={editing ?? undefined} close={() => {

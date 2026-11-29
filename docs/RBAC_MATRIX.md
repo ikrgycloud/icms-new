@@ -30,6 +30,8 @@
 | Verify assessment marks | — | Own group when eligible | `assessment.read`, `assessment.verify`, `approval.read` and `approval.decide` at group or institution scope |
 | Approve verified results | — | Own group when eligible | `assessment.read`, `approval.read` and `approval.decide` at group or institution scope and any stage role |
 | Publish approved results | — | Own group | `assessment.publish` within assigned scope |
+| Prepare and submit a weighted course result batch | — | Own group | `assessment.manage` to preview. Submission also requires `approval.submit` at group or institution scope. |
+| Review or publish course completion and credits | — | Own group when eligible | `assessment.read`, `approval.read` and `approval.decide` to review. Publication requires `assessment.publish`. |
 
 A role never combines permissions from another assignment. Effective scope is the assigned node and permitted descendants. The requester cannot decide their own request. Each earlier stage reviewer is ineligible at subsequent stages. A template can require a specific custom approver role. Group administrators are subject to those stage rules.
 
@@ -40,3 +42,5 @@ The course delivery and timetable screens require `academic.read`. Attendance re
 Publish a template with key `attendance-correction` from **Approvals → Templates**. A reviewer sees the student and correction details with `attendance.read` and `approval.read`. In the local demo, `aster-attendance-reviewer` can review changes for Aster Institute of Technology under its seeded template.
 
 Publish a template with key `assessment-results` and at least two stages. The first requires marks verification. Subsequent reviewers are distinct from earlier reviewers, marks authors and the submitter. For staff browsing through Course delivery, grant `academic.read` along with the relevant assessment read permission.
+
+Publish a `course-completion` template for an independent course result reviewer. The `assessment.results` permission allows the holder to read published assessment and course reports within their scope.

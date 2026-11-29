@@ -16,6 +16,7 @@ from backend.app.assessments.schemas import (
 )
 from backend.app.assessments.service import (
     assessment_context,
+    assessment_read_permission,
     assessment_view,
     check_date,
     detail_view,
@@ -36,15 +37,6 @@ router = APIRouter(prefix="/groups/{group_id}/assessments", tags=["Internal asse
 Offset = Annotated[int, Query(ge=0, le=100_000)]
 
 
-def read_permission(actor, group_id):
-    permissions = actor.tenant(group_id).permissions
-    return (
-        Permission.ASSESSMENT_READ
-        if Permission.ASSESSMENT_READ in permissions
-        else Permission.ASSESSMENT_RESULTS
-    )
-
-
 def record_change(session, request, actor, assessment, action, **data):
     actor.record(
         session,
@@ -61,7 +53,7 @@ def record_change(session, request, actor, assessment, action, **data):
 def assessments(
     group_id: str, offering_id: RecordId, actor: CurrentActor, session: Database, offset: Offset = 0
 ):
-    permission = read_permission(actor, group_id)
+    permission = assessment_read_permission(actor, group_id)
     offering_context(session, actor, group_id, offering_id, permission)
     query = select(Assessment).where(Assessment.offering_id == offering_id, Assessment.group_id == group_id)
     if permission == Permission.ASSESSMENT_RESULTS:
@@ -109,7 +101,7 @@ def assessment_detail(group_id: str, assessment_id: RecordId, actor: CurrentActo
 
 
 def read_assessment(session, actor, group_id, assessment_id):
-    permission = read_permission(actor, group_id)
+    permission = assessment_read_permission(actor, group_id)
     assessment, offering, path = assessment_context(session, actor, group_id, assessment_id, permission)
     if permission == Permission.ASSESSMENT_RESULTS and assessment.status != "published":
         raise HTTPException(404, "Assessment not found")

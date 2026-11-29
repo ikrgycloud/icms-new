@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
 from backend.app.admissions.router import router as admissions_router
+from backend.app.assessments.course_router import router as course_results_router
 from backend.app.assessments.router import router as assessments_router
 from backend.app.audit.router import router as audit_router
 from backend.app.core.config import Settings
@@ -82,6 +83,7 @@ def make_app(
         teaching_router,
         timetable_router,
         assessments_router,
+        course_results_router,
     ):
         app.include_router(router, prefix="/api/v1")
     if legacy and settings.auth_mode == "local":

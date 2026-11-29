@@ -32,6 +32,9 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET, PATCH /groups/{id}/assessments/{assessment_id}` | Read assessment details or edit a draft |
 | `GET, PATCH /groups/{id}/assessments/{assessment_id}/marks` | Page through a marks register and its totals or update selected draft marks |
 | `POST /groups/{id}/assessments/{assessment_id}/submit`, `POST .../publish` | Submit a complete marks register to review or publish approved results |
+| `GET /groups/{id}/course-results/offerings/{offering_id}`, `GET .../components` | List prior course result batches or eligible published components |
+| `POST /groups/{id}/course-results/offerings/{offering_id}/preview`, `POST .../submit` | Preview the weighted rule or submit the current preview for approval |
+| `GET /groups/{id}/course-results/{batch_id}`, `POST .../publish` | Read the batch report or publish approved outcomes and credits |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 
 Use `X-ICMS-Grant` with an assignment ID returned by the session endpoint to select a role. Omit it to use the first active assignment. In OIDC mode send `Authorization: Bearer <access-token>`. Local API clients keep the session cookie and set `Origin` to the application origin when mutating. Most paged lists accept `q` and `offset`. The audit ledger pages using the `next_before` cursor.
@@ -49,3 +52,5 @@ Configure attendance policy with `version`, `minimum_percent`, `late_as_present`
 Internal assessment setup takes `title`, `assessment_date`, `max_points` and `grade_bands`. A band has a unique `label`, a distinct `minimum_percent` and a `passing` flag. Include a zero-percent band. Points and percentages use two decimal places. Grading compares the unrounded ratio against the configured cutoffs. Absences carry no points or grade.
 
 Send the current `version` with all edits, submissions and publication requests. A marks patch updates selected `student_id` rows using `status` and `points`. The first successful patch freezes the active offering roster. Review requires a score or confirmed absence for each roster member. Use the linked `assessment-results` approval request for verification and approval. A repeated publication request with the original publication version returns the saved result. Published-only access uses `assessment.results`.
+
+Course result policy supplies `components` with `assessment_id` and `weight`, plus `pass_percent` and the optional `absence_as_zero` flag. Weights must total 100%. A missing component leaves the result incomplete. Submit the policy with its `preview_token` so a roster or rule change triggers a new preview. Use the linked `course-completion` request for approval and its current version to publish the frozen batch. The `credits` values are earned when the batch is published.

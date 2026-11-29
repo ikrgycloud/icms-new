@@ -29,8 +29,7 @@ TEMPLATE = {
 }
 
 
-@pytest.fixture
-def assessment_setup(icms):
+def setup_assessment_offering(icms):
     root, group, institution, structure, section, course = teaching_fixture(icms, "Academics", OWNER)
     with icms.client(OWNER) as owner:
         curriculum = checked(
@@ -58,6 +57,11 @@ def assessment_setup(icms):
             201,
         )
     return root, group, institution["id"], section, offering["id"]
+
+
+@pytest.fixture
+def assessment_setup(icms):
+    return setup_assessment_offering(icms)
 
 
 def registration(client, root, offering_id, student_id, active=True):

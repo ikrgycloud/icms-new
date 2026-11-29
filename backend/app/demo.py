@@ -21,7 +21,7 @@ from backend.app.core.config import Settings
 from backend.app.core.database import make_engine, set_tenant, uid
 from backend.app.directory.models import Campus, Department, Group, Institution, Program, School
 from backend.app.governance.models import Approval, Decision, Template
-from backend.app.governance.service import ASSESSMENT_RESULTS, ATTENDANCE_CORRECTION
+from backend.app.governance.service import ASSESSMENT_RESULTS, ATTENDANCE_CORRECTION, COURSE_COMPLETION
 from backend.app.identity.models import Grant, Role, User
 from backend.app.identity.permissions import Permission
 
@@ -337,6 +337,16 @@ def sample_assessment_review(session, credentials, group, institution, prefix):
                 {"label": "Marks verification", "role_id": roles[0]},
                 {"label": "Result approval", "role_id": roles[1]},
             ],
+        )
+    )
+    session.add(
+        Template(
+            id=uid(),
+            group_id=group.id,
+            key=COURSE_COMPLETION,
+            version=1,
+            name="Course completion",
+            stages=[{"label": "Course result approval", "role_id": roles[1]}],
         )
     )
 

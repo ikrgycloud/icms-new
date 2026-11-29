@@ -5,6 +5,8 @@ from sqlalchemy import func, select
 
 from backend.app.admissions.models import Application
 from backend.app.admissions.service import sync_approval
+from backend.app.assessments.course_models import CourseResultBatch
+from backend.app.assessments.course_service import course_review
 from backend.app.assessments.reviews import can_review_results, review_context, sync_result_review
 from backend.app.core.database import Database, commit, iso_utc, uid
 from backend.app.core.schemas import Named, Page
@@ -22,6 +24,7 @@ from backend.app.governance.service import (
     ADMISSIONS,
     ASSESSMENT_RESULTS,
     ATTENDANCE_CORRECTION,
+    COURSE_COMPLETION,
     decide,
     latest_template,
     permitted_actions,
@@ -82,9 +85,11 @@ def create_template(
             Permission.ATTENDANCE_READ not in role.permissions for role in roles
         ):
             raise HTTPException(422, "Attendance correction reviewers need permission to view attendance")
+        if body.key in {ASSESSMENT_RESULTS, COURSE_COMPLETION} and any(
+            Permission.ASSESSMENT_READ not in role.permissions for role in roles
+        ):
+            raise HTTPException(422, "Results reviewers need permission to view assessments and results")
         if body.key == ASSESSMENT_RESULTS:
-            if any(Permission.ASSESSMENT_READ not in role.permissions for role in roles):
-                raise HTTPException(422, "Assessment reviewers need permission to view internal assessments")
             first_role = next((role for role in roles if role.id == body.stages[0].role_id), None)
             if first_role is not None and Permission.ASSESSMENT_VERIFY not in first_role.permissions:
                 raise HTTPException(422, "The first stage role needs permission to verify assessment marks")
@@ -152,6 +157,8 @@ def submit(body: RequestInput, group_id: str, actor: CurrentActor, session: Data
         raise HTTPException(422, "Submit attendance corrections from the finalized attendance sheet")
     if body.template_key == ASSESSMENT_RESULTS:
         raise HTTPException(422, "Submit results from the internal assessment record")
+    if body.template_key == COURSE_COMPLETION:
+        raise HTTPException(422, "Submit course completion from the offering's course results")
     row, template = start_request(
         session, actor, group_id, body.institution_id, body.template_key, body.title
     )
@@ -187,6 +194,13 @@ def request_actions(session, actor, row, template, history):
         and not can_review_results(session, actor, row)
     ):
         return []
+    if (
+        template.key == COURSE_COMPLETION
+        and "approve" in actions
+        and Permission.ASSESSMENT_READ not in actor.access.permissions
+        and session.get(CourseResultBatch, row.id) is not None
+    ):
+        return []
     return actions
 
 
@@ -211,6 +225,7 @@ def detail(group_id: str, request_id: str, actor: CurrentActor, session: Databas
         "assessment_review": review_context(session, actor, row)
         if template.key == ASSESSMENT_RESULTS
         else None,
+        "course_review": course_review(session, actor, row) if template.key == COURSE_COMPLETION else None,
         "actions": request_actions(session, actor, row, template, history),
         "history": [
             {

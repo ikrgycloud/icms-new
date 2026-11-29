@@ -21,5 +21,7 @@ const eventLabels: Record<string, string> = {
   'assessment.submitted': 'Assessment results sent for review',
   'assessment.review_decided': 'Assessment result review completed',
   'assessment.published': 'Assessment results published',
+  'course_results.submitted': 'Course results sent for review',
+  'course_results.published': 'Course results and credits published',
 };
 export const auditLabel = (event: AuditEntry) => eventLabels[event.action] ?? event.action.replace(/[._]/g, ' ');

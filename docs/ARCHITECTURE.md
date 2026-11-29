@@ -13,14 +13,17 @@ flowchart LR
     Directory --> Academics[Academic structure and courses]
     Academics --> Teaching[Course delivery]
     Teaching --> Timetable[Timetable and attendance]
+    Teaching --> Results[Assessments and course results]
     Identity --> Admissions[Admissions and student records]
     Governance --> Admissions
     Governance --> Timetable
+    Governance --> Results
     Directory --> Audit[Tenant audit ledger]
     Governance --> Audit
     Admissions --> Audit
     Teaching --> Audit
     Timetable --> Audit
+    Results --> Audit
     Identity --> Audit
     Audit --> DB[(PostgreSQL)]
     Directory --> DB
@@ -29,6 +32,7 @@ flowchart LR
     Academics --> DB
     Teaching --> DB
     Timetable --> DB
+    Results --> DB
     Admissions --> DB
 ```
 
@@ -41,6 +45,7 @@ flowchart LR
 | Academics | Program regulations, calendar bounds, semesters, sections and a credit-bearing course catalog |
 | Course delivery | Curriculum snapshots, section offerings and capacity-checked registrations |
 | Timetable and attendance | Campus rooms, conflict-checked sessions, roster snapshots, approved corrections and offering eligibility policies |
+| Assessment and course results | Draft marks, grade thresholds, independent review, immutable publication and course credit snapshots |
 | Admissions | Application state machine, governance link, atomic enrolment and optional initial section |
 | Audit | Per-tenant sequence, hash chain, scoped inspection and verification |
 | Web workspace | Route-level features, Material UI, TanStack Query, form validation and scoped navigation |

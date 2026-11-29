@@ -320,8 +320,8 @@ test('academic staff deliver a course and independently review an attendance cor
   await expect(shortage.getByRole('cell', { name: 'Shortage', exact: true })).toBeVisible();
 });
 
-test('staff enter, verify, approve and publish assessment results for a course roster', async ({ page }) => {
-  test.setTimeout(60_000);
+test('staff publish verified assessment results and award course credits after review', async ({ page }) => {
+  test.setTimeout(90_000);
   await signIn(page, 'cedar-admin');
   await navigate(page, 'Course delivery');
   const regulation = page.getByRole('combobox', { name: 'Academic regulation' });
@@ -416,4 +416,49 @@ test('staff enter, verify, approve and publish assessment results for a course r
   await expect(result.getByRole('cell', { name: '75.00%', exact: true })).toBeVisible();
   await expect(result.getByRole('cell', { name: 'Distinction', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Enter marks' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-admin');
+  await navigate(page, 'Course delivery');
+  await page.getByRole('button', { name: 'Offerings and registration' }).click();
+  await expect(sectionOption).toHaveCount(1);
+  await section.selectOption(await sectionOption.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'Course results', exact: true }).click();
+  await page.getByRole('button', { name: 'Prepare course results' }).click();
+  await dialog.getByRole('combobox', { name: 'Published assessment' }).selectOption({ label: 'Programming midterm' });
+  await dialog.getByRole('button', { name: 'Add component' }).click();
+  await expect(dialog.getByLabel('Weight for Programming midterm')).toHaveValue('100');
+  await dialog.getByLabel('Minimum passing percentage').fill('70');
+  await dialog.getByRole('button', { name: 'Preview results' }).click();
+  await expect(page.getByRole('columnheader', { name: 'Proposed credits' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'CEDAR-26001' }).getByRole('cell', { name: '4.00', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Submit course results' }).click();
+  await dialog.getByRole('button', { name: 'Send to reviewer' }).click();
+  const courseReview = page.getByRole('link', { name: 'Open course review' });
+  await expect(courseReview).toBeVisible();
+  const courseUrl = page.url();
+  const courseReviewUrl = (await courseReview.getAttribute('href'))!;
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-results-approver');
+  await page.goto(courseReviewUrl);
+  await page.getByRole('link', { name: 'View course results' }).click();
+  await expect(page.getByRole('cell', { name: '75.00%', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Open course review' }).click();
+  await page.getByRole('button', { name: 'Approve course results' }).click();
+  await dialog.getByLabel('Reason for decision').fill('Reviewed the component weights and credit award.');
+  await dialog.getByRole('button', { name: 'Record decision' }).click();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-admin');
+  await page.goto(courseUrl);
+  await page.getByRole('button', { name: 'Publish course results' }).click();
+  await dialog.getByRole('button', { name: 'Award credits and publish' }).click();
+  await expect(page.getByRole('columnheader', { name: 'Earned credits' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-results-reader');
+  await page.goto(courseUrl);
+  await expect(page.getByRole('heading', { name: 'Published course results' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'CEDAR-26001' }).getByRole('cell', { name: '4.00', exact: true })).toBeVisible();
 });

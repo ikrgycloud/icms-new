@@ -37,3 +37,7 @@ While a correction is pending, the sheet and totals use the existing mark. Final
 Use the `assessment-results` template. Its first stage verifies marks and a later independent reviewer approves results. The application scopes reviewers to the institution and excludes the submitter and everyone who saved marks for that assessment. Each reviewer can decide one stage.
 
 Submitting freezes the marks and assessment settings. Return, rejection or cancellation reopens the draft and retains the decision history. Final approval makes the assessment available for publication. An authorized publisher releases the approved marks register to published-results readers.
+
+## Course results and credits
+
+Use the `course-completion` template to review a weighted batch. The preview captures the completion rule and active course roster. Submitting stores that snapshot under an approval request. A return, rejection or cancellation permits a new preview and submission while retaining the earlier batch. Final approval permits publication of the unchanged results and credits.

@@ -13,6 +13,7 @@ import { Shell } from './Shell';
 const Overview = lazy(() => import('../features/Overview').then((file) => ({ default: file.Overview })));
 const Teaching = lazy(() => import('../features/teaching/Teaching').then((file) => ({ default: file.Teaching })));
 const AssessmentRecord = lazy(() => import('../features/assessments/AssessmentRecord').then((file) => ({ default: file.AssessmentRecord })));
+const CourseResultRecord = lazy(() => import('../features/assessments/CourseResults').then((file) => ({ default: file.CourseResultRecord })));
 const Timetable = lazy(() => import('../features/teaching/Timetable').then((file) => ({ default: file.Timetable })));
 const Directory = lazy(() => import('../features/Directory').then((file) => ({ default: file.Directory })));
 const Platform = lazy(() => import('../features/Platform').then((file) => ({ default: file.Platform })));
@@ -124,6 +125,7 @@ function Sessions({ dark, toggleTheme }: { dark: boolean; toggleTheme: () => voi
         <Route path="/academics" element={<Permissions permission="directory.read"><Directory academic /></Permissions>} />
         <Route path="/teaching" element={<Permissions permission="academic.read"><Teaching /></Permissions>} />
         <Route path="/assessments/:assessmentId" element={<Permissions permission={['assessment.read', 'assessment.results']}><AssessmentRecord /></Permissions>} />
+        <Route path="/course-results/:batchId" element={<Permissions permission={['assessment.read', 'assessment.results']}><CourseResultRecord /></Permissions>} />
         <Route path="/timetable" element={<Permissions permission="academic.read"><Timetable /></Permissions>} />
         <Route path="/access" element={<Permissions permission="access.manage" groupOnly><AccessPage /></Permissions>} />
         <Route path="/audit" element={<Permissions permission="audit.read" groupOnly><AuditPage /></Permissions>} />
