@@ -1,9 +1,8 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from sqlalchemy import select, update
 
-from backend.app.admissions.models import Application, Student
+from backend.app.admissions.service import scoped_student
 from backend.app.core.database import Database, commit, utcnow
 from backend.app.governance.models import Approval
 from backend.app.governance.service import STUDENT_STANDING, record_submission, start_request
@@ -21,36 +20,6 @@ router = APIRouter(
 Offset = Annotated[int, Query(ge=0, le=100_000)]
 
 
-def scoped_student(session, actor, group_id, student_id, permission, *, lock=False):
-    institution = institution_scope(session, actor, group_id, permission)
-    query = (
-        select(Student, Application.applicant_name)
-        .join(
-            Application,
-            (Application.id == Student.application_id)
-            & (Application.group_id == Student.group_id)
-            & (Application.institution_id == Student.institution_id),
-        )
-        .where(Student.group_id == group_id, Student.id == student_id)
-    )
-    if institution:
-        query = query.where(Student.institution_id == institution)
-    row = session.execute(query).one_or_none()
-    if row is None:
-        raise HTTPException(404, "Student not found")
-    student, name = row
-    if lock:
-        institution_scope(session, actor, group_id, permission, student.institution_id)
-        # Registrar and progression mutations hold this same student row.
-        session.execute(
-            update(Student)
-            .where(Student.id == student.id, Student.group_id == group_id)
-            .values(registration_number=Student.registration_number)
-            .execution_options(synchronize_session=False)
-        )
-    return student, name
-
-
 def active_request(session, student):
     return session.scalar(
         changes_for(student)
@@ -62,7 +31,7 @@ def active_request(session, student):
 
 @router.get("", response_model=StandingView)
 def standing(group_id: str, student_id: RecordId, actor: CurrentActor, session: Database, offset: Offset = 0):
-    student, name = scoped_student(session, actor, group_id, student_id, Permission.STANDING_READ)
+    student, application = scoped_student(session, actor, group_id, student_id, Permission.STANDING_READ)
     status, version = standing_version(session, student.id)
     records = session.execute(
         changes_for(student)
@@ -78,7 +47,7 @@ def standing(group_id: str, student_id: RecordId, actor: CurrentActor, session: 
         available = [action for action, (old, _) in TRANSITIONS.items() if status in old]
     return {
         "student_id": student.id,
-        "name": name,
+        "name": application.applicant_name,
         "registration_number": student.registration_number,
         "current_status": status,
         "current_version": version,

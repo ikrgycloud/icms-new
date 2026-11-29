@@ -39,6 +39,8 @@
 | View academic standing history | — | Own group | `student.standing.read` at group or institution scope |
 | Request or apply an academic standing change | — | Own group | `student.standing.manage` at group or institution scope. Submitting also requires `approval.submit`. |
 | Decide a standing change | — | Own group when eligible | `student.standing.read`, `approval.read` and `approval.decide` at group or institution scope |
+| Read protected student profiles and contacts | — | Own group | `student.profile.read` at group or institution scope |
+| Edit personal details and contacts | — | Own group | `student.profile.manage` at group or institution scope. The screen also requires `student.profile.read`. |
 
 A role never combines permissions from another assignment. Effective scope is the assigned node and permitted descendants. The requester cannot decide their own request. Each earlier stage reviewer is ineligible at subsequent stages. A template can require a specific custom approver role. Group administrators are subject to those stage rules.
 

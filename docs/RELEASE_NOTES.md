@@ -1,5 +1,11 @@
 # Release notes
 
+## Protected student profiles and contacts
+
+- Maintain personal contact details and birth dates from the student registry.
+- Add, edit or remove guardians and emergency contacts and select a primary contact of each kind.
+- Profile access is independently scoped. Audit events record changed fields or contact identifiers without storing contact details.
+
 ## Reviewed student academic standing
 
 - Staff can request, review and apply academic standing changes while retaining the student's enrollment and course records.

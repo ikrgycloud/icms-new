@@ -19,6 +19,7 @@ const Progression = lazy(() => import('../features/progression/Progression').the
 const RolloverRecord = lazy(() => import('../features/progression/RolloverRecord').then((file) => ({ default: file.RolloverRecord })));
 const StudentPlacementHistory = lazy(() => import('../features/progression/RolloverRecord').then((file) => ({ default: file.StudentPlacementHistory })));
 const StandingRecord = lazy(() => import('../features/standing/StandingRecord').then((file) => ({ default: file.StandingRecord })));
+const StudentProfile = lazy(() => import('../features/students/StudentProfile').then((file) => ({ default: file.StudentProfile })));
 const Directory = lazy(() => import('../features/Directory').then((file) => ({ default: file.Directory })));
 const Platform = lazy(() => import('../features/Platform').then((file) => ({ default: file.Platform })));
 const AccessPage = lazy(() => import('../features/Access').then((file) => ({ default: file.AccessPage })));
@@ -142,6 +143,7 @@ function Sessions({ dark, toggleTheme }: { dark: boolean; toggleTheme: () => voi
         <Route path="/admissions/:applicationId" element={<Permissions permission="admissions.read" institutionLevel><ApplicationRecord /></Permissions>} />
         <Route path="/students" element={<Permissions permission="student.read" institutionLevel><StudentsRoute /></Permissions>} />
         <Route path="/students/:studentId/standing" element={<Permissions permission="student.standing.read" institutionLevel><StandingRecord /></Permissions>} />
+        <Route path="/students/:studentId/profile" element={<Permissions permission="student.profile.read" institutionLevel><StudentProfile /></Permissions>} />
         <Route path="*" element={<><Empty title="Page not found" /><Button component={Link} to="/">Return to overview</Button></>} />
       </Route>
     </Routes>

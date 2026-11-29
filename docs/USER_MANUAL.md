@@ -58,6 +58,12 @@ Use **Academic structure** to manage program regulations, academic years, semest
 2. Choose **Request standing change**, select an available transition and give the reason. Use **Open standing review** to find the linked approval.
 3. After a different authorized staff member approves the request, return to the standing record and choose **Apply change**. The registry reflects the new standing and the history shows the applied transition.
 
+## Student profiles and contacts
+
+1. Open **Student records → View profile**. An authorized staff member can use **Edit profile** to update the preferred name, birth date and contact details.
+2. Use **Add guardian** or **Add emergency contact** to record the relationship and contact details. Emergency contacts require a phone number. A guardian needs a phone number or email.
+3. Use **Edit** or **Remove** in the contact list. Selecting **Primary contact** replaces the primary entry in that category. Reload if another staff member has saved changes since you opened the form.
+
 ## Audit history
 
 An audit role can expand a row to view its request identifier and digest. Use **Verify ledger** to check sequence and integrity of the tenant's recorded entries.

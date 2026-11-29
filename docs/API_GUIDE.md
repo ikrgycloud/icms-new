@@ -42,6 +42,8 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET /groups/{id}/progression/students/{student_id}/history` | Browse the student's applied placements and reversals |
 | `GET /groups/{id}/students/{student_id}/standing` | Read current standing, available transitions and paged history |
 | `POST /groups/{id}/students/{student_id}/standing/requests`, `POST .../requests/{change_id}/apply` | Request a standing change or apply it after independent approval |
+| `GET, PATCH /groups/{id}/students/{student_id}/profile` | Read protected details and update selected personal fields |
+| `POST /groups/{id}/students/{student_id}/profile/contacts`, `PUT, DELETE .../contacts/{contact_id}` | Add, update or remove a guardian or emergency contact |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 
 Use `X-ICMS-Grant` with an assignment ID returned by the session endpoint to select a role. Omit it to use the first active assignment. In OIDC mode send `Authorization: Bearer <access-token>`. Local API clients keep the session cookie and set `Origin` to the application origin when mutating. Most paged lists accept `q` and `offset`. The audit ledger pages using the `next_before` cursor.
@@ -65,3 +67,5 @@ Course result policy supplies `components` with `assessment_id` and `weight`, pl
 Progression policy version zero creates the rule. Choose term or cumulative credits, a failed-course limit and optional published result and attendance gates. Preview with `target_section_id` and any permitted `exceptions` containing a student ID and reason. Submit the preview token to freeze its roster and rule, then decide the linked `academic-rollover` approval. Apply with the current approval version. Request a reversal with a reason, obtain approval under `rollover-reversal`, and apply with that reversal ID and its current version.
 
 Student lists accept a `standing` filter. A standing request sends `current_version` from the student record, an available `action` and a `reason`. After independent approval under `student-standing`, send the approval's `version` to apply the request. A retry returns the existing outcome.
+
+The profile version starts at zero for enrolled students without edits. Send the latest `version` on profile and contact writes. Use the query parameter for contact deletion. A profile patch accepts explicit null values to clear optional fields. An emergency contact needs a phone number. Guardians need a phone number or email. At most one contact per kind is primary.

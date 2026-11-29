@@ -151,6 +151,8 @@ export function Students({ initialSearch }: { initialSearch: string }) {
   const { access } = useWorkspace();
   const canReadHistory = useCan('progression.read');
   const canReadStanding = useCan('student.standing.read');
+  const canReadProfile = useCan('student.profile.read');
+  const hasActions = canReadHistory || canReadStanding || canReadProfile;
   const [q, setQ] = useState(initialSearch);
   const [institution, setInstitution] = useState('');
   const [standing, setStanding] = useState('');
@@ -170,12 +172,13 @@ export function Students({ initialSearch }: { initialSearch: string }) {
       <QueryView query={records}>{(data) => <>
         {data.items.length ? <div className="table-wrap"><table>
           <thead><tr><th>Registration number</th><th>Student</th><th>Institution</th><th>Intake</th><th>Current section</th><th>Standing</th><th>Enrolled</th>
-            {(canReadHistory || canReadStanding) && <th>Actions</th>}</tr></thead>
+            {hasActions && <th>Actions</th>}</tr></thead>
           <tbody>{data.items.map((item) => <tr key={item.id}>
             <td><strong>{item.registration_number}</strong></td><td>{item.name}</td>
             <td>{item.institution_name}</td><td>{item.intake}</td><td>{item.current_section_name ?? 'Unassigned'}</td>
             <td><StatusPill status={item.academic_standing} /></td><td>{formatDate(item.enrolled_at)}</td>
-            {(canReadHistory || canReadStanding) && <td>
+            {hasActions && <td>
+              {canReadProfile && <Button component={Link} to={`/students/${item.id}/profile`} size="small">View profile</Button>}
               {canReadHistory && <Button component={Link} to={`/progression/students/${item.id}`} size="small">Placement history</Button>}
               {canReadStanding && <Button component={Link} to={`/students/${item.id}/standing`} size="small">View standing</Button>}
             </td>}

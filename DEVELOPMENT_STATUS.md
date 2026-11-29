@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-The application connects group provisioning and admissions to course delivery, attendance, published results, reviewed academic rollover and academic standing. AWS rollout is deferred while application development continues. Product acceptance is pending.
+The application connects group provisioning and admissions to course delivery, attendance, published results, reviewed academic rollover, academic standing and protected student profiles. AWS rollout is deferred while application development continues. Product acceptance is pending.
 
 | Feature | Backend | Database | Frontend | Authorization | Workflow | Reporting | Testing | Known gaps or dependencies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,13 +22,14 @@ The application connects group provisioning and admissions to course delivery, a
 | Course completion and credits | Weighted previews, reviewed result batches and credit publication | Immutable roster outcomes and published credit snapshots with PostgreSQL RLS | Offering preview, review links and published result report | Separate preparation, review and publication permissions | Policy and roster pinned at submission. Passing outcomes earn curriculum credits at publication. | Weighted percentage, completion outcome and earned credits | SQLite, PostgreSQL, concurrency and browser | Revaluation, practical and external results |
 | Academic rollover | Versioned policies, eligibility snapshots, exceptions, execution and reversal | Scoped rosters and current placements with PostgreSQL RLS and approval guards | Policy, preview, review, reconciliation and placement history | Separate planning, exception, review and execution controls | Independent approval for placement and reversal. Applies in one transaction. | Term or cumulative credit, attendance and backlog reasons | SQLite, PostgreSQL, concurrency and browser | Graduation, transfer certificates and fee carry-forward |
 | Student academic standing | Scoped transition requests, decisions and application | Revision `0012` with PostgreSQL RLS and immutable transition history | Filtered student registry, standing history and review | Registrar permissions and independent institution reviewer | Detain, suspend, reinstate, record absconded status, discontinue, record expiry and restore active standing | Current standing and applied history | SQLite, PostgreSQL, concurrency and browser | Readmission intake, placement and fees |
+| Student profiles and contacts | Personal details and guardian and emergency contact maintenance | Revision `0013` with scoped foreign keys, PostgreSQL RLS and primary contact constraints | Profile detail, edit forms and contact lists | Dedicated institution or group permissions | Versioned edits, selectable primary contact per kind and privacy-safe audit | Scoped current profile and contacts | SQLite, PostgreSQL, concurrency and browser | Applicant contact intake, guardian portal accounts and privacy retention policy |
 | Runtime | Schema-aware readiness and startup gates | Verified PostgreSQL TLS, separate runtime and migration roles and Alembic locking | Same-origin release image | Keycloak-compatible OIDC with PKCE and MFA ACR | Release preflight, standalone bootstrap, Compose, ECS migration and GitHub image publication workflow | Request logs and health endpoints | Automated app and infrastructure checks | Target-account rollout, Redis, worker/broker and production monitoring |
 
 ## Module coverage
 
 Percentages use **verified functional requirements ÷ functional requirements listed in the brief** for each module. Partial entries contribute zero. The reference repository's features and unrun acceptance tests contribute zero. See [individual requirements](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-The tracker has 37 of 561 requirements verified (6.6%), with 43 partial and 481 pending.
+The tracker has 40 of 561 requirements verified (7.1%), with 42 partial and 479 pending.
 
 | Module | Status | Verified / required | Completion | Latest implementation |
 | --- | --- | ---: | ---: | --- |
@@ -36,7 +37,7 @@ The tracker has 37 of 561 requirements verified (6.6%), with 43 partial and 481 
 | 2. Educational group management | 0 verified, 2 partial | 0 / 9 | 0.0% | Academic milestone |
 | 3. Institution and campus management | 0 verified, 4 partial | 0 / 10 | 0.0% | Foundation milestone |
 | 4. Admissions and CRM | 1 verified, 5 partial | 1 / 21 | 4.8% | Academic milestone |
-| 5. Student information system | 3 verified, 4 partial | 3 / 16 | 18.8% | Student academic standing milestone |
+| 5. Student information system | 6 verified, 3 partial | 6 / 16 | 37.5% | Student profile milestone |
 | 6. Academic management | 7 verified, 5 partial | 7 / 17 | 41.2% | Course completion milestone |
 | 7. Academic progression and rollover | 16 verified, 3 partial | 16 / 23 | 69.6% | Student academic standing milestone |
 | 8. Timetable and scheduling | 1 verified, 2 partial | 1 / 12 | 8.3% | Course delivery and attendance milestone |
@@ -73,9 +74,9 @@ The tracker has 37 of 561 requirements verified (6.6%), with 43 partial and 481 
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 44 cases across SQLite and PostgreSQL. The final targeted standing check covers institution isolation, maker-checker, concurrent submissions, versioned application, registry filters, immutable history and PostgreSQL RLS.
-- Eight Chromium flows passed. The standing flow requests, independently approves and applies a suspension and verifies the filtered registry.
-- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0011` through `0012` passed with no Alembic metadata differences.
+- Pytest passed 46 cases across SQLite and PostgreSQL. Profile cases cover institution and group isolation, PostgreSQL RLS, concurrent first edits, contact ownership, primary selection and audit redaction.
+- Nine Chromium flows passed, including profile edits, guardian creation, and emergency contact creation, editing and removal.
+- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0012` through `0013` passed with no Alembic metadata differences.
 
 ## Deployment candidate verification
 
@@ -93,7 +94,7 @@ The tracker has 37 of 561 requirements verified (6.6%), with 43 partial and 481 
 
 ## Resume development
 
-Implement private, institution-scoped student profiles, guardians and emergency contacts. Follow with graduation, the remaining readmission process and academic policy workflows.
+Consolidate each student's official course outcomes and placement history, then add reviewed graduation using earned credits and the applicable curriculum. Continue with the remaining readmission process and academic policy workflows.
 
 | Source milestone | Git commit |
 | --- | --- |
@@ -106,5 +107,6 @@ Implement private, institution-scoped student profiles, guardians and emergency 
 | Internal assessment milestone | `60013144af4b6224e66d4ad2a77b0d8f116aafdf` |
 | Course completion milestone | `3fe1c4eeb01c7d5871abd8e5125b719cb59b3adc` |
 | Academic rollover milestone | `9365cec83f19dbd36e340b8364a1888c9a15f513` |
+| Student academic standing milestone | `d9f239fde8511433150f39c8593126fcf0dba222` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.

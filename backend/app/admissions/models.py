@@ -58,6 +58,7 @@ class Student(Base):
         ),
         UniqueConstraint("application_id"),
         UniqueConstraint("group_id", "registration_number"),
+        Index("uq_students_scope", "id", "group_id", "institution_id", unique=True),
         Index("ix_students_institution", "group_id", "institution_id", "registration_number"),
     )
 

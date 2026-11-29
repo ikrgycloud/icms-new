@@ -1,8 +1,39 @@
 from fastapi import HTTPException
 from sqlalchemy import select, update
 
-from backend.app.admissions.models import Application
+from backend.app.admissions.models import Application, Student
 from backend.app.core.database import iso_utc
+from backend.app.identity.policy import institution_scope
+
+
+def scoped_student(session, actor, group_id, student_id, permission, *, lock=False):
+    institution = institution_scope(session, actor, group_id, permission)
+    query = (
+        select(Student, Application)
+        .join(
+            Application,
+            (Application.id == Student.application_id)
+            & (Application.group_id == Student.group_id)
+            & (Application.institution_id == Student.institution_id),
+        )
+        .where(Student.group_id == group_id, Student.id == student_id)
+    )
+    if institution:
+        query = query.where(Student.institution_id == institution)
+    row = session.execute(query).one_or_none()
+    if row is None:
+        raise HTTPException(404, "Student not found")
+    student, application = row
+    if lock:
+        institution_scope(session, actor, group_id, permission, student.institution_id)
+        # Serialize updates to the same student's profile, standing, registrations and placement.
+        session.execute(
+            update(Student)
+            .where(Student.id == student.id, Student.group_id == group_id)
+            .values(registration_number=Student.registration_number)
+            .execution_options(synchronize_session=False)
+        )
+    return student, application
 
 
 def change_application(session, row, expected_version, **values):

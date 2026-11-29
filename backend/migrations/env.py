@@ -14,6 +14,7 @@ from backend.app.governance import models as governance_models
 from backend.app.identity import models as identity_models
 from backend.app.progression import models as progression_models
 from backend.app.standing import models as standing_models
+from backend.app.students import models as student_models
 from backend.app.teaching import models as teaching_models
 from backend.app.timetable import models as timetable_models
 
@@ -28,6 +29,7 @@ assert assessment_models.Assessment.metadata is Base.metadata
 assert course_result_models.CourseResult.metadata is Base.metadata
 assert progression_models.Rollover.metadata is Base.metadata
 assert standing_models.StandingChange.metadata is Base.metadata
+assert student_models.StudentProfile.metadata is Base.metadata
 assert audit_models.AuditEntry.metadata is directory_models.Group.metadata is identity_models.User.metadata
 url = load_database_url()
 

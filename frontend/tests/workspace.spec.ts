@@ -566,3 +566,45 @@ test('a registrar applies an independently reviewed suspension and the registry 
   await page.getByRole('combobox', { name: 'Academic standing' }).selectOption({ label: 'Suspended' });
   await expect(student.getByRole('cell', { name: 'Suspended', exact: true })).toBeVisible();
 });
+
+test('authorized staff maintain a private student profile and its contact list', async ({ page }) => {
+  await signIn(page, 'aster-admin');
+  await navigate(page, 'Student records');
+  await page.getByRole('row').filter({ hasText: 'ASTER-26001' }).getByRole('link', { name: 'View profile' }).click();
+  const personal = page.getByRole('region', { name: 'Personal profile' });
+  const dialog = page.getByRole('dialog');
+  await personal.getByRole('button', { name: 'Edit profile' }).click();
+  await dialog.getByLabel('Preferred name').fill('Test Student');
+  await dialog.getByLabel('Date of birth').fill('2006-04-08');
+  await dialog.getByLabel('Phone', { exact: true }).fill('+1 202 555 0142');
+  await dialog.getByRole('button', { name: 'Save changes' }).click();
+  await expect(personal.getByText('Test Student', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Add guardian' }).click();
+  await dialog.getByLabel('Full name').fill('Test Guardian');
+  await dialog.getByLabel('Relationship').fill('Parent');
+  await dialog.getByLabel('Email', { exact: true }).fill('guardian@example.com');
+  await dialog.getByRole('checkbox', { name: 'Primary contact' }).check();
+  await dialog.getByRole('button', { name: 'Save changes' }).click();
+  const guardian = page.getByRole('row').filter({ hasText: 'Test Guardian' });
+  await expect(guardian.getByText('Primary', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Add emergency contact' }).click();
+  await dialog.getByLabel('Full name').fill('Emergency Contact');
+  await dialog.getByLabel('Relationship').fill('Aunt');
+  await dialog.getByRole('textbox', { name: /^Phone/ }).fill('+1 202 555 0138');
+  await dialog.getByRole('button', { name: 'Save changes' }).click();
+  const emergency = page.getByRole('row').filter({ hasText: 'Emergency Contact' });
+  await expect(emergency.getByRole('cell', { name: '+1 202 555 0138' })).toBeVisible();
+  await emergency.getByRole('button', { name: 'Edit', exact: true }).click();
+  await dialog.getByRole('textbox', { name: /^Phone/ }).fill('+1 202 555 0194');
+  await dialog.getByRole('button', { name: 'Save changes' }).click();
+  await expect(emergency.getByRole('cell', { name: '+1 202 555 0194' })).toBeVisible();
+  await emergency.getByRole('button', { name: 'Remove', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Remove contact' }).click();
+  await expect(page.getByText('No emergency contacts recorded', { exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(personal.getByText('Test Student', { exact: true })).toBeVisible();
+  await expect(guardian.getByRole('cell', { name: 'guardian@example.com' })).toBeVisible();
+});

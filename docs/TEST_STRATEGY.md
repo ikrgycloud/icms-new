@@ -16,9 +16,10 @@ The backend suite runs against disposable SQLite databases. When `ICMS_TEST_POST
 | Course results | Published-component selection, exact weights, stale roster previews, incomplete outcomes, independent approval, earned-credit reports and immutable batches |
 | Academic rollover | Credit, result and attendance gates, reviewed exceptions, versioned snapshots, stale preview checks, concurrent application, enrollment history, independent reversal and destination registration safeguards |
 | Student academic standing | Reviewed transitions, institution isolation, concurrent requests, idempotent application, registration holds, stale rollover prevention, immutable history and PostgreSQL RLS |
+| Student profiles | Permission and institution boundaries, PostgreSQL RLS, migration and legacy email fallback, concurrent updates, scoped contacts, primary-contact uniqueness and audit redaction |
 | Migration and identity | Original data adoption, Alembic schema consistency and signed OIDC claim verification |
 | Vitest | Scope-based directory navigation and query encoding |
-| Playwright | Platform provisioning, directory, audit, mobile navigation, access, admissions, course registration, attendance, assessment publication, earned credits, rollover with reversal and reviewed standing changes |
+| Playwright | Platform provisioning, directory, audit, mobile navigation, access, admissions, course registration, attendance, assessment publication, earned credits, rollover with reversal, standing changes and profile maintenance |
 
 Run the browser suite using `scripts/test-browser.sh` after building the frontend. It starts a disposable SQLite-backed app and uses generated synthetic accounts. Set `ICMS_CHROMIUM_PATH` to use a compatible installed Chromium instead of Playwright's downloaded browser. GitHub Actions defines the build, lint, API and browser checks. CI run results are separate from locally executed checks.
 

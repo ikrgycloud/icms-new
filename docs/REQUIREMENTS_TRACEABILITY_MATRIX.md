@@ -77,10 +77,10 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | --- | --- | --- | --- |
 | M05.01 | Student registration | Partial | Staff register accepting applicants. Standalone registration and related student data remain open. |
 | M05.02 | Unique student identity | Verified | Application-linked UUID and group-unique registration number. API checks. |
-| M05.03 | Personal profile | Partial | Student name, registration and intake. Profile management remains open. |
-| M05.04 | Guardian details | Pending | — |
+| M05.03 | Personal profile | Verified | Authorized group or institution staff can view enrollment identity and maintain preferred name, birth date and contact details. The initial email comes from admission. Versioned writes and audit evidence were verified in revision `0013`. |
+| M05.04 | Guardian details | Verified | Staff maintain multiple identified guardians with relationships, contact details and a selectable primary guardian. Access, changes and primary selection are verified. |
 | M05.05 | Academic history | Partial | Scoped placement history links applied rollovers and approved reversals. Consolidated academic records and transcripts remain open. |
-| M05.06 | Emergency contacts | Pending | — |
+| M05.06 | Emergency contacts | Verified | Staff add, edit and remove emergency contacts with a validated phone number and an optional primary contact. These are scoped to the student, independent of guardian entries. |
 | M05.07 | Student documents | Pending | — |
 | M05.08 | Scholarships | Pending | — |
 | M05.09 | Transfers | Pending | — |

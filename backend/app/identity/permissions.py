@@ -13,6 +13,8 @@ class Permission(StrEnum):
     ADMISSIONS_READ = "admissions.read"
     ADMISSIONS_WRITE = "admissions.write"
     STUDENT_READ = "student.read"
+    STUDENT_PROFILE_READ = "student.profile.read"
+    STUDENT_PROFILE_MANAGE = "student.profile.manage"
     ACADEMIC_READ = "academic.read"
     ACADEMIC_PLAN = "academic.plan"
     ACADEMIC_REGISTER = "academic.register"
@@ -46,6 +48,8 @@ LABELS = {
     Permission.ADMISSIONS_READ: "View admissions records",
     Permission.ADMISSIONS_WRITE: "Manage applications and enrolment",
     Permission.STUDENT_READ: "View student records",
+    Permission.STUDENT_PROFILE_READ: "View protected student profiles and contact details",
+    Permission.STUDENT_PROFILE_MANAGE: "Manage student profiles, guardians and emergency contacts",
     Permission.ACADEMIC_READ: "View curriculum and course offerings",
     Permission.ACADEMIC_PLAN: "Publish curricula and manage course offerings",
     Permission.ACADEMIC_REGISTER: "Manage course registrations and view course rosters",
