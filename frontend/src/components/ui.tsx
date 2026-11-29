@@ -62,6 +62,7 @@ const STATUS: Record<string, [string, string]> = {
   passed: ['Pass', 'positive'],
   failed: ['Fail', 'negative'],
   incomplete: ['Incomplete', 'warning'],
+  awaiting_result: ['Awaiting result', 'neutral'],
   held: ['Held', 'warning'],
   exception: ['Exception', 'informative'],
   applied: ['Applied', 'positive'],

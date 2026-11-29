@@ -79,7 +79,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M05.02 | Unique student identity | Verified | Application-linked UUID and group-unique registration number. API checks. |
 | M05.03 | Personal profile | Verified | Authorized group or institution staff can view enrollment identity and maintain preferred name, birth date and contact details. The initial email comes from admission. Versioned writes and audit evidence were verified in revision `0013`. |
 | M05.04 | Guardian details | Verified | Staff maintain multiple identified guardians with relationships, contact details and a selectable primary guardian. Access, changes and primary selection are verified. |
-| M05.05 | Academic history | Partial | Scoped placement history links applied rollovers and approved reversals. Consolidated academic records and transcripts remain open. |
+| M05.05 | Academic history | Verified | A scoped student record shows original and current placement, applied movements and reversals, registered and withdrawn coursework, published outcomes and earned credits. Repeated courses award at most the highest published credit once. Filters and the authorized CSV are exercised in API and Chromium checks. |
 | M05.06 | Emergency contacts | Verified | Staff add, edit and remove emergency contacts with a validated phone number and an optional primary contact. These are scoped to the student, independent of guardian entries. |
 | M05.07 | Student documents | Pending | — |
 | M05.08 | Scholarships | Pending | — |
@@ -674,10 +674,10 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M34.17 | Campus comparison | Pending | — |
 | M34.18 | Department comparison | Pending | — |
 | M34.19 | Date filtering | Pending | — |
-| M34.20 | Academic-year filtering | Pending | — |
+| M34.20 | Academic-year filtering | Partial | Student academic history can filter course records by academic year. The shared reporting portfolio remains open. |
 | M34.21 | Excel export | Pending | — |
 | M34.22 | PDF export | Pending | — |
-| M34.23 | CSV export | Pending | — |
+| M34.23 | CSV export | Partial | Privileged staff can export all matching course history rows to CSV. Export across other report families remains open. |
 | M34.24 | Scheduled reports | Pending | — |
 | M34.25 | Report subscriptions | Pending | — |
 | M34.26 | Custom report designer | Pending | — |

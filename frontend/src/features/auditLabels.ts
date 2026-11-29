@@ -19,6 +19,7 @@ const eventLabels: Record<string, string> = {
   'student.contact_added': 'Student contact added',
   'student.contact_updated': 'Student contact updated',
   'student.contact_removed': 'Student contact removed',
+  'student.history_exported': 'Student academic history exported',
   'standing.requested': 'Student standing change sent for review',
   'standing.applied': 'Student standing changed',
   'assessment.created': 'Internal assessment created',

@@ -44,6 +44,8 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `POST /groups/{id}/students/{student_id}/standing/requests`, `POST .../requests/{change_id}/apply` | Request a standing change or apply it after independent approval |
 | `GET, PATCH /groups/{id}/students/{student_id}/profile` | Read protected details and update selected personal fields |
 | `POST /groups/{id}/students/{student_id}/profile/contacts`, `PUT, DELETE .../contacts/{contact_id}` | Add, update or remove a guardian or emergency contact |
+| `GET /groups/{id}/students/{student_id}/academic-history`, `GET .../years`, `GET .../placements` | Read coursework, published results, year choices and applied placement history |
+| `POST /groups/{id}/students/{student_id}/academic-history/export` | Download the matching course rows as an audited CSV |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 
 Use `X-ICMS-Grant` with an assignment ID returned by the session endpoint to select a role. Omit it to use the first active assignment. In OIDC mode send `Authorization: Bearer <access-token>`. Local API clients keep the session cookie and set `Origin` to the application origin when mutating. Most paged lists accept `q` and `offset`. The audit ledger pages using the `next_before` cursor.
@@ -69,3 +71,5 @@ Progression policy version zero creates the rule. Choose term or cumulative cred
 Student lists accept a `standing` filter. A standing request sends `current_version` from the student record, an available `action` and a `reason`. After independent approval under `student-standing`, send the approval's `version` to apply the request. A retry returns the existing outcome.
 
 The profile version starts at zero for enrolled students without edits. Send the latest `version` on profile and contact writes. Use the query parameter for contact deletion. A profile patch accepts explicit null values to clear optional fields. An emergency contact needs a phone number. Guardians need a phone number or email. At most one contact per kind is primary.
+
+Academic history and its CSV export accept `q`, `year_id` and `outcome`. The history and placement views accept `offset`. The course history totals use the matching rows across pages and count the highest published earned credits once for each course.

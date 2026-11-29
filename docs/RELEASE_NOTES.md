@@ -1,5 +1,10 @@
 # Release notes
 
+## Academic history and course export
+
+- View original and current placement, rollover and reversal history, coursework and published results on the student's academic record.
+- Filter by academic year or result and export matching coursework with a separate permission. Credit totals count the highest award once for a repeated course.
+
 ## Protected student profiles and contacts
 
 - Maintain personal contact details and birth dates from the student registry.

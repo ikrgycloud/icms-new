@@ -64,6 +64,10 @@ Use **Academic structure** to manage program regulations, academic years, semest
 2. Use **Add guardian** or **Add emergency contact** to record the relationship and contact details. Emergency contacts require a phone number. A guardian needs a phone number or email.
 3. Use **Edit** or **Remove** in the contact list. Selecting **Primary contact** replaces the primary entry in that category. Reload if another staff member has saved changes since you opened the form.
 
+## Academic history
+
+Open **Student records → Academic history** to view initial and current placement, past movements and course outcomes. Search by course name or code, or filter by year and outcome. **Export CSV** downloads all course records that match those filters when the active role has export permission.
+
 ## Audit history
 
 An audit role can expand a row to view its request identifier and digest. Use **Verify ledger** to check sequence and integrity of the tenant's recorded entries.

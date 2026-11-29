@@ -528,6 +528,20 @@ test('published course credits support a reviewed rollover and reversal', async 
   await expect(page.getByRole('cell', { name: 'Reversed', exact: true })).toBeVisible();
   await navigate(page, 'Student records');
   await expect(student.getByRole('cell', { name: 'Section A', exact: true })).toBeVisible();
+
+  await student.getByRole('link', { name: 'Academic history', exact: true }).click();
+  const courses = page.getByRole('region', { name: 'Course history' });
+  await expect(courses.getByRole('cell', { name: '75.00%', exact: true })).toBeVisible();
+  await expect(courses.getByText('1 course record · 4.00 earned credits')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Placement history' }).getByRole('link', { name: /Section B · Semester 2/ })).toBeVisible();
+  await courses.getByRole('combobox', { name: 'Outcome' }).selectOption({ label: 'Fail' });
+  await expect(courses.getByText('No matching course records')).toBeVisible();
+  await courses.getByRole('combobox', { name: 'Outcome' }).selectOption({ label: 'Pass' });
+  const exportResult = page.waitForEvent('download');
+  await courses.getByRole('button', { name: 'Export CSV' }).click();
+  const download = await exportResult;
+  expect(download.suggestedFilename()).toBe('academic-history.csv');
+  expect(readFileSync((await download.path())!, 'utf8')).toContain('passed,75.00,4.00');
 });
 
 test('a registrar applies an independently reviewed suspension and the registry shows the new standing', async ({ page }) => {

@@ -9,7 +9,13 @@ from backend.app.governance.models import Approval
 from backend.app.identity.permissions import Permission
 from backend.app.progression.evaluation import transition_kind, transition_paths
 from backend.app.progression.models import CurrentPlacement, Rollover, RolloverMember, RolloverReversal
-from backend.app.progression.schemas import ApprovalRollover, PolicyView, RolloverRow, RolloverView
+from backend.app.progression.schemas import (
+    ApprovalRollover,
+    PlacementHistory,
+    PolicyView,
+    RolloverRow,
+    RolloverView,
+)
 from backend.app.standing.state import current_standing
 from backend.app.teaching.models import Offering, Registration
 from backend.app.teaching.scope import path_member
@@ -272,3 +278,45 @@ def validate_reviewer_scope(session, actor, approval):
         and rollover.group_id == approval.group_id
         and rollover.institution_id == approval.institution_id
     )
+
+
+def placement_history(session, actor, student, permission, offset):
+    records = session.execute(
+        select(Rollover, RolloverReversal.applied_at)
+        .join(RolloverMember, RolloverMember.rollover_id == Rollover.id)
+        .outerjoin(
+            RolloverReversal,
+            (RolloverReversal.rollover_id == Rollover.id) & RolloverReversal.applied_at.is_not(None),
+        )
+        .where(
+            RolloverMember.student_id == student.id,
+            RolloverMember.outcome != "held",
+            Rollover.group_id == student.group_id,
+            Rollover.institution_id == student.institution_id,
+            Rollover.applied_at.is_not(None),
+        )
+        .order_by(Rollover.applied_at.desc(), Rollover.id)
+        .offset(offset)
+        .limit(26)
+    ).all()
+    items = []
+    for run, reversed_at in records[:25]:
+        source, target = transition_paths(
+            session,
+            actor,
+            student.group_id,
+            run.source_section_id,
+            run.target_section_id,
+            permission,
+            active=False,
+        )
+        items.append(
+            PlacementHistory(
+                rollover_id=run.id,
+                source_name=path_label(source),
+                target_name=path_label(target),
+                moved_at=iso_utc(run.applied_at),
+                reversed_at=iso_utc(reversed_at) if reversed_at else None,
+            )
+        )
+    return {"items": items, "has_more": len(records) > 25}

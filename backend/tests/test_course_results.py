@@ -14,11 +14,14 @@ from backend.tests.test_teaching import insert_placed_student
 APPROVE = {"action": "approve", "version": 1, "reason": "Verified the submitted outcomes"}
 
 
-def publish_assessment(owner, verifier, approver, root, offering_id, name, maximum, scores):
+def publish_assessment(
+    owner, verifier, approver, root, offering_id, name, maximum, scores, *, assessment_date=None
+):
+    setup = SETUP | {"title": name, "max_points": maximum}
+    if assessment_date:
+        setup["assessment_date"] = assessment_date
     record = checked(
-        owner.post(
-            f"{root}/assessments/offerings/{offering_id}", json=SETUP | {"title": name, "max_points": maximum}
-        ),
+        owner.post(f"{root}/assessments/offerings/{offering_id}", json=setup),
         201,
     )
     url = f"{root}/assessments/{record['id']}"

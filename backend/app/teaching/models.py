@@ -74,6 +74,7 @@ class Registration(Base):
     __table_args__ = (
         CheckConstraint("withdrawn_at IS NULL OR withdrawn_at >= registered_at"),
         Index("ix_course_registrations_roster", "offering_id", "withdrawn_at"),
+        Index("ix_course_registrations_student", "student_id", "offering_id"),
     )
 
     offering_id: Mapped[str] = mapped_column(ForeignKey("course_offerings.id"), primary_key=True)

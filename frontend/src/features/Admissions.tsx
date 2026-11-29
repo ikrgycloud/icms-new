@@ -152,7 +152,8 @@ export function Students({ initialSearch }: { initialSearch: string }) {
   const canReadHistory = useCan('progression.read');
   const canReadStanding = useCan('student.standing.read');
   const canReadProfile = useCan('student.profile.read');
-  const hasActions = canReadHistory || canReadStanding || canReadProfile;
+  const canReadAcademicHistory = useCan('student.history.read');
+  const hasActions = canReadHistory || canReadStanding || canReadProfile || canReadAcademicHistory;
   const [q, setQ] = useState(initialSearch);
   const [institution, setInstitution] = useState('');
   const [standing, setStanding] = useState('');
@@ -179,6 +180,7 @@ export function Students({ initialSearch }: { initialSearch: string }) {
             <td><StatusPill status={item.academic_standing} /></td><td>{formatDate(item.enrolled_at)}</td>
             {hasActions && <td>
               {canReadProfile && <Button component={Link} to={`/students/${item.id}/profile`} size="small">View profile</Button>}
+              {canReadAcademicHistory && <Button component={Link} to={`/students/${item.id}/academic-history`} size="small">Academic history</Button>}
               {canReadHistory && <Button component={Link} to={`/progression/students/${item.id}`} size="small">Placement history</Button>}
               {canReadStanding && <Button component={Link} to={`/students/${item.id}/standing`} size="small">View standing</Button>}
             </td>}

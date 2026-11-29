@@ -41,6 +41,8 @@
 | Decide a standing change | — | Own group when eligible | `student.standing.read`, `approval.read` and `approval.decide` at group or institution scope |
 | Read protected student profiles and contacts | — | Own group | `student.profile.read` at group or institution scope |
 | Edit personal details and contacts | — | Own group | `student.profile.manage` at group or institution scope. The screen also requires `student.profile.read`. |
+| Read academic history | — | Own group | `student.history.read` at group or institution scope. Opening from the registry also uses `student.read`. |
+| Export academic history | — | Own group | `student.history.read` and `student.history.export` at group or institution scope |
 
 A role never combines permissions from another assignment. Effective scope is the assigned node and permitted descendants. The requester cannot decide their own request. Each earlier stage reviewer is ineligible at subsequent stages. A template can require a specific custom approver role. Group administrators are subject to those stage rules.
 

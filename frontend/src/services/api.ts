@@ -9,11 +9,14 @@ let accessToken: string | undefined;
 
 export const setAccessToken = (token?: string) => { accessToken = token; };
 
-export async function api<T = void>(
+type RequestOptions = { method?: string; body?: unknown; grant?: string; signal?: AbortSignal };
+
+async function request(
   path: string,
-  options: { method?: string; body?: unknown; grant?: string; signal?: AbortSignal } = {},
-): Promise<T> {
-  const headers = new Headers({ Accept: 'application/json' });
+  options: RequestOptions,
+  accept: string,
+): Promise<Response> {
+  const headers = new Headers({ Accept: accept });
   if (options.body !== undefined) headers.set('Content-Type', 'application/json');
   if (options.grant) headers.set('X-ICMS-Grant', options.grant);
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
@@ -30,7 +33,16 @@ export async function api<T = void>(
     throw new ApiError(response.status, detail.error?.message ?? 'The service could not complete this request.',
       detail.error?.request_id);
   }
+  return response;
+}
+
+export async function api<T = void>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await request(path, options, 'application/json');
   return response.status === 204 ? undefined as T : response.json();
+}
+
+export async function downloadCsv(path: string, grant?: string): Promise<Blob> {
+  return (await request(path, { method: 'POST', grant }, 'text/csv')).blob();
 }
 
 export function params(options: Record<string, string | number | boolean | undefined | null>) {

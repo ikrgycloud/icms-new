@@ -21,6 +21,7 @@ from backend.app.identity.jwks import SigningKeys
 from backend.app.identity.router import router as identity_router
 from backend.app.progression.router import router as progression_router
 from backend.app.standing.router import router as standing_router
+from backend.app.students.history import router as student_history_router
 from backend.app.students.router import router as students_router
 from backend.app.teaching.router import router as teaching_router
 from backend.app.timetable.router import router as timetable_router
@@ -90,6 +91,7 @@ def make_app(
         progression_router,
         standing_router,
         students_router,
+        student_history_router,
     ):
         app.include_router(router, prefix="/api/v1")
     if legacy and settings.auth_mode == "local":

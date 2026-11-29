@@ -15,6 +15,8 @@ class Permission(StrEnum):
     STUDENT_READ = "student.read"
     STUDENT_PROFILE_READ = "student.profile.read"
     STUDENT_PROFILE_MANAGE = "student.profile.manage"
+    STUDENT_HISTORY_READ = "student.history.read"
+    STUDENT_HISTORY_EXPORT = "student.history.export"
     ACADEMIC_READ = "academic.read"
     ACADEMIC_PLAN = "academic.plan"
     ACADEMIC_REGISTER = "academic.register"
@@ -50,6 +52,8 @@ LABELS = {
     Permission.STUDENT_READ: "View student records",
     Permission.STUDENT_PROFILE_READ: "View protected student profiles and contact details",
     Permission.STUDENT_PROFILE_MANAGE: "Manage student profiles, guardians and emergency contacts",
+    Permission.STUDENT_HISTORY_READ: "View student academic histories and published course outcomes",
+    Permission.STUDENT_HISTORY_EXPORT: "Export student academic histories",
     Permission.ACADEMIC_READ: "View curriculum and course offerings",
     Permission.ACADEMIC_PLAN: "Publish curricula and manage course offerings",
     Permission.ACADEMIC_REGISTER: "Manage course registrations and view course rosters",

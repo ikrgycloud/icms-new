@@ -1,4 +1,6 @@
+import csv
 from concurrent.futures import ThreadPoolExecutor
+from io import StringIO
 
 import pytest
 from sqlalchemy import delete, select
@@ -47,8 +49,9 @@ def create_section(client, root, year_id, title, start, end):
     )
 
 
-def prepare_results(owner, reviewer, root, offering, assessment_id):
-    template(owner, root, "course-completion")
+def prepare_results(owner, reviewer, root, offering, assessment_id, *, publish_template=True):
+    if publish_template:
+        template(owner, root, "course-completion")
     base = f"{root}/course-results/offerings/{offering}"
     policy = {"pass_percent": "60", "components": [{"assessment_id": assessment_id, "weight": "100"}]}
     preview = checked(owner.post(f"{base}/preview", json=policy))
@@ -108,6 +111,7 @@ def test_approved_term_and_year_rollover_credit_attendance_history_and_reversal(
     first, second, exception = [
         insert_placed_student(icms, group, institution, source["id"], OWNER, f"ROLL-10{i}") for i in range(3)
     ]
+    academic_history = f"{root}/students/{first}/academic-history"
     with icms.client(OWNER) as owner:
         reviewer_permissions = ["approval.read", "approval.decide", "assessment.read", "progression.read"]
         icms.member(owner, root, "progression-reviewer", reviewer_permissions, "institution", institution)
@@ -133,6 +137,9 @@ def test_approved_term_and_year_rollover_credit_attendance_history_and_reversal(
         checked(owner.post(f"{root}/approvals/templates", json=TEMPLATE), 201)
         for student in (first, second):
             registration(owner, root, offering, student)
+        before_publication = checked(owner.get(academic_history))
+        assert before_publication["items"][0]["outcome"] == "awaiting_result"
+        assert before_publication["items"][0]["percentage"] is None
         with icms.client("progression-verifier") as verifier, icms.client("progression-reviewer") as reviewer:
             assessment = publish_assessment(
                 owner,
@@ -283,6 +290,54 @@ def test_approved_term_and_year_rollover_credit_attendance_history_and_reversal(
             404,
         )
         registration(owner, root, offering, first, active=False)
+        with icms.client("progression-verifier") as verifier, icms.client("progression-reviewer") as reviewer:
+            retake = publish_assessment(
+                owner,
+                verifier,
+                reviewer,
+                root,
+                later["id"],
+                "Retake result",
+                "100",
+                {first: "92"},
+                assessment_date="2027-11-10",
+            )
+            prepare_results(owner, reviewer, root, later["id"], retake, publish_template=False)
+
+        official = checked(owner.get(academic_history))
+        assert official["total_attempts"] == 2 and official["earned_credits"] == "3.25"
+        assert official["current_placement"].endswith("First term · 2027–28")
+        assert [item["percentage"] for item in official["items"]] == ["92.00", "88.00"]
+        assert official["items"][1]["withdrawn_at"] and official["items"][1]["outcome"] == "passed"
+        assert checked(owner.get(f"{academic_history}/years")) == [
+            {"id": following["id"], "name": "2027–28"},
+            {"id": year["id"], "name": year["name"]},
+        ]
+        without_match = checked(owner.get(academic_history, params={"q": "unavailable course"}))
+        assert without_match["items"] == [] and without_match["total_attempts"] == 0
+        assert checked(owner.get(academic_history, params={"offset": 25}))["total_attempts"] == 2
+        filtered = checked(
+            owner.get(academic_history, params={"year_id": following["id"], "outcome": "passed"})
+        )
+        assert filtered["items"] == official["items"][:1]
+        assert checked(owner.get(f"{academic_history}/placements"))["items"][1] == history[0]
+        exported = owner.post(f"{academic_history}/export", params={"year_id": following["id"]})
+        assert exported.status_code == 200 and exported.headers["content-type"].startswith("text/csv")
+        exported_rows = list(csv.DictReader(StringIO(exported.text)))
+        assert len(exported_rows) == 1 and exported_rows[0]["Course code"] == "DB300"
+        assert exported_rows[0]["Result percentage"] == "92.00"
+        other = checked(owner.post(f"{root}/directory/institution", json={"name": "Other college"}), 201)
+        icms.member(
+            owner, root, "academic-history-reader", ["student.history.read"], "institution", institution
+        )
+        icms.member(owner, root, "out-of-scope-history", ["student.history.read"], "institution", other["id"])
+        with icms.client("academic-history-reader") as historian:
+            assert checked(historian.get(academic_history)) == official
+            assert checked(historian.get(f"{academic_history}/placements"))["items"][1] == history[0]
+            checked(historian.post(f"{academic_history}/export"), 403)
+        with icms.client("out-of-scope-history") as outsider:
+            checked(outsider.get(academic_history), 404)
+            checked(outsider.get(f"{academic_history}/placements"), 404)
         assert checked(owner.post(f"{root}/audit/verify"))["valid"]
         with Session(icms.app.state.engine) as session:
             set_tenant(session, group)

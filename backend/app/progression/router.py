@@ -5,7 +5,7 @@ from sqlalchemy import or_, select
 
 from backend.app.academics.models import Regulation, Section, Semester
 from backend.app.admissions.models import Student
-from backend.app.core.database import Database, commit, iso_utc, lock_versioned, utcnow
+from backend.app.core.database import Database, commit, lock_versioned, utcnow
 from backend.app.core.schemas import Page
 from backend.app.directory.catalog import Kind, path_query, scope_filter
 from backend.app.governance.models import Approval
@@ -42,6 +42,7 @@ from backend.app.progression.service import (
     latest_reversal,
     moves_for,
     path_label,
+    placement_history,
     report_rows,
     reversal_view,
     rollover_context,
@@ -412,41 +413,4 @@ def history(group_id: str, student_id: RecordId, actor: CurrentActor, session: D
     student = session.scalar(select(Student).where(Student.id == student_id, Student.group_id == group_id))
     if student is None or inst_id and student.institution_id != inst_id:
         raise HTTPException(404, "Student not found")
-    records = session.execute(
-        select(Rollover, RolloverReversal.applied_at)
-        .join(RolloverMember, RolloverMember.rollover_id == Rollover.id)
-        .outerjoin(
-            RolloverReversal,
-            (RolloverReversal.rollover_id == Rollover.id) & RolloverReversal.applied_at.is_not(None),
-        )
-        .where(
-            RolloverMember.student_id == student_id,
-            RolloverMember.outcome != "held",
-            Rollover.group_id == group_id,
-            Rollover.applied_at.is_not(None),
-        )
-        .order_by(Rollover.applied_at.desc(), Rollover.id)
-        .offset(offset)
-        .limit(26)
-    ).all()
-    items = []
-    for run, reversed_at in records[:25]:
-        source, target = transition_paths(
-            session,
-            actor,
-            group_id,
-            run.source_section_id,
-            run.target_section_id,
-            Permission.PROGRESSION_READ,
-            active=False,
-        )
-        items.append(
-            PlacementHistory(
-                rollover_id=run.id,
-                source_name=path_label(source),
-                target_name=path_label(target),
-                moved_at=iso_utc(run.applied_at),
-                reversed_at=iso_utc(reversed_at) if reversed_at else None,
-            )
-        )
-    return {"items": items, "has_more": len(records) > 25}
+    return placement_history(session, actor, student, Permission.PROGRESSION_READ, offset)
