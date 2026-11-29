@@ -27,6 +27,8 @@ const eventLabels: Record<string, string> = {
   'alumni.updated': 'Alumni profile updated',
   'alumni.archived': 'Alumni record archived',
   'alumni.restored': 'Alumni record restored',
+  'student_card.issued': 'Student ID card issued',
+  'student_card.revoked': 'Student ID card revoked',
   'standing.requested': 'Student standing change sent for review',
   'standing.applied': 'Student standing changed',
   'section.capacity_changed': 'Section capacity changed',

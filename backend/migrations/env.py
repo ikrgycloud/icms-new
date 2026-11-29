@@ -18,6 +18,7 @@ from backend.app.identity import models as identity_models
 from backend.app.progression import models as progression_models
 from backend.app.standing import models as standing_models
 from backend.app.students import models as student_models
+from backend.app.students.cards import StudentIdCard
 from backend.app.teaching import models as teaching_models
 from backend.app.timetable import models as timetable_models
 
@@ -36,6 +37,7 @@ assert student_models.StudentProfile.metadata is Base.metadata
 assert graduation_models.Graduation.metadata is Base.metadata
 assert alumni_models.AlumniRecord.metadata is Base.metadata
 assert SectionCapacity.metadata is Base.metadata
+assert StudentIdCard.metadata is Base.metadata
 assert audit_models.AuditEntry.metadata is directory_models.Group.metadata is identity_models.User.metadata
 url = load_database_url()
 

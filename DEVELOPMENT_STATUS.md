@@ -24,6 +24,7 @@ The application connects group provisioning and admissions to course delivery, a
 | Section capacity | Versioned seat limit and assigned-student count | Revision `0017` shares a section lock across capacity updates, enrollment, rollover and reversal. PostgreSQL RLS and database checks protect limits. | Section capacity panel and destination availability in the rollover preview | Progression read and management permissions | Optional limits, atomic last-seat allocation and capacity checks before moving a reviewed roster | Assigned count, capacity and availability | SQLite, PostgreSQL, concurrency and browser | Admission seat pools, general transfer and readmission placement |
 | Student academic standing | Scoped transition requests, decisions and application | Revision `0012` with PostgreSQL RLS and immutable transition history | Filtered student registry, standing history and review | Registrar permissions and independent institution reviewer | Detain, suspend, reinstate, record absconded status, discontinue, record expiry and restore active standing | Current standing and applied history | SQLite, PostgreSQL, concurrency and browser | Readmission intake, placement and fees |
 | Student profiles and contacts | Personal details and guardian and emergency contact maintenance | Revision `0013` with scoped foreign keys, PostgreSQL RLS and primary contact constraints | Profile detail, edit forms and contact lists | Dedicated institution or group permissions | Versioned edits, selectable primary contact per kind and privacy-safe audit | Scoped current profile and contacts | SQLite, PostgreSQL, concurrency and browser | Applicant contact intake, guardian portal accounts and privacy retention policy |
+| Student ID cards | Issuance, verification, revocation and replacement | Revision `0018` with scoped student identity, PostgreSQL RLS and immutable issued card records | Card register, print view and verification screen | Separate institute or group permissions for history, issuance and verification | One open card per student. Expiry, revocation and standing determine verification. | Card validity and retained issue history | SQLite, PostgreSQL, concurrency and Chromium print checks | Student self-service and mobile wallet integration |
 | Academic history | Scoped coursework, official results, earned credit totals and placement history | Revision `0014` indexes student registrations. Reads reuse tenant-protected result and placement records. | Enrollment history, course filters, CSV download and reviewed movement history | Separate history read and CSV export permissions | Pending outcomes remain private. Historical attempts and withdrawals are visible. | Paged coursework and filtered, audited CSV | SQLite, PostgreSQL and browser | Official transcript issuance and transfer credits |
 | Reviewed graduation | Curriculum and credit policy, eligibility preview, review and award | Revision `0015` uses PostgreSQL RLS and retains one immutable award per student | Eligibility, versioned policy, independent review, course evidence and registrar award | Separate configuration, submission, review and award permissions | Published evidence is frozen. Awarding records graduated standing and blocks future registration and movement. | Qualification, date, credits and course evidence | SQLite, PostgreSQL, concurrency and browser | Financial clearance and formal certificates |
 | Alumni conversion and directory | Award-linked registration, employment details and archive | Revision `0016` uses PostgreSQL RLS and preserves the graduate's existing identity | Graduation handoff, alumni directory and employment profile | Dedicated institution or group read and maintenance permissions | Idempotent conversion from an awarded graduation. Archive and restore retain the record. | Search by employer, student, institution and award year | SQLite, PostgreSQL, concurrency and browser | Legacy intake, self-service and engagement workflows |
@@ -33,7 +34,7 @@ The application connects group provisioning and admissions to course delivery, a
 
 Percentages use **verified functional requirements ÷ functional requirements listed in the brief** for each module. Partial entries contribute zero. The reference repository's features and unrun acceptance tests contribute zero. See [individual requirements](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-The tracker has 46 of 561 requirements verified (8.2%), with 45 partial and 470 pending.
+The tracker has 47 of 561 requirements verified (8.4%), with 45 partial and 469 pending.
 
 | Module | Status | Verified / required | Completion | Latest implementation |
 | --- | --- | ---: | ---: | --- |
@@ -41,7 +42,7 @@ The tracker has 46 of 561 requirements verified (8.2%), with 45 partial and 470 
 | 2. Educational group management | 0 verified, 2 partial | 0 / 9 | 0.0% | Academic milestone |
 | 3. Institution and campus management | 0 verified, 4 partial | 0 / 10 | 0.0% | Foundation milestone |
 | 4. Admissions and CRM | 1 verified, 6 partial | 1 / 21 | 4.8% | Section capacity milestone |
-| 5. Student information system | 9 verified, 2 partial | 9 / 16 | 56.3% | Alumni conversion milestone |
+| 5. Student information system | 10 verified, 2 partial | 10 / 16 | 62.5% | Student ID milestone |
 | 6. Academic management | 7 verified, 5 partial | 7 / 17 | 41.2% | Section capacity milestone |
 | 7. Academic progression and rollover | 17 verified, 3 partial | 17 / 23 | 73.9% | Reviewed graduation milestone |
 | 8. Timetable and scheduling | 1 verified, 2 partial | 1 / 12 | 8.3% | Course delivery and attendance milestone |
@@ -78,9 +79,9 @@ The tracker has 46 of 561 requirements verified (8.2%), with 45 partial and 470 
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 50 cases across SQLite and PostgreSQL. Capacity coverage includes concurrent last-seat enrollment, full sections, independent rollover review, capacity changes before application or reversal and institution and tenant isolation.
-- Nine Chromium flows passed. The academic flow configures a section seat limit and verifies the assigned and available counts before rollover, graduation and alumni conversion.
-- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0016` through `0017` passed with no Alembic metadata differences.
+- Pytest passed 52 cases across SQLite and PostgreSQL. Card coverage includes role and tenant isolation, expiry, concurrent and repeated issuance, standing holds, reinstatement and irreversible revocation.
+- Nine Chromium flows passed, including issuance after enrollment, print layout, verification and revocation.
+- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0017` through `0018` passed with no Alembic metadata differences.
 
 ## Deployment candidate verification
 
@@ -116,5 +117,6 @@ Implement reviewed section reassignment using the configured capacity and preser
 | Academic history milestone | `8bb1eb01c133fe0dfd8906ba9c294f1830a5845f` |
 | Reviewed graduation milestone | `79cd69b2be965b24c4b6308cc9f4bf2ccf827769` |
 | Alumni conversion milestone | `447476326c05b9fa463717ed21cce8e644bc84ea` |
+| Section capacity milestone | `0d5d29c17789d566227012d3397e884358941419` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.

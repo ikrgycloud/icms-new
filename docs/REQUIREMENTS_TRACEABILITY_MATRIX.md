@@ -87,7 +87,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M05.10 | Re-admission | Partial | An approved readmission restores active standing for an absconded, discontinued or expired student while preserving their original identity. New intake, placement, supporting documents and fee eligibility remain open. |
 | M05.11 | Course registration | Verified | Scoped registrar workflow for section rosters, seat limits, registration windows controlled by staff, and withdrawal. API, concurrency and browser checks. |
 | M05.12 | Student status history | Verified | Student records show and filter current standing. The scoped history preserves each request, linked decision and applied transition in revision `0012`. SQLite, PostgreSQL and Chromium checks. |
-| M05.13 | Student ID card | Pending | — |
+| M05.13 | Student ID card | Verified | Scoped staff issue, print, verify, replace and revoke cards tied to the official student identity. Issued cards retain their original details. Verification reflects expiry, revocation and academic standing. |
 | M05.14 | Disciplinary records | Pending | — |
 | M05.15 | Graduation | Verified | A registrar reviews credits and completed required courses, requests independent approval and awards the qualification. The registry shows graduated standing and links to the retained award and course evidence. |
 | M05.16 | Alumni conversion | Verified | Staff convert an awarded graduate into one scoped alumni record linked to the same student and qualification. Concurrent and repeated conversion returns the existing record. |

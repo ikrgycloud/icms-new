@@ -16,6 +16,7 @@ void i18next.use(initReactI18next).init({
       approvals: 'Approvals',
       admissions: 'Admissions',
       students: 'Student records',
+      verifyStudentId: 'Verify student ID',
       alumni: 'Alumni directory',
       audit: 'Audit history',
       platform: 'Platform administration',

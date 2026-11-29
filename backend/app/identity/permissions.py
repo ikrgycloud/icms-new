@@ -17,6 +17,9 @@ class Permission(StrEnum):
     STUDENT_PROFILE_MANAGE = "student.profile.manage"
     STUDENT_HISTORY_READ = "student.history.read"
     STUDENT_HISTORY_EXPORT = "student.history.export"
+    STUDENT_CARD_READ = "student.card.read"
+    STUDENT_CARD_ISSUE = "student.card.issue"
+    STUDENT_CARD_VERIFY = "student.card.verify"
     ACADEMIC_READ = "academic.read"
     ACADEMIC_PLAN = "academic.plan"
     ACADEMIC_REGISTER = "academic.register"
@@ -60,6 +63,9 @@ LABELS = {
     Permission.STUDENT_PROFILE_MANAGE: "Manage student profiles, guardians and emergency contacts",
     Permission.STUDENT_HISTORY_READ: "View student academic histories and published course outcomes",
     Permission.STUDENT_HISTORY_EXPORT: "Export student academic histories",
+    Permission.STUDENT_CARD_READ: "View issued student cards and revocation history",
+    Permission.STUDENT_CARD_ISSUE: "Issue and revoke student ID cards",
+    Permission.STUDENT_CARD_VERIFY: "Verify student ID cards by card number",
     Permission.ACADEMIC_READ: "View curriculum and course offerings",
     Permission.ACADEMIC_PLAN: "Publish curricula and manage course offerings",
     Permission.ACADEMIC_REGISTER: "Manage course registrations and view course rosters",

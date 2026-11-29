@@ -53,7 +53,8 @@ test('the organization workspace reads and edits scoped records and verifies the
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
 });
 
-test('an admissions officer and independent reviewer take an application through enrolment', async ({ page }) => {
+test('staff review an application, enroll the student, and manage a verifiable ID card', async ({ page }) => {
+  test.setTimeout(60_000);
   await signIn(page, 'aster-admissions');
   await navigate(page, 'Admissions');
   await page.getByRole('button', { name: 'New application' }).click();
@@ -94,6 +95,39 @@ test('an admissions officer and independent reviewer take an application through
   await page.getByRole('link', { name: 'Find the student record' }).click();
   await expect(page.getByRole('cell', { name: 'ASTER-E2E01' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Section A' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'ID cards' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'aster-admin');
+  await navigate(page, 'Student records');
+  await page.getByRole('row').filter({ hasText: 'ASTER-E2E01' }).getByRole('link', { name: 'ID cards' }).click();
+  await page.getByRole('button', { name: 'Issue ID card' }).click();
+  const validThrough = new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10);
+  await dialog.getByLabel('Valid through').fill(validThrough);
+  await dialog.getByRole('button', { name: 'Confirm issue' }).click();
+  const card = page.getByRole('article', { name: 'Student ID card' });
+  await expect(card.getByText('Aarav Test Applicant')).toBeVisible();
+  const cardUrl = page.url();
+  const cardNumber = (await card.getByTestId('student-card-number').textContent())!;
+  await page.emulateMedia({ media: 'print' });
+  await expect(card).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  await navigate(page, 'Verify student ID');
+  await page.getByLabel('Card number').fill(cardNumber);
+  await page.getByRole('button', { name: 'Verify card', exact: true }).click();
+  const verification = page.getByRole('region', { name: 'Verification result' });
+  await expect(verification.getByText('Valid', { exact: true })).toBeVisible();
+  await page.goto(cardUrl);
+  await page.getByRole('button', { name: 'Revoke card', exact: true }).click();
+  await dialog.getByLabel('Reason for revocation').fill('Lost student card');
+  await dialog.getByRole('button', { name: 'Confirm revocation' }).click();
+  await expect(page.getByRole('cell', { name: 'Revoked', exact: true })).toBeVisible();
+  await navigate(page, 'Verify student ID');
+  await page.getByLabel('Card number').fill(cardNumber);
+  await page.getByRole('button', { name: 'Verify card', exact: true }).click();
+  await expect(verification.getByText('Revoked', { exact: true })).toBeVisible();
 });
 
 test('platform administration provisions a group', async ({ page }) => {

@@ -66,6 +66,12 @@ Use **Section capacity → Set capacity** to limit assigned students in the sele
 2. Use **Add guardian** or **Add emergency contact** to record the relationship and contact details. Emergency contacts require a phone number. A guardian needs a phone number or email.
 3. Use **Edit** or **Remove** in the contact list. Selecting **Primary contact** replaces the primary entry in that category. Reload if another staff member has saved changes since you opened the form.
 
+## Student ID cards
+
+1. Open **Student records → ID cards** and choose **Issue ID card**. Select the last valid date.
+2. Use **Print ID card** for the current valid card. On **Verify student ID**, enter the printed number to check the enrollment identity and validity.
+3. To invalidate a lost or replaced card, choose **Revoke card** and record a reason. The card stays in the issuance history.
+
 ## Academic history
 
 Open **Student records → Academic history** to view initial and current placement, past movements and course outcomes. Search by course name or code, or filter by year and outcome. **Export CSV** downloads all course records that match those filters when the active role has export permission.

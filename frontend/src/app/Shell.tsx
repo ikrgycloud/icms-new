@@ -10,6 +10,7 @@ import SupervisorAccountOutlined from '@mui/icons-material/SupervisorAccountOutl
 import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined';
 import PeopleAltOutlined from '@mui/icons-material/PeopleAltOutlined';
 import HowToRegOutlined from '@mui/icons-material/HowToRegOutlined';
+import BadgeOutlined from '@mui/icons-material/BadgeOutlined';
 import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
@@ -35,6 +36,7 @@ const groupLinks = [
   { path: '/progression', key: 'progression', Icon: TimelineOutlined, permission: 'progression.read' },
   { path: '/admissions', key: 'admissions', Icon: HowToRegOutlined, permission: 'admissions.read' },
   { path: '/students', key: 'students', Icon: PeopleAltOutlined, permission: 'student.read' },
+  { path: '/student-cards/verify', key: 'verifyStudentId', Icon: BadgeOutlined, permission: 'student.card.verify' },
   { path: '/alumni', key: 'alumni', Icon: SupervisorAccountOutlined, permission: 'alumni.read' },
   { path: '/approvals', key: 'approvals', Icon: FactCheckOutlined, permission: 'approval.read' },
   { path: '/access', key: 'access', Icon: SupervisorAccountOutlined, permission: 'access.manage', groupOnly: true },
@@ -56,7 +58,7 @@ export function Shell({ selectRole, dark, toggleTheme, signOut }: {
   const links = (session.platform ? platformLinks : groupLinks).filter((link) =>
     (!link.permission || access?.permissions.includes(link.permission)) &&
     (!('groupOnly' in link && link.groupOnly) || access?.scope_kind === 'group') &&
-    (!['approvals', 'admissions', 'students', 'alumni'].includes(link.key) ||
+    (!['approvals', 'admissions', 'students', 'alumni', 'verifyStudentId'].includes(link.key) ||
       access?.scope_kind === 'group' || access?.scope_kind === 'institution'));
   const active = links.find((link) => link.path !== '/' && pathname.startsWith(link.path)) ?? links[0];
   const organization = session.platform ? 'Platform workspace' : overview.data?.group.name ?? access?.scope_name ?? 'Workspace';

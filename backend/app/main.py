@@ -23,6 +23,7 @@ from backend.app.identity.jwks import SigningKeys
 from backend.app.identity.router import router as identity_router
 from backend.app.progression.router import router as progression_router
 from backend.app.standing.router import router as standing_router
+from backend.app.students.card_router import router as student_card_router
 from backend.app.students.history import router as student_history_router
 from backend.app.students.router import router as students_router
 from backend.app.teaching.router import router as teaching_router
@@ -94,6 +95,7 @@ def make_app(
         standing_router,
         students_router,
         student_history_router,
+        student_card_router,
         graduation_router,
         alumni_router,
     ):

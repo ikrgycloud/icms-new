@@ -1,5 +1,11 @@
 # Release notes
 
+## Student ID cards
+
+- Issue and print student ID cards from the enrolled student record.
+- Verify a card number within an authorized institution or group. Verification reflects expiry, revocation and active academic holds.
+- Replace expired cards and retain issued and revoked cards in the register.
+
 ## Section capacity
 
 - Set a section limit and view assigned and available seats in Academic progression.

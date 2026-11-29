@@ -24,6 +24,8 @@ const AcademicHistory = lazy(() => import('../features/students/AcademicHistory'
 const Graduation = lazy(() => import('../features/students/Graduation').then((file) => ({ default: file.Graduation })));
 const AlumniDirectory = lazy(() => import('../features/students/Alumni').then((file) => ({ default: file.AlumniDirectory })));
 const AlumniRecord = lazy(() => import('../features/students/Alumni').then((file) => ({ default: file.AlumniRecord })));
+const StudentCards = lazy(() => import('../features/students/StudentCards').then((file) => ({ default: file.StudentCards })));
+const VerifyStudentCard = lazy(() => import('../features/students/StudentCards').then((file) => ({ default: file.VerifyStudentCard })));
 const Directory = lazy(() => import('../features/Directory').then((file) => ({ default: file.Directory })));
 const Platform = lazy(() => import('../features/Platform').then((file) => ({ default: file.Platform })));
 const AccessPage = lazy(() => import('../features/Access').then((file) => ({ default: file.AccessPage })));
@@ -150,6 +152,8 @@ function Sessions({ dark, toggleTheme }: { dark: boolean; toggleTheme: () => voi
         <Route path="/students/:studentId/profile" element={<Permissions permission="student.profile.read" institutionLevel><StudentProfile /></Permissions>} />
         <Route path="/students/:studentId/academic-history" element={<Permissions permission="student.history.read" institutionLevel><AcademicHistory /></Permissions>} />
         <Route path="/students/:studentId/graduation" element={<Permissions permission="graduation.read" institutionLevel><Graduation /></Permissions>} />
+        <Route path="/students/:studentId/id-cards" element={<Permissions permission="student.card.read" institutionLevel><StudentCards /></Permissions>} />
+        <Route path="/student-cards/verify" element={<Permissions permission="student.card.verify" institutionLevel><VerifyStudentCard /></Permissions>} />
         <Route path="/alumni" element={<Permissions permission="alumni.read" institutionLevel><AlumniDirectory /></Permissions>} />
         <Route path="/alumni/:studentId" element={<Permissions permission="alumni.read" institutionLevel><AlumniRecord /></Permissions>} />
         <Route path="*" element={<><Empty title="Page not found" /><Button component={Link} to="/">Return to overview</Button></>} />

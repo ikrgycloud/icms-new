@@ -47,6 +47,8 @@
 | Request, review and award graduation | — | Own group when eligible | Submit with `graduation.submit` and `approval.submit`. Review needs `graduation.read`, `approval.read` and `approval.decide`. Award with `graduation.award`. |
 | View or manage alumni | — | Own group | `alumni.read` for the institution or group directory and detail. `alumni.manage` to convert a graduate, edit details, archive or restore. |
 | View or configure section capacity | — | Own hierarchy | `progression.read` for seat availability. `progression.manage` to set the limit. |
+| View, issue or revoke student cards | — | Own group | `student.card.read` for history. `student.card.issue` for issuance and revocation at group or institution scope. |
+| Verify a student ID number | — | Own group | `student.card.verify` at group or institution scope |
 
 A role never combines permissions from another assignment. Effective scope is the assigned node and permitted descendants. The requester cannot decide their own request. Each earlier stage reviewer is ineligible at subsequent stages. A template can require a specific custom approver role. Group administrators are subject to those stage rules.
 
