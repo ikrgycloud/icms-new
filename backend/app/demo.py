@@ -26,6 +26,7 @@ from backend.app.governance.service import (
     ASSESSMENT_RESULTS,
     ATTENDANCE_CORRECTION,
     COURSE_COMPLETION,
+    GRADUATION,
     ROLLOVER_REVERSAL,
     STUDENT_STANDING,
 )
@@ -377,6 +378,7 @@ def sample_progression_review(session, credentials, group, institution, prefix):
             Permission.APPROVAL_DECIDE,
             Permission.PROGRESSION_READ,
             Permission.STANDING_READ,
+            Permission.GRADUATION_READ,
         ],
     )
     session.add(role)
@@ -395,6 +397,7 @@ def sample_progression_review(session, credentials, group, institution, prefix):
         (ACADEMIC_ROLLOVER, "Academic rollover"),
         (ROLLOVER_REVERSAL, "Rollover reversal"),
         (STUDENT_STANDING, "Student academic standing"),
+        (GRADUATION, "Academic graduation"),
     ):
         session.add(
             Template(

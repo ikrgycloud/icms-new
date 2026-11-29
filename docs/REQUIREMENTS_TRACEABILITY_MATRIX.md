@@ -89,7 +89,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M05.12 | Student status history | Verified | Student records show and filter current standing. The scoped history preserves each request, linked decision and applied transition in revision `0012`. SQLite, PostgreSQL and Chromium checks. |
 | M05.13 | Student ID card | Pending | — |
 | M05.14 | Disciplinary records | Pending | — |
-| M05.15 | Graduation | Pending | — |
+| M05.15 | Graduation | Verified | A registrar reviews credits and completed required courses, requests independent approval and awards the qualification. The registry shows graduated standing and links to the retained award and course evidence. |
 | M05.16 | Alumni conversion | Pending | — |
 
 ## 6. Academic management
@@ -132,7 +132,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M07.12 | Discontinued students | Verified | A reviewed discontinuation preserves historical enrollment and blocks new registration and rollover. |
 | M07.13 | Expired registration | Verified | Staff record and apply independently reviewed expiry. Course registration and rollover reflect the expired standing. |
 | M07.14 | Readmission | Partial | Reviewed readmission restores active standing. Re-entry policy, placement changes and financial clearance remain open. |
-| M07.15 | Graduation | Pending | — |
+| M07.15 | Graduation | Verified | A regulation-level policy sets a published curriculum, qualification and minimum credits. An approved request retains the policy and course evidence and can be awarded once while the student remains eligible for the reviewed placement and standing. |
 | M07.16 | Transfer certificates | Pending | — |
 | M07.17 | Outstanding fee carry-forward | Pending | — |
 | M07.18 | Historical enrollment preservation | Verified | Initial placements, source registrations and official course results stay linked to their original records. Applied rollovers and reversals appear in student placement history. |

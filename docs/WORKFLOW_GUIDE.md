@@ -53,3 +53,9 @@ Use the `rollover-reversal` template to review a reversal reason. Execution chec
 Use the `student-standing` template for detention, suspension, reinstatement, absconded status, discontinuation, expired registration and readmission. An authorized staff member submits the proposed transition and a reason from the student's standing record. An independent reviewer must approve it before the registrar can apply it. Only one request per student can await review or application at a time.
 
 Detained students can register for additional courses and are held during rollover. Suspension, absconded status, discontinuation and expired registration block new registrations and rollover. Reinstatement restores active standing after detention or suspension. An approved readmission restores active standing from absconded, discontinued or expired status under the existing student identity. Placement, fees and any new intake eligibility are separate workflows.
+
+## Graduation
+
+Configure the graduation policy for a regulation with one published curriculum, a qualification and a minimum earned-credit total. The application counts passing published results in the curriculum through the student's placed term and applies the highest earned credit once per course. Every required course must have a passing outcome and the student must be active with their standing reviews settled.
+
+Submit the current criteria and award date under the `graduation` template. The request retains the policy version and the published result references. After an independent reviewer approves it, a registrar awards it if the student's placement and standing still allow it. Graduation preserves academic history and prevents further registrations and placement movements.

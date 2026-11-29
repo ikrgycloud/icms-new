@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-The application connects group provisioning and admissions to course delivery, attendance, published results, reviewed academic rollover, academic standing and protected student records with consolidated academic history. AWS rollout is deferred while application development continues. Product acceptance is pending.
+The application connects group provisioning and admissions to course delivery, attendance, published results, academic standing, reviewed rollover and graduation. The student registry includes protected profiles and consolidated academic history. AWS rollout is deferred while application development continues. Product acceptance is pending.
 
 | Feature | Backend | Database | Frontend | Authorization | Workflow | Reporting | Testing | Known gaps or dependencies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,17 +20,18 @@ The application connects group provisioning and admissions to course delivery, a
 | Attendance eligibility | Configure minimum, late and excused handling for an offering | Fixed-precision thresholds and policy versions with PostgreSQL RLS | Eligibility report on each course offering | Separate read and policy permissions within the academic hierarchy | Versioned policy updates with audit history | Finalized counts, percentages, eligibility and shortages | API and browser | Progression, exam registration and parent notifications |
 | Internal assessments | Setup, selected draft marks, grade bands and result reports | Scoped roster, approval history and immutable publication with PostgreSQL RLS | Assessment workspace, approval links and published register | Separate mark, review, publish and results-read permissions | Independent marks verification and result approval before final publication | Points, grade, outcome and totals | SQLite, PostgreSQL, concurrency and browser | External and practical exams, GPA and transcripts |
 | Course completion and credits | Weighted previews, reviewed result batches and credit publication | Immutable roster outcomes and published credit snapshots with PostgreSQL RLS | Offering preview, review links and published result report | Separate preparation, review and publication permissions | Policy and roster pinned at submission. Passing outcomes earn curriculum credits at publication. | Weighted percentage, completion outcome and earned credits | SQLite, PostgreSQL, concurrency and browser | Revaluation, practical and external results |
-| Academic rollover | Versioned policies, eligibility snapshots, exceptions, execution and reversal | Scoped rosters and current placements with PostgreSQL RLS and approval guards | Policy, preview, review, reconciliation and placement history | Separate planning, exception, review and execution controls | Independent approval for placement and reversal. Applies in one transaction. | Term or cumulative credit, attendance and backlog reasons | SQLite, PostgreSQL, concurrency and browser | Graduation, transfer certificates and fee carry-forward |
+| Academic rollover | Versioned policies, eligibility snapshots, exceptions, execution and reversal | Scoped rosters and current placements with PostgreSQL RLS and approval guards | Policy, preview, review, reconciliation and placement history | Separate planning, exception, review and execution controls | Independent approval for placement and reversal. Applies in one transaction. | Term or cumulative credit, attendance and backlog reasons | SQLite, PostgreSQL, concurrency and browser | Transfer certificates and fee carry-forward |
 | Student academic standing | Scoped transition requests, decisions and application | Revision `0012` with PostgreSQL RLS and immutable transition history | Filtered student registry, standing history and review | Registrar permissions and independent institution reviewer | Detain, suspend, reinstate, record absconded status, discontinue, record expiry and restore active standing | Current standing and applied history | SQLite, PostgreSQL, concurrency and browser | Readmission intake, placement and fees |
 | Student profiles and contacts | Personal details and guardian and emergency contact maintenance | Revision `0013` with scoped foreign keys, PostgreSQL RLS and primary contact constraints | Profile detail, edit forms and contact lists | Dedicated institution or group permissions | Versioned edits, selectable primary contact per kind and privacy-safe audit | Scoped current profile and contacts | SQLite, PostgreSQL, concurrency and browser | Applicant contact intake, guardian portal accounts and privacy retention policy |
-| Academic history | Scoped coursework, official results, earned credit totals and placement history | Revision `0014` indexes student registrations. Reads reuse tenant-protected result and placement records. | Enrollment history, course filters, CSV download and reviewed movement history | Separate history read and CSV export permissions | Pending outcomes remain private. Historical attempts and withdrawals are visible. | Paged coursework and filtered, audited CSV | SQLite, PostgreSQL and browser | Official transcript issuance, graduate awards and transfer credits |
+| Academic history | Scoped coursework, official results, earned credit totals and placement history | Revision `0014` indexes student registrations. Reads reuse tenant-protected result and placement records. | Enrollment history, course filters, CSV download and reviewed movement history | Separate history read and CSV export permissions | Pending outcomes remain private. Historical attempts and withdrawals are visible. | Paged coursework and filtered, audited CSV | SQLite, PostgreSQL and browser | Official transcript issuance and transfer credits |
+| Reviewed graduation | Curriculum and credit policy, eligibility preview, review and award | Revision `0015` uses PostgreSQL RLS and retains one immutable award per student | Eligibility, versioned policy, independent review, course evidence and registrar award | Separate configuration, submission, review and award permissions | Published evidence is frozen. Awarding records graduated standing and blocks future registration and movement. | Qualification, date, credits and course evidence | SQLite, PostgreSQL, concurrency and browser | Alumni conversion, financial clearance and formal certificates |
 | Runtime | Schema-aware readiness and startup gates | Verified PostgreSQL TLS, separate runtime and migration roles and Alembic locking | Same-origin release image | Keycloak-compatible OIDC with PKCE and MFA ACR | Release preflight, standalone bootstrap, Compose, ECS migration and GitHub image publication workflow | Request logs and health endpoints | Automated app and infrastructure checks | Target-account rollout, Redis, worker/broker and production monitoring |
 
 ## Module coverage
 
 Percentages use **verified functional requirements ÷ functional requirements listed in the brief** for each module. Partial entries contribute zero. The reference repository's features and unrun acceptance tests contribute zero. See [individual requirements](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-The tracker has 41 of 561 requirements verified (7.3%), with 43 partial and 477 pending.
+The tracker has 43 of 561 requirements verified (7.7%), with 43 partial and 475 pending.
 
 | Module | Status | Verified / required | Completion | Latest implementation |
 | --- | --- | ---: | ---: | --- |
@@ -38,9 +39,9 @@ The tracker has 41 of 561 requirements verified (7.3%), with 43 partial and 477 
 | 2. Educational group management | 0 verified, 2 partial | 0 / 9 | 0.0% | Academic milestone |
 | 3. Institution and campus management | 0 verified, 4 partial | 0 / 10 | 0.0% | Foundation milestone |
 | 4. Admissions and CRM | 1 verified, 5 partial | 1 / 21 | 4.8% | Academic milestone |
-| 5. Student information system | 7 verified, 2 partial | 7 / 16 | 43.8% | Academic history milestone |
+| 5. Student information system | 8 verified, 2 partial | 8 / 16 | 50.0% | Reviewed graduation milestone |
 | 6. Academic management | 7 verified, 5 partial | 7 / 17 | 41.2% | Course completion milestone |
-| 7. Academic progression and rollover | 16 verified, 3 partial | 16 / 23 | 69.6% | Student academic standing milestone |
+| 7. Academic progression and rollover | 17 verified, 3 partial | 17 / 23 | 73.9% | Reviewed graduation milestone |
 | 8. Timetable and scheduling | 1 verified, 2 partial | 1 / 12 | 8.3% | Course delivery and attendance milestone |
 | 9. Attendance management | 7 verified, 0 partial | 7 / 13 | 53.8% | Attendance eligibility milestone |
 | 10. Examination management | 1 verified, 6 partial | 1 / 24 | 4.2% | Internal assessment milestone |
@@ -75,9 +76,9 @@ The tracker has 41 of 561 requirements verified (7.3%), with 43 partial and 477 
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 46 cases across SQLite and PostgreSQL. Academic history cases cover awaiting and published results, deduplicated credits for repeated courses, preserved withdrawals, filtering, pagination, placement reversals and scoped CSV access.
-- Nine Chromium flows passed, including the consolidated academic history with rollover, result filtering and CSV download.
-- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0013` through `0014` passed with no Alembic metadata differences.
+- Pytest passed 48 cases across SQLite and PostgreSQL. Graduation coverage includes required courses and official credits, frozen policy evidence, independent review, concurrent retries, stale rollover protection, institution isolation and RLS.
+- Nine Chromium flows passed, including the progression from published course credits and academic history to an independently reviewed graduation award.
+- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0014` through `0015` passed with no Alembic metadata differences.
 
 ## Deployment candidate verification
 
@@ -95,7 +96,7 @@ The tracker has 41 of 561 requirements verified (7.3%), with 43 partial and 477 
 
 ## Resume development
 
-Add reviewed graduation using earned credits and the applicable curriculum. Continue with the remaining readmission process and academic policy workflows.
+Convert reviewed graduates into scoped alumni records without creating a second student identity. Continue with section allocation, readmission placement and the remaining academic policy workflows.
 
 | Source milestone | Git commit |
 | --- | --- |
@@ -110,5 +111,6 @@ Add reviewed graduation using earned credits and the applicable curriculum. Cont
 | Academic rollover milestone | `9365cec83f19dbd36e340b8364a1888c9a15f513` |
 | Student academic standing milestone | `d9f239fde8511433150f39c8593126fcf0dba222` |
 | Student profile milestone | `efd76146b7b27b047158cc31ca11db7d74f7c5fd` |
+| Academic history milestone | `8bb1eb01c133fe0dfd8906ba9c294f1830a5845f` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.

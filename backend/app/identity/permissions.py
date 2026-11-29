@@ -36,6 +36,10 @@ class Permission(StrEnum):
     PROGRESSION_EXECUTE = "progression.execute"
     STANDING_READ = "student.standing.read"
     STANDING_MANAGE = "student.standing.manage"
+    GRADUATION_READ = "graduation.read"
+    GRADUATION_CONFIGURE = "graduation.configure"
+    GRADUATION_SUBMIT = "graduation.submit"
+    GRADUATION_AWARD = "graduation.award"
 
 
 LABELS = {
@@ -73,4 +77,8 @@ LABELS = {
     Permission.PROGRESSION_EXECUTE: "Apply approved rollovers and reversals",
     Permission.STANDING_READ: "View student academic standing and decision history",
     Permission.STANDING_MANAGE: "Request and apply approved student standing changes",
+    Permission.GRADUATION_READ: "View graduation eligibility, reviews and awards",
+    Permission.GRADUATION_CONFIGURE: "Configure curriculum and credit requirements for graduation",
+    Permission.GRADUATION_SUBMIT: "Submit graduation for independent approval",
+    Permission.GRADUATION_AWARD: "Record graduation after independent approval",
 }

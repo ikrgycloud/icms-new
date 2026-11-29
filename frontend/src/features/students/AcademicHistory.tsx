@@ -30,6 +30,7 @@ export function AcademicHistory() {
   const canList = useCan('student.read');
   const canExport = useCan('student.history.export');
   const canReadRollovers = useCan('progression.read');
+  const canReadGraduation = useCan('graduation.read');
   const path = `/students/${studentId}/academic-history`;
   const [q, setQ] = useState('');
   const [year, setYear] = useState('');
@@ -64,7 +65,9 @@ export function AcademicHistory() {
 
   return <>
     {canList && <Button component={Link} to="/students" startIcon={<ArrowBack />} className="back-link">Student records</Button>}
-    <PageHeading title={report ? `${report.name} · Academic history` : 'Academic history'} description={report?.registration_number} />
+    <PageHeading title={report ? `${report.name} · Academic history` : 'Academic history'} description={report?.registration_number}>
+      {report && canReadGraduation && <Button component={Link} to={`/students/${studentId}/graduation`}>Graduation</Button>}
+    </PageHeading>
     {report &&
       <section className="panel detail-panel" aria-labelledby="enrollment-history-heading">
         <h2 id="enrollment-history-heading">Enrollment</h2>

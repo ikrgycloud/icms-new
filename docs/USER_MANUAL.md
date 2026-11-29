@@ -68,6 +68,12 @@ Use **Academic structure** to manage program regulations, academic years, semest
 
 Open **Student records → Academic history** to view initial and current placement, past movements and course outcomes. Search by course name or code, or filter by year and outcome. **Export CSV** downloads all course records that match those filters when the active role has export permission.
 
+## Graduation
+
+1. Open **Student records → Graduation**. An authorized administrator can select a published curriculum and save the regulation's qualification and minimum credits.
+2. Review the student's eligibility. Use **Request graduation** to propose an award date when the required courses and credits are complete.
+3. An independent reviewer opens **Open graduation review** and reviews the recorded course evidence before approving. A registrar then chooses **Award graduation**. The student's registry row shows **Graduated**.
+
 ## Audit history
 
 An audit role can expand a row to view its request identifier and digest. Use **Verify ledger** to check sequence and integrity of the tenant's recorded entries.

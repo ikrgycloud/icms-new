@@ -190,6 +190,8 @@ def moves_for(session, rollover, *, reversal=False):
     expected_section = rollover.target_section_id if reversal else rollover.source_section_id
     target_section = rollover.source_section_id if reversal else rollover.target_section_id
     for _, initial, placement, movement_id, standing in current:
+        if standing == "graduated":
+            raise HTTPException(409, "A graduate's reviewed placement is retained")
         if not reversal and standing != "active":
             raise HTTPException(
                 409, "An approved student's academic standing changed. Prepare a fresh preview"

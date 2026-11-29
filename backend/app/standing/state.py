@@ -1,6 +1,7 @@
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 
 from backend.app.admissions.models import Student
+from backend.app.graduation.models import Graduation
 from backend.app.standing.models import StandingChange
 
 TRANSITIONS = {
@@ -26,9 +27,16 @@ def latest_change(student_id):
 
 def current_standing():
     query = latest_change(Student.id).with_only_columns(StandingChange.target_status).correlate(Student)
-    return func.coalesce(query.scalar_subquery(), "active")
+    award = graduation_award(Student.id).correlate(Student)
+    return case((award.exists(), "graduated"), else_=func.coalesce(query.scalar_subquery(), "active"))
+
+
+def graduation_award(student_id):
+    return select(Graduation.id).where(Graduation.student_id == student_id, Graduation.awarded_at.is_not(None))
 
 
 def standing_version(session, student_id):
     row = session.scalar(latest_change(student_id))
+    if session.scalar(graduation_award(student_id)):
+        return "graduated", row.applied_version if row else 0
     return (row.target_status, row.applied_version) if row else ("active", 0)

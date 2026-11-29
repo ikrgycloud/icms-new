@@ -320,7 +320,7 @@ test('academic staff deliver a course and independently review an attendance cor
   await expect(shortage.getByRole('cell', { name: 'Shortage', exact: true })).toBeVisible();
 });
 
-test('published course credits support a reviewed rollover and reversal', async ({ page }) => {
+test('published course credits support rollover, reversal, academic history and reviewed graduation', async ({ page }) => {
   test.setTimeout(120_000);
   await signIn(page, 'cedar-admin');
   await navigate(page, 'Course delivery');
@@ -542,6 +542,42 @@ test('published course credits support a reviewed rollover and reversal', async 
   const download = await exportResult;
   expect(download.suggestedFilename()).toBe('academic-history.csv');
   expect(readFileSync((await download.path())!, 'utf8')).toContain('passed,75.00,4.00');
+
+  await page.getByRole('link', { name: 'Graduation', exact: true }).click();
+  await page.getByRole('button', { name: 'Configure graduation policy' }).click();
+  await dialog.getByRole('combobox', { name: 'Curriculum version' }).selectOption({ label: 'Cedar assessment curriculum · Version 1' });
+  await dialog.getByLabel('Qualification name').fill('Programming Foundations Diploma');
+  await dialog.getByLabel('Minimum graduation credits').fill('4');
+  await dialog.getByRole('button', { name: 'Save graduation policy' }).click();
+  await expect(page.getByText('Eligible', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Request graduation', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Send graduation for review' }).click();
+  const graduationReview = page.getByRole('link', { name: 'Open graduation review' });
+  await expect(graduationReview).toBeVisible();
+  const graduationUrl = page.url();
+  const graduationReviewUrl = (await graduationReview.getAttribute('href'))!;
+  await expect(page.getByRole('button', { name: 'Award graduation' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-rollover-reviewer');
+  await page.goto(graduationReviewUrl);
+  await page.getByRole('link', { name: 'View graduation record' }).click();
+  await page.locator('summary').filter({ hasText: 'Course evidence' }).click();
+  await expect(page.getByText('CS101 · Programming Foundations · 4.00 credits')).toBeVisible();
+  await page.getByRole('link', { name: 'Open graduation review' }).click();
+  await page.getByRole('button', { name: 'Approve graduation', exact: true }).click();
+  await dialog.getByLabel('Reason for decision').fill('Published results meet the diploma curriculum and credit rule.');
+  await dialog.getByRole('button', { name: 'Record decision' }).click();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'cedar-admin');
+  await page.goto(graduationUrl);
+  await page.getByRole('button', { name: 'Award graduation', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Confirm graduation award' }).click();
+  await expect(page.getByRole('cell', { name: 'Awarded', exact: true })).toBeVisible();
+  await navigate(page, 'Student records');
+  await expect(student.getByRole('cell', { name: 'Graduated', exact: true })).toBeVisible();
 });
 
 test('a registrar applies an independently reviewed suspension and the registry shows the new standing', async ({ page }) => {

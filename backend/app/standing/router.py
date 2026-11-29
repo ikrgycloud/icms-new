@@ -10,7 +10,7 @@ from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor, institution_scope
 from backend.app.standing.models import StandingChange
 from backend.app.standing.schemas import ApplyInput, ChangeInput, StandingChangeView, StandingView
-from backend.app.standing.service import change_view, changes_for
+from backend.app.standing.service import active_request, change_view, changes_for
 from backend.app.standing.state import TRANSITIONS, standing_version
 from backend.app.teaching.schemas import RecordId
 
@@ -18,15 +18,6 @@ router = APIRouter(
     prefix="/groups/{group_id}/students/{student_id}/standing", tags=["Student academic standing"]
 )
 Offset = Annotated[int, Query(ge=0, le=100_000)]
-
-
-def active_request(session, student):
-    return session.scalar(
-        changes_for(student)
-        .with_only_columns(StandingChange.id)
-        .where(StandingChange.applied_at.is_(None), Approval.status.in_(("pending", "approved")))
-        .limit(1)
-    )
 
 
 @router.get("", response_model=StandingView)

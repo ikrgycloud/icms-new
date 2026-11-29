@@ -96,6 +96,7 @@ def course_attempts(student):
             outcome.label("outcome"),
             CourseResult.percentage,
             CourseResult.credits.label("earned_credits"),
+            CourseResult.batch_id.label("result_batch_id"),
             case((CourseResult.outcome.is_not(None), CourseResultBatch.published_at)).label("published_at"),
         )
         .select_from(Registration)

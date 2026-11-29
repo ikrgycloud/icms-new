@@ -33,6 +33,7 @@ export function StandingRecord() {
   const canSeeStudents = useCan('student.read');
   const canReview = useCan('approval.read');
   const canManage = useCan('student.standing.manage');
+  const canReadGraduation = useCan('graduation.read');
   const write = useGroupWrite();
   const [offset, setOffset] = useState(0);
   const [dialog, setDialog] = useState<Dialog>();
@@ -42,6 +43,7 @@ export function StandingRecord() {
     {canSeeStudents && <Button component={Link} to="/students" startIcon={<ArrowBack />}>Student records</Button>}
     <PageHeading title={`${student.name} · Academic standing`} description={student.registration_number}>
       <StatusPill status={student.current_status} />
+      {student.current_status === 'graduated' && canReadGraduation && <Button component={Link} to={`/students/${studentId}/graduation`}>View graduation</Button>}
       {student.available_actions.length > 0 && <Button variant="contained" onClick={() =>
         setDialog({ kind: 'request', version: student.current_version, actions: student.available_actions })
       }>Request standing change</Button>}

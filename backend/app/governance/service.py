@@ -12,6 +12,7 @@ COURSE_COMPLETION = "course-completion"
 ACADEMIC_ROLLOVER = "academic-rollover"
 ROLLOVER_REVERSAL = "rollover-reversal"
 STUDENT_STANDING = "student-standing"
+GRADUATION = "graduation"
 
 
 def latest_template(session, group_id, key):

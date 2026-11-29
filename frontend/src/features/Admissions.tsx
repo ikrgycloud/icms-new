@@ -19,6 +19,7 @@ const pipeline = [
 const standings = [
   { id: 'active', name: 'Active' }, { id: 'detained', name: 'Detained' }, { id: 'suspended', name: 'Suspended' },
   { id: 'absconded', name: 'Absconded' }, { id: 'discontinued', name: 'Discontinued' }, { id: 'expired', name: 'Expired registration' },
+  { id: 'graduated', name: 'Graduated' },
 ];
 
 function ApplicationForm({ item, close }: { item?: Application; close: () => void }) {
@@ -153,7 +154,8 @@ export function Students({ initialSearch }: { initialSearch: string }) {
   const canReadStanding = useCan('student.standing.read');
   const canReadProfile = useCan('student.profile.read');
   const canReadAcademicHistory = useCan('student.history.read');
-  const hasActions = canReadHistory || canReadStanding || canReadProfile || canReadAcademicHistory;
+  const canReadGraduation = useCan('graduation.read');
+  const hasActions = canReadHistory || canReadStanding || canReadProfile || canReadAcademicHistory || canReadGraduation;
   const [q, setQ] = useState(initialSearch);
   const [institution, setInstitution] = useState('');
   const [standing, setStanding] = useState('');
@@ -183,6 +185,7 @@ export function Students({ initialSearch }: { initialSearch: string }) {
               {canReadAcademicHistory && <Button component={Link} to={`/students/${item.id}/academic-history`} size="small">Academic history</Button>}
               {canReadHistory && <Button component={Link} to={`/progression/students/${item.id}`} size="small">Placement history</Button>}
               {canReadStanding && <Button component={Link} to={`/students/${item.id}/standing`} size="small">View standing</Button>}
+              {canReadGraduation && <Button component={Link} to={`/students/${item.id}/graduation`} size="small">Graduation</Button>}
             </td>}
           </tr>)}</tbody>
         </table></div> : <Empty title="No student records found" />}

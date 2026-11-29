@@ -26,6 +26,7 @@ from backend.app.governance.service import (
     ASSESSMENT_RESULTS,
     ATTENDANCE_CORRECTION,
     COURSE_COMPLETION,
+    GRADUATION,
     ROLLOVER_REVERSAL,
     STUDENT_STANDING,
     decide,
@@ -36,6 +37,7 @@ from backend.app.governance.service import (
     show_template,
     start_request,
 )
+from backend.app.graduation.service import graduation_review
 from backend.app.identity.models import Role
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor, institution_scope
@@ -103,6 +105,8 @@ def create_template(
             Permission.STANDING_READ not in role.permissions for role in roles
         ):
             raise HTTPException(422, "Standing reviewers need permission to view student academic standing")
+        if body.key == GRADUATION and any(Permission.GRADUATION_READ not in role.permissions for role in roles):
+            raise HTTPException(422, "Graduation reviewers need permission to view graduation records")
         if body.key == ASSESSMENT_RESULTS:
             first_role = next((role for role in roles if role.id == body.stages[0].role_id), None)
             if first_role is not None and Permission.ASSESSMENT_VERIFY not in first_role.permissions:
@@ -177,6 +181,8 @@ def submit(body: RequestInput, group_id: str, actor: CurrentActor, session: Data
         raise HTTPException(422, "Submit rollovers and reversals from academic progression")
     if body.template_key == STUDENT_STANDING:
         raise HTTPException(422, "Submit standing changes from the student record")
+    if body.template_key == GRADUATION:
+        raise HTTPException(422, "Submit graduation from the student's graduation record")
     row, template = start_request(
         session, actor, group_id, body.institution_id, body.template_key, body.title
     )
@@ -232,6 +238,8 @@ def request_actions(session, actor, row, template, history):
         and session.get(StandingChange, row.id) is not None
     ):
         return []
+    if template.key == GRADUATION and "approve" in actions and Permission.GRADUATION_READ not in actor.access.permissions:
+        return []
     return actions
 
 
@@ -261,6 +269,7 @@ def detail(group_id: str, request_id: str, actor: CurrentActor, session: Databas
         if template.key in {ACADEMIC_ROLLOVER, ROLLOVER_REVERSAL}
         else None,
         "standing_review": standing_review(session, actor, row) if template.key == STUDENT_STANDING else None,
+        "graduation_review": graduation_review(session, actor, row) if template.key == GRADUATION else None,
         "actions": request_actions(session, actor, row, template, history),
         "history": [
             {

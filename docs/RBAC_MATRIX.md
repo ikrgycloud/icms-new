@@ -43,6 +43,8 @@
 | Edit personal details and contacts | — | Own group | `student.profile.manage` at group or institution scope. The screen also requires `student.profile.read`. |
 | Read academic history | — | Own group | `student.history.read` at group or institution scope. Opening from the registry also uses `student.read`. |
 | Export academic history | — | Own group | `student.history.read` and `student.history.export` at group or institution scope |
+| View and configure graduation | — | Own group | `graduation.read` to view. `graduation.configure` to edit the regulation's policy. |
+| Request, review and award graduation | — | Own group when eligible | Submit with `graduation.submit` and `approval.submit`. Review needs `graduation.read`, `approval.read` and `approval.decide`. Award with `graduation.award`. |
 
 A role never combines permissions from another assignment. Effective scope is the assigned node and permitted descendants. The requester cannot decide their own request. Each earlier stage reviewer is ineligible at subsequent stages. A template can require a specific custom approver role. Group administrators are subject to those stage rules.
 

@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from backend.app.core.schemas import Page
 from backend.app.teaching.schemas import Input
 
-Standing = Literal["active", "detained", "suspended", "absconded", "discontinued", "expired"]
+Standing = Literal["active", "detained", "suspended", "absconded", "discontinued", "expired", "graduated"]
 StandingAction = Literal[
     "detain", "suspend", "reinstate", "record_absconded", "discontinue", "expire", "readmit"
 ]

@@ -20,6 +20,15 @@ def changes_for(student):
     )
 
 
+def active_request(session, student):
+    return session.scalar(
+        changes_for(student)
+        .with_only_columns(StandingChange.id)
+        .where(StandingChange.applied_at.is_(None), Approval.status.in_(("pending", "approved")))
+        .limit(1)
+    )
+
+
 def change_view(change, approval):
     return {
         "id": change.id,

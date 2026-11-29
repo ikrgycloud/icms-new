@@ -1,5 +1,10 @@
 # Release notes
 
+## Reviewed graduation
+
+- Define curriculum and credit requirements, check eligibility and submit the published course evidence for independent review.
+- Award the approved qualification and record graduated standing while retaining the student's placement and course history.
+
 ## Academic history and course export
 
 - View original and current placement, rollover and reversal history, coursework and published results on the student's academic record.
