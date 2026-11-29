@@ -17,8 +17,9 @@
 | Publish curriculum and create or manage offerings | — | Own group | `academic.plan` within assigned scope |
 | Read course rosters, register and withdraw students | — | Own group | `academic.register` within assigned scope |
 | Schedule, reschedule and cancel teaching sessions | — | Own group | `academic.schedule` within assigned scope |
-| Read attendance sheets and course totals | — | Own group | `attendance.read` within assigned scope |
+| Read attendance sheets, course totals and eligibility reports | — | Own group | `attendance.read` within assigned scope |
 | Save and finalize attendance sheets | — | Own group | `attendance.record` within assigned scope |
+| Configure offering-level attendance policy | — | Own group | `attendance.policy` within assigned scope |
 | Request a finalized attendance correction | — | Own group | `attendance.record` and `approval.submit` at group or institution scope |
 | Decide an attendance correction | — | Own group when eligible | `attendance.read`, `approval.read` and `approval.decide` at group or institution scope and any role required by the stage |
 

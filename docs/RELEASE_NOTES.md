@@ -7,6 +7,7 @@
 - Maintain campus rooms and schedule, reschedule or cancel dated teaching sessions with room and section conflict checks.
 - Save and finalize student attendance sheets, and view totals for finalized sessions of a course offering.
 - Route corrections to independent attendance reviewers. The sheet and totals reflect final approvals and preserve the baseline marks.
+- Set offering-level attendance rules and filter the roster for students below the minimum.
 
 ## Deployment candidate
 

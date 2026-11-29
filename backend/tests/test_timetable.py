@@ -356,3 +356,81 @@ def test_finalized_attendance_correction_requires_independent_approval(icms, tim
             set_tenant(session, group)
             assert session.get(Attendance, (visit["id"], student)).mark == "absent"
         assert checked(owner.post(f"{root}/audit/verify"))["valid"]
+
+
+def test_eligibility_threshold_excused_late_and_shortage_filter(icms, timetable_setup):
+    root, group, institution, _, section, _, period = timetable_setup
+    timetable = f"{root}/timetable"
+    offering_id = period["offering_id"]
+    enrollment = f"{root}/teaching/offerings/{offering_id}/registrations"
+    reports = f"{timetable}/offerings/{offering_id}/attendance-eligibility"
+    policy = f"{timetable}/offerings/{offering_id}/attendance-policy"
+    a, b, c = [
+        insert_placed_student(icms, group, institution["id"], section["id"], "timetable-owner", number)
+        for number in ("DB-100", "DB-200", "DB-300")
+    ]
+
+    def set_registration(client, student, registered):
+        checked(client.put(f"{enrollment}/{student}", json={"registered": registered}))
+
+    def record(client, date, marks, *, finalize=True):
+        visit = checked(client.post(f"{timetable}/sessions", json={**period, "session_date": date}), 201)
+        checked(
+            client.put(
+                f"{timetable}/sessions/{visit['id']}/attendance",
+                json={
+                    "version": 1,
+                    "marks": [{"student_id": student, "mark": mark} for student, mark in marks.items()],
+                    "finalize": finalize,
+                },
+            )
+        )
+
+    def rows(client, url=reports):
+        return {row["id"]: row for row in checked(client.get(url))["items"]}
+
+    with icms.client("timetable-owner") as owner:
+        set_registration(owner, a, True)
+        set_registration(owner, b, True)
+        record(owner, "2026-11-05", {a: "present", b: "excused"})
+        set_registration(owner, b, False)
+        record(owner, "2026-11-06", {a: "late"})
+        set_registration(owner, b, True)
+        set_registration(owner, c, True)
+        record(owner, "2026-11-07", {a: "absent", b: "present", c: "present"}, finalize=False)
+        assert checked(owner.get(reports))["policy"] is None
+        assert {item["status"] for item in rows(owner).values()} == {"unconfigured"}
+
+        body = {"version": 0, "minimum_percent": "50.00", "late_as_present": False, "excused_in_total": False}
+        checked(owner.put(policy, json=body | {"minimum_percent": "50.001"}), 422)
+        icms.member(
+            owner, root, "attendance-report-viewer", ["attendance.read"], "institution", institution["id"]
+        )
+        with icms.client("attendance-report-viewer") as reader:
+            checked(reader.get(reports))
+            checked(reader.put(policy, json=body), 403)
+        first = checked(owner.put(policy, json=body))
+        assert first == {
+            "version": 1,
+            "minimum_percent": "50.00",
+            "late_as_present": False,
+            "excused_in_total": False,
+        }
+        initial = rows(owner)
+        assert (initial[a]["status"], initial[a]["rate_percent"]) == ("eligible", "50.00")
+        assert (initial[b]["status"], initial[b]["rate_percent"]) == ("no_sessions", None)
+        assert initial[c]["present"] == 0 and initial[c]["status"] == "no_sessions"
+        assert rows(owner, reports + "?shortages_only=true") == {}
+
+        second = body | {"version": 1, "minimum_percent": "50.01", "excused_in_total": True}
+        checked(owner.put(policy, json=body), 409)
+        checked(owner.put(policy, json=second))
+        shortages = rows(owner, reports + "?shortages_only=true")
+        assert set(shortages) == {a, b} and shortages[b]["rate_percent"] == "0.00"
+        checked(owner.put(policy, json=second | {"version": 2, "late_as_present": True}))
+        assert rows(owner)[a]["rate_percent"] == "100.00"
+        assert set(rows(owner, reports + "?shortages_only=true")) == {b}
+        set_registration(owner, b, False)
+        assert rows(owner)[b]["status"] == "withdrawn"
+        assert rows(owner, reports + "?shortages_only=true") == {}
+        assert checked(owner.post(f"{root}/audit/verify"))["valid"]

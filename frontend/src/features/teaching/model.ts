@@ -46,3 +46,10 @@ export function markLabel(mark: AttendanceMark) {
 export type AttendanceStudent = StudentChoice & { mark: AttendanceMark | null };
 export type AttendanceSheet = { version: number; status: SessionStatus; students: AttendanceStudent[] };
 export type AttendanceSummaryRow = StudentChoice & Record<AttendanceMark, number>;
+export interface AttendancePolicy {
+  version: number;
+  minimum_percent: string;
+  late_as_present: boolean;
+  excused_in_total: boolean;
+}
+export type EligibilityRow = AttendanceSummaryRow & { rate_percent: string | null; status: string };

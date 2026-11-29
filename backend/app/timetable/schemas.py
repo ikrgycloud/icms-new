@@ -1,9 +1,11 @@
 from datetime import date, time
+from decimal import Decimal
 from enum import StrEnum
 from typing import Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from backend.app.core.schemas import Page
 from backend.app.teaching.schemas import Input, RecordId, StudentChoice
 
 
@@ -104,3 +106,27 @@ class CorrectionView(BaseModel):
     reason: str
     status: str
     submitted_at: str
+
+
+class PolicyInput(Input):
+    version: int = Field(ge=0)
+    minimum_percent: Decimal = Field(ge=0, le=100, max_digits=5, decimal_places=2)
+    late_as_present: bool
+    excused_in_total: bool
+
+
+class PolicyView(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    version: int
+    minimum_percent: Decimal
+    late_as_present: bool
+    excused_in_total: bool
+
+
+class EligibilityRow(AttendanceSummary):
+    rate_percent: Decimal | None
+    status: str
+
+
+class EligibilityView(Page[EligibilityRow]):
+    policy: PolicyView | None

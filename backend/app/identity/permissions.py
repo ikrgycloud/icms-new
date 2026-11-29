@@ -19,6 +19,7 @@ class Permission(StrEnum):
     ACADEMIC_SCHEDULE = "academic.schedule"
     ATTENDANCE_READ = "attendance.read"
     ATTENDANCE_RECORD = "attendance.record"
+    ATTENDANCE_POLICY = "attendance.policy"
 
 
 LABELS = {
@@ -39,4 +40,5 @@ LABELS = {
     Permission.ACADEMIC_SCHEDULE: "Schedule and reschedule teaching sessions",
     Permission.ATTENDANCE_READ: "View student attendance and reports",
     Permission.ATTENDANCE_RECORD: "Record and finalize attendance",
+    Permission.ATTENDANCE_POLICY: "Set course attendance eligibility rules",
 }

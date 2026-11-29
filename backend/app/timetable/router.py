@@ -1,10 +1,10 @@
 from collections import Counter
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from sqlalchemy import func, select
+from sqlalchemy import select
 
-from backend.app.admissions.models import Application, Student
 from backend.app.core.database import Database, commit, lock_versioned, uid, utcnow
 from backend.app.core.schemas import Named, Page
 from backend.app.directory.catalog import Kind, require_active
@@ -15,8 +15,9 @@ from backend.app.teaching.models import CurriculumCourse
 from backend.app.teaching.schemas import RecordId
 from backend.app.teaching.scope import authorized_path, institution_id, path_member
 from backend.app.teaching.service import lock_offering, offering_context
-from backend.app.timetable.corrections import correction_history, create_correction, effective_mark
-from backend.app.timetable.models import Attendance, TeachingSession
+from backend.app.timetable.corrections import correction_history, create_correction
+from backend.app.timetable.models import Attendance, AttendancePolicy, TeachingSession
+from backend.app.timetable.reporting import eligibility, totals
 from backend.app.timetable.schemas import (
     AttendanceInput,
     AttendanceSheet,
@@ -24,7 +25,9 @@ from backend.app.timetable.schemas import (
     Cancel,
     CorrectionInput,
     CorrectionView,
-    Mark,
+    EligibilityView,
+    PolicyInput,
+    PolicyView,
     Reschedule,
     SessionInput,
     SessionView,
@@ -238,41 +241,56 @@ def request_correction(
 @router.get("/offerings/{offering_id}/attendance-summary", response_model=Page[AttendanceSummary])
 def summary(group_id: str, offering_id: RecordId, actor: CurrentActor, session: Database, offset: Offset = 0):
     _, path = offering_context(session, actor, group_id, offering_id, Permission.ATTENDANCE_READ)
-    counted_mark = effective_mark()
-    rows = session.execute(
-        select(
-            Student.id,
-            Student.registration_number,
-            Application.applicant_name,
-            *(func.count().filter(counted_mark == mark).label(mark.value) for mark in Mark),
-        )
-        .select_from(Attendance)
-        .join(TeachingSession, TeachingSession.id == Attendance.session_id)
-        .join(Student, Student.id == Attendance.student_id)
-        .join(
-            Application,
-            (Application.id == Student.application_id) & (Application.group_id == Student.group_id),
-        )
-        .where(
-            TeachingSession.offering_id == offering_id,
-            TeachingSession.finalized_at.is_not(None),
-            Student.group_id == group_id,
-            Student.institution_id == institution_id(path),
-        )
-        .group_by(Student.id, Student.registration_number, Application.applicant_name)
-        .order_by(Student.registration_number, Student.id)
-        .offset(offset)
-        .limit(26)
-    ).all()
-    return {
-        "items": [
-            {
-                "id": row.id,
-                "registration_number": row.registration_number,
-                "name": row.applicant_name,
-                **{mark.value: row._mapping[mark.value] for mark in Mark},
-            }
-            for row in rows[:25]
-        ],
-        "has_more": len(rows) > 25,
-    }
+    return totals(session, offering_id, group_id, institution_id(path), offset)
+
+
+@router.get("/offerings/{offering_id}/attendance-eligibility", response_model=EligibilityView)
+def attendance_eligibility(
+    group_id: str,
+    offering_id: RecordId,
+    actor: CurrentActor,
+    session: Database,
+    offset: Offset = 0,
+    shortages_only: bool = False,
+):
+    _, path = offering_context(session, actor, group_id, offering_id, Permission.ATTENDANCE_READ)
+    policy = session.get(AttendancePolicy, offering_id)
+    rows = eligibility(session, offering_id, group_id, institution_id(path), policy, offset, shortages_only)
+    return {**rows, "policy": policy}
+
+
+@router.put("/offerings/{offering_id}/attendance-policy", response_model=PolicyView)
+def configure_attendance_policy(
+    body: PolicyInput,
+    group_id: str,
+    offering_id: RecordId,
+    actor: CurrentActor,
+    session: Database,
+    request: Request,
+):
+    _, path = offering_context(
+        session, actor, group_id, offering_id, Permission.ATTENDANCE_POLICY, active=True, lock=True
+    )
+    policy = session.get(AttendancePolicy, offering_id)
+    if body.version != (policy.version if policy else 0):
+        raise HTTPException(409, "The attendance policy changed. Reload the report and try again")
+    values = body.model_dump(exclude={"version"})
+    values["minimum_percent"] = body.minimum_percent.quantize(Decimal("0.01"))
+    if policy is None:
+        policy = AttendancePolicy(offering_id=offering_id, version=1, **values)
+        session.add(policy)
+    else:
+        for key, value in values.items():
+            setattr(policy, key, value)
+        policy.version += 1
+    actor.record(
+        session,
+        request,
+        group_id,
+        "attendance.policy_updated",
+        offering_id,
+        institution_id=institution_id(path),
+        data={**body.model_dump(mode="json"), "version": policy.version},
+    )
+    commit(session)
+    return policy

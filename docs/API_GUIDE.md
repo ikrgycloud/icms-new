@@ -26,6 +26,8 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET, PUT /groups/{id}/timetable/sessions/{session_id}/attendance` | Read or save one sheet for a teaching period |
 | `GET, POST /groups/{id}/timetable/sessions/{session_id}/attendance-corrections` | Browse or request a correction to a finalized student's mark |
 | `GET /groups/{id}/timetable/offerings/{offering_id}/attendance-summary` | Read student totals from finalized sessions |
+| `PUT /groups/{id}/timetable/offerings/{offering_id}/attendance-policy` | Configure the minimum percentage and whether late and excused marks count |
+| `GET /groups/{id}/timetable/offerings/{offering_id}/attendance-eligibility` | Report the outcome for each roster member using the applied policy and finalized marks |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 
 Use `X-ICMS-Grant` with an assignment ID returned by the session endpoint to select a role. Omit it to use the first active assignment. In OIDC mode send `Authorization: Bearer <access-token>`. Local API clients keep the session cookie and set `Origin` to the application origin when mutating. Most paged lists accept `q` and `offset`. The audit ledger pages using the `next_before` cursor.
@@ -37,3 +39,5 @@ Curriculum publication uses `expected_version`, with zero for the first version.
 Session times use `HH:MM` in the campus local clock. Dates must fall in the section's semester. Room and section bookings may share a boundary minute. An attendance save includes the session version and one mark per roster member. The first save snapshots the roster. Send `finalize: true` to finalize the sheet. The four marks are `present`, `late`, `absent` and `excused`.
 
 An attendance correction supplies `student_id`, `expected_mark`, `requested_mark` and `reason`. Submit to a finalized session with an `attendance-correction` approval template. A mark can have one pending correction at a time. Record reviewer decisions via the approvals API. Final approval updates the mark used in the sheet and summary, while the original mark and prior requests remain in history.
+
+Configure attendance policy with `version`, `minimum_percent`, `late_as_present` and `excused_in_total`. Version zero creates the policy. The eligibility report compares the unrounded ratio with the threshold and displays the percentage to two decimals. Pass `shortages_only=true` to see active registrations below the threshold. Rows without counted sessions have a null percentage.

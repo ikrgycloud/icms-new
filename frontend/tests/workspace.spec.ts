@@ -302,4 +302,20 @@ test('academic staff deliver a course and independently review an attendance cor
   await scheduled.getByRole('button', { name: 'Attendance', exact: true }).click();
   await page.getByRole('button', { name: 'Show course totals' }).click();
   await expect(totals.getByRole('row').filter({ hasText: 'Aanya Rao' }).getByRole('cell').nth(5)).toHaveText('1');
+
+  await navigate(page, 'Course delivery');
+  await page.getByRole('button', { name: 'Offerings and registration' }).click();
+  await expect(sectionOption).toHaveCount(1);
+  await section.selectOption(await sectionOption.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'Attendance eligibility', exact: true }).click();
+  await expect(page.getByText('No attendance policy configured')).toBeVisible();
+  await page.getByRole('button', { name: 'Configure attendance policy' }).click();
+  await dialog.getByLabel('Minimum attendance percentage').fill('75');
+  await dialog.getByRole('checkbox', { name: 'Excused marks count toward the total' }).check();
+  await dialog.getByRole('button', { name: 'Save policy' }).click();
+  await expect(page.getByText('Minimum attendance 75.00%')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Show shortages only' }).check();
+  const shortage = page.getByRole('row').filter({ hasText: 'Aanya Rao' });
+  await expect(shortage.getByRole('cell', { name: '0.00%', exact: true })).toBeVisible();
+  await expect(shortage.getByRole('cell', { name: 'Shortage', exact: true })).toBeVisible();
 });

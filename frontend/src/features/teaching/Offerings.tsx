@@ -7,6 +7,7 @@ import { params } from '../../services/api';
 import type { Page } from '../../services/types';
 import type { AcademicChoice, Curriculum, Offering, Registration, StudentChoice } from './model';
 import { AcademicPicker } from './AcademicPicker';
+import { Eligibility } from './Eligibility';
 
 function OfferingForm({ section, existing, close }: { section: AcademicChoice; existing?: Offering; close: () => void }) {
   const [version, setVersion] = useState<Curriculum | undefined>();
@@ -89,28 +90,32 @@ function Roster({ offering, active }: { offering: Offering; active: boolean }) {
 function SectionOfferings({ section }: { section: AcademicChoice }) {
   const canPlan = useCan('academic.plan');
   const canRegister = useCan('academic.register');
+  const canReadAttendance = useCan('attendance.read');
+  const hasActions = canPlan || canRegister || canReadAttendance;
   const [offset, setOffset] = useState(0);
   const [editing, setEditing] = useState<Offering | null | undefined>();
-  const [rosterId, setRosterId] = useState('');
+  const [detail, setDetail] = useState<{ id: string; view: 'roster' | 'eligibility' }>();
   const offerings = useGroupQuery<Page<Offering>>(`/teaching/sections/${section.id}/offerings?offset=${offset}`);
   return <>
     <div className="panel-heading"><div><h2>Section offerings</h2><p>Manage course seats and registration for this section.</p></div>
       {canPlan && section.active && <Button variant="contained" startIcon={<Add />} onClick={() => setEditing(null)}>Create offering</Button>}</div>
     <QueryView query={offerings}>{(data) => {
-      const selected = data.items.find((item) => item.id === rosterId);
+      const selected = data.items.find((item) => item.id === detail?.id);
       return <>
         {data.items.length ? <div className="table-wrap"><table>
-          <thead><tr><th>Course</th><th>Credits</th><th>Seats filled</th><th>Registration</th>{(canPlan || canRegister) && <th>Actions</th>}</tr></thead>
+          <thead><tr><th>Course</th><th>Credits</th><th>Seats filled</th><th>Registration</th>{hasActions && <th>Actions</th>}</tr></thead>
           <tbody>{data.items.map((item) => <tr key={item.id}>
             <td><strong>{item.course.code}</strong><small className="table-subtitle">{item.course.name}</small></td>
             <td>{item.course.credits}</td><td>{item.registered_count} / {item.capacity}</td>
             <td><StatusPill status={item.registration_open ? 'open' : 'closed'} /></td>
-            {(canPlan || canRegister) && <td>{canRegister && <Button size="small" onClick={() => setRosterId(item.id)}>Roster</Button>}
+            {hasActions && <td>{canRegister && <Button size="small" onClick={() => setDetail({ id: item.id, view: 'roster' })}>Roster</Button>}
+              {canReadAttendance && <Button size="small" onClick={() => setDetail({ id: item.id, view: 'eligibility' })}>Attendance eligibility</Button>}
               {canPlan && (section.active || item.registration_open) && <Button size="small" onClick={() => setEditing(item)}>Manage</Button>}</td>}
           </tr>)}</tbody>
         </table></div> : <Empty title="No course offerings in this section" />}
-        <Pagination offset={offset} hasMore={data.has_more} onChange={(value) => { setOffset(value); setRosterId(''); }} />
-        {selected && canRegister && <Roster key={selected.id} offering={selected} active={section.active} />}
+        <Pagination offset={offset} hasMore={data.has_more} onChange={(value) => { setOffset(value); setDetail(undefined); }} />
+        {selected && detail?.view === 'roster' && canRegister && <Roster key={selected.id} offering={selected} active={section.active} />}
+        {selected && detail?.view === 'eligibility' && canReadAttendance && <Eligibility key={selected.id} offering={selected} active={section.active} />}
       </>;
     }}</QueryView>
     {editing !== undefined && <OfferingForm section={section} existing={editing ?? undefined} close={() => {

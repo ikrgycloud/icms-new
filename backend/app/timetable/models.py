@@ -1,12 +1,15 @@
 from datetime import date, datetime, time
+from decimal import Decimal
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Numeric,
     String,
     Time,
     UniqueConstraint,
@@ -73,3 +76,17 @@ class AttendanceCorrection(Base):
     previous_mark: Mapped[str] = mapped_column(String(12))
     requested_mark: Mapped[str] = mapped_column(String(12))
     reason: Mapped[str] = mapped_column(String(600))
+
+
+class AttendancePolicy(Base):
+    __tablename__ = "attendance_policies"
+    __table_args__ = (
+        CheckConstraint("version > 0"),
+        CheckConstraint("minimum_percent BETWEEN 0 AND 100"),
+    )
+
+    offering_id: Mapped[str] = mapped_column(ForeignKey("course_offerings.id"), primary_key=True)
+    version: Mapped[int] = mapped_column()
+    minimum_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    late_as_present: Mapped[bool] = mapped_column(Boolean)
+    excused_in_total: Mapped[bool] = mapped_column(Boolean)

@@ -121,7 +121,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M07.01 | Semester promotion | Pending | — |
 | M07.02 | Year promotion | Pending | — |
 | M07.03 | Credit-based progression | Pending | — |
-| M07.04 | Attendance-based eligibility | Pending | — |
+| M07.04 | Attendance-based eligibility | Partial | Offering attendance policies and student eligibility reports are available. Progression gates and rollover integration remain open. |
 | M07.05 | Examination-based eligibility | Pending | — |
 | M07.06 | Backlog subjects | Pending | — |
 | M07.07 | Supplementary examinations | Pending | — |
@@ -173,9 +173,9 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M09.08 | Biometric integration | Pending | — |
 | M09.09 | Attendance correction requests | Verified | Request a revised student mark with a reason. Correction history and revised totals preserve the original finalized mark. API and browser checks. |
 | M09.10 | Approval workflows | Verified | A versioned attendance-correction template routes the request to independent reviewers. Only final approval changes the effective mark. API and browser checks. |
-| M09.11 | Attendance shortage | Pending | — |
+| M09.11 | Attendance shortage | Verified | A versioned course-offering policy supplies exact attendance thresholds and a shortage filter. Reports distinguish insufficient data and withdrawn students. API and browser checks. |
 | M09.12 | Parent notifications | Pending | — |
-| M09.13 | Eligibility reports | Pending | — |
+| M09.13 | Eligibility reports | Verified | A scoped roster report shows finalized counts, the applied policy, the attendance percentage and the eligibility outcome. Approved corrections feed the calculation. API and browser checks. |
 
 ## 10. Examination management
 
