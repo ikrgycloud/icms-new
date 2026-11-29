@@ -25,3 +25,9 @@ stateDiagram-v2
 ```
 
 Each decision compares the record version. If it has changed, reload the detail before deciding again. The current engine implements sequential approvals. See the [development status](../DEVELOPMENT_STATUS.md) for later routing and delegation requirements.
+
+## Attendance corrections
+
+Publish a template with key `attendance-correction`. Each reviewer needs permission to read attendance and decide approvals. An attendance recorder with institutional approval submission permission requests a change from a finalized sheet. The request carries the current mark, the proposed mark and a reason.
+
+While a correction is pending, the sheet and totals use the existing mark. Final approval applies the proposed mark to the sheet and reports. Rejected, returned and cancelled requests remain in the correction history. A new request can be submitted once the previous request reaches a decision.

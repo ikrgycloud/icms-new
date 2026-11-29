@@ -69,10 +69,11 @@ Percentages use **verified functional requirements ÷ functional requirements li
 
 - Pytest passed 34 cases with the PostgreSQL fixture enabled, including 12 PostgreSQL cases using row-level security. These cover immutable curricula, competition for the last seat, concurrent bookings, tenant boundaries, two-stage attendance correction and threshold calculations.
 - All six Chromium flows passed against a disposable local workspace, including a workflow from curriculum publication to registration, attendance correction and shortage reporting.
-- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite upgrades and downgrades from `0004` through `0008` and the Alembic metadata checks passed.
+- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL upgrade and downgrade checks from `0004` through `0008` passed with no Alembic metadata differences.
 
 ## Deployment candidate verification
 
+- The image built from `f5b47bb` passed the local release smoke test using schema revision `0008`. Chromium signed in and out with Keycloak S256 and OTP. The fixture restored a PostgreSQL backup and verified the group created through the browser.
 - The release image passed on an HTTPS staging fixture with PostgreSQL certificate verification, a restricted SQL role and a separate migration role. Preflight rejected the migration role for application runtime.
 - Chromium completed Keycloak S256 PKCE, OTP, platform subject binding, group provisioning and federated sign-out. A PostgreSQL dump was restored to a fresh fixture database and the provisioned group was verified.
 - Both AWS Terraform roots passed validation and three mocked plan tests. Account-specific AWS verification remains pending.
@@ -92,7 +93,9 @@ Build assessments and academic results. Course completions and earned credits wi
 | --- | --- |
 | Foundation milestone | `ae9d59dc05c6ef93bbb25696f0371ea982c1444e` |
 | Academic milestone | `b0ae3f6a49ece03b3832dff608b02a0dc7c98129` |
+| Deployment candidate | `92bcbf650cf2d8dc855197c28dd318d2e0ead018` |
 | Course delivery and attendance milestone | `e0737b7fd67f1b2b8185f86070d0ad1e286ac9ba` |
 | Attendance correction milestone | `ce33180e93b532d5dd02fc4ec2e715fceaa06fa4` |
+| Attendance eligibility milestone | `f5b47bba994874123f4e665e151feea9e1c453af` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.

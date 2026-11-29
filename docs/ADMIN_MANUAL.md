@@ -6,6 +6,8 @@
 4. In **Users & roles**, create a group member, define the role's permissions, and assign it at group, institution, campus or department level. Dates in the assignment form use the operator's local timezone and are stored in UTC.
 5. For admissions, assign separate officer and reviewer roles at institution level. Publish the `admissions` template and select a reviewer role for its stage.
 6. Open **Academic structure** to add regulations, teaching years, terms, sections and course credits for your programs.
-7. Verify the ledger from **Audit history**. To remove access, revoke an assignment or have a group administrator suspend the member.
+7. Add rooms to the campus directory. Grant course planning, registration, scheduling and attendance permissions to staff who operate those workflows.
+8. Publish the `attendance-correction` template and assign eligible approvers independently of the person submitting corrections. Use the relevant offering's **Attendance eligibility** panel to set attendance policy with an authorized role.
+9. Verify the ledger from **Audit history**. To remove access, revoke an assignment or have a group administrator suspend the member.
 
 Platform group suspension takes effect on the next tenant request. An institution or campus can be suspended without deleting historical rows. Take a database backup before any deployment migration. The [RBAC matrix](RBAC_MATRIX.md) documents management limits.
