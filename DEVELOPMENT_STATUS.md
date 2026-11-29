@@ -26,6 +26,8 @@ The application connects educational-group provisioning and admissions to course
 
 Percentages use **verified functional requirements ÷ functional requirements listed in the brief** for each module. Partial entries contribute zero. The reference repository's features and unrun acceptance tests contribute zero. See [individual requirements](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
+The tracker has 20 of 561 requirements verified (3.6%), with 40 partial and 501 pending.
+
 | Module | Status | Verified / required | Completion | Latest implementation |
 | --- | --- | ---: | ---: | --- |
 | 1. Platform administration | 1 verified, 1 partial | 1 / 9 | 11.1% | Foundation milestone |
@@ -100,5 +102,6 @@ Build a term progression preview for a program and regulation. Aggregate credits
 | Attendance correction milestone | `ce33180e93b532d5dd02fc4ec2e715fceaa06fa4` |
 | Attendance eligibility milestone | `f5b47bba994874123f4e665e151feea9e1c453af` |
 | Internal assessment milestone | `60013144af4b6224e66d4ad2a77b0d8f116aafdf` |
+| Course completion milestone | `3fe1c4eeb01c7d5871abd8e5125b719cb59b3adc` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.
