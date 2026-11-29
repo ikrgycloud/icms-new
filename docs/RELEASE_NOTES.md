@@ -1,5 +1,10 @@
 # Release notes
 
+## Section capacity
+
+- Set a section limit and view assigned and available seats in Academic progression.
+- Initial enrollment and reviewed rollovers respect the available seats. Reversal checks capacity before restoring students to the source section.
+
 ## Alumni conversion and directory
 
 - Convert an awarded graduate using the existing student identity and qualification.

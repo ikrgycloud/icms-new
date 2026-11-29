@@ -469,6 +469,10 @@ test('published credits support academic history, rollover, graduation and alumn
   const sourceOption = source.locator('option').filter({ hasText: /Section A .* Cedar College of Engineering$/ });
   await expect(sourceOption).toHaveCount(1);
   await source.selectOption(await sourceOption.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'Set capacity' }).click();
+  await dialog.getByLabel('Maximum assigned students').fill('2');
+  await dialog.getByRole('button', { name: 'Save capacity' }).click();
+  await expect(page.getByText('1 assigned · 2 seats · 1 available')).toBeVisible();
   await page.getByRole('button', { name: 'Configure policy' }).click();
   await dialog.getByLabel('Minimum earned credits').fill('4');
   await dialog.getByLabel('Minimum published result percentage').fill('70');

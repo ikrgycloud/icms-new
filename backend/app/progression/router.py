@@ -1,13 +1,15 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
+from pydantic import Field
 from sqlalchemy import or_, select
 
+from backend.app.academics.capacity import SeatAvailability, SectionCapacity, ensure_seats, seat_status
 from backend.app.academics.models import Regulation, Section, Semester
 from backend.app.admissions.models import Student
 from backend.app.core.database import Database, commit, lock_versioned, utcnow
 from backend.app.core.schemas import Page
-from backend.app.directory.catalog import Kind, path_query, scope_filter
+from backend.app.directory.catalog import Kind, path_query, require_active, scope_filter
 from backend.app.governance.models import Approval
 from backend.app.governance.service import (
     ACADEMIC_ROLLOVER,
@@ -50,7 +52,7 @@ from backend.app.progression.service import (
     scoped_rollovers,
     update_placements,
 )
-from backend.app.teaching.schemas import RecordId
+from backend.app.teaching.schemas import Input, RecordId
 from backend.app.teaching.scope import academic_choices, authorized_path, institution_id, path_member
 
 router = APIRouter(prefix="/groups/{group_id}/progression", tags=["Academic progression"])
@@ -60,6 +62,11 @@ Search = Annotated[str, Query(max_length=160)]
 
 class ReversalExecution(DecisionVersion):
     reversal_id: RecordId
+
+
+class SectionCapacityInput(Input):
+    capacity: int | None = Field(gt=0, le=2147483647)
+    version: int = Field(ge=0)
 
 
 @router.get("/sections")
@@ -93,6 +100,61 @@ def destinations(group_id: str, section_id: RecordId, actor: CurrentActor, sessi
 def policy(group_id: str, section_id: RecordId, actor: CurrentActor, session: Database):
     path = authorized_path(session, actor, group_id, Kind.SECTION, section_id, Permission.PROGRESSION_READ)
     return session.get(ProgressionPolicy, path_member(path, Regulation).id)
+
+
+@router.get("/sections/{section_id}/capacity", response_model=SeatAvailability)
+def section_capacity(group_id: str, section_id: RecordId, actor: CurrentActor, session: Database):
+    authorized_path(session, actor, group_id, Kind.SECTION, section_id, Permission.PROGRESSION_READ)
+    return seat_status(session, section_id, group_id)
+
+
+@router.put("/sections/{section_id}/capacity", response_model=SeatAvailability)
+def update_section_capacity(
+    body: SectionCapacityInput,
+    group_id: str,
+    section_id: RecordId,
+    actor: CurrentActor,
+    session: Database,
+    request: Request,
+):
+    path = authorized_path(
+        session, actor, group_id, Kind.SECTION, section_id, Permission.PROGRESSION_MANAGE, active=True
+    )
+    lock_versioned(session, path[0])
+    require_active(path)
+    current = seat_status(session, section_id, group_id)
+    if current.version != body.version:
+        raise HTTPException(409, "Reload the current section capacity")
+    if body.capacity is not None and body.capacity < current.allocated:
+        raise HTTPException(409, "Capacity cannot be lower than the assigned student count")
+    if current.capacity == body.capacity:
+        return current
+    record = session.get(SectionCapacity, section_id)
+    if record is None:
+        record = SectionCapacity(
+            section_id=section_id, group_id=group_id, institution_id=institution_id(path)
+        )
+        session.add(record)
+    record.capacity = body.capacity
+    record.version = current.version + 1
+    actor.record(
+        session,
+        request,
+        group_id,
+        "section.capacity_changed",
+        section_id,
+        institution_id=institution_id(path),
+        data={
+            "previous_capacity": current.capacity,
+            "capacity": record.capacity,
+            "allocated": current.allocated,
+            "version": record.version,
+        },
+    )
+    session.flush()
+    result = seat_status(session, section_id, group_id)
+    commit(session)
+    return result
 
 
 @router.put("/sections/{section_id}/policy", response_model=PolicyView)
@@ -177,6 +239,7 @@ def preview(
         "policy": applied_policy,
         "preview_token": token,
         "transition": transition_kind(source, target),
+        "destination_capacity": seat_status(session, target[0].id, group_id),
     }
 
 
@@ -199,6 +262,7 @@ def submit(
     stats = rollup(row.outcome for row in rows)
     if not stats["eligible"] and not stats["exception"]:
         raise HTTPException(409, "The rollover needs at least one eligible or exception student")
+    ensure_seats(session, target[0].id, group_id, stats["eligible"] + stats["exception"])
     approval, template = start_request(
         session,
         actor,
@@ -300,6 +364,7 @@ def apply(
         raise HTTPException(409, "Apply the current approved rollover")
     if run.applied_at is None:
         moves = moves_for(session, run)
+        ensure_seats(session, run.target_section_id, group_id, len(moves))
         run.applied_at = utcnow()
         update_placements(session, moves)
         actor.record(
@@ -391,6 +456,7 @@ def reverse(
         raise HTTPException(409, "Use the current approved reversal")
     if reversal.applied_at is None:
         moves = moves_for(session, run, reversal=True)
+        ensure_seats(session, run.source_section_id, group_id, len(moves))
         reversal.applied_at = utcnow()
         update_placements(session, moves)
         actor.record(

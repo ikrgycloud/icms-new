@@ -27,8 +27,11 @@ export interface Candidate extends StudentChoice {
 }
 
 export type Preview = Page<Candidate> & {
+  destination_capacity: Capacity;
   policy: Policy; summary: Summary; preview_token: string; transition: Transition;
 };
+
+export type Capacity = { capacity: number | null; allocated: number; available: number | null; version: number };
 
 export interface Rollover {
   id: string;

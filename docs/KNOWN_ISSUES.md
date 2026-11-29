@@ -8,7 +8,7 @@
 | Timetable and attendance | Course offering reports show attendance shortages using a configured rule. Exam eligibility, notifications, recurring timetables, faculty allocations and daily attendance remain pending. |
 | Identity | The default catalog, institution identity-provider acceptance, delegated admin reviews, password reset and external session revocation remain pending. |
 | Governance | Sequential approvals are implemented. Conditional and parallel routing, SLAs, delegation, financial limits and notifications remain pending. |
-| Admissions and student lifecycle | Reviewed academic standing changes are supported. Registration expiry is recorded by staff. Readmission restores active standing under the existing student identity. Public applications, merit lists, fee collection and placement and enrollment-period changes for readmission remain pending. |
+| Admissions and student lifecycle | Enrollment observes section capacity. Reviewed academic standing changes retain assigned placements. Public applications, program seat pools, merit lists, fee collection and placement and enrollment-period changes for readmission remain pending. |
 | Student profiles | Staff maintain personal details and contacts. Guardian self-service, applicant contact intake, legal-name changes and institution privacy retention policies remain open. |
 | Alumni | Conversion, directory and current employment details are implemented for internally awarded graduates. Legacy intake, alumni self-service, networking, events, mentoring, donations, surveys and engagement reporting remain open. |
 | Audit | External anchors, archival and full security event coverage remain pending. Verification streams the whole ledger and holds its head lock on PostgreSQL. |

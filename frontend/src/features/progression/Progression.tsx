@@ -8,7 +8,29 @@ import type { Page } from '../../services/types';
 import { AcademicPicker } from '../teaching/AcademicPicker';
 import type { AcademicChoice } from '../teaching/model';
 import { Cohort } from './Cohort';
-import type { Candidate, Destination, Plan, Policy, Preview, Rollover } from './model';
+import type { Candidate, Capacity, Destination, Plan, Policy, Preview, Rollover } from './model';
+
+function SectionCapacity({ base, canManage }: { base: string; canManage: boolean }) {
+  const capacity = useGroupQuery<Capacity>(`${base}/capacity`);
+  const [editing, setEditing] = useState<Capacity>();
+  const write = useGroupWrite();
+  return <section className="panel" aria-labelledby="section-capacity-heading">
+    <QueryView query={capacity}>{(data) => <div className="panel-heading">
+      <div><h2 id="section-capacity-heading">Section capacity</h2>
+        <p>{data.allocated} assigned · {data.capacity === null ? 'Unlimited capacity' : `${data.capacity} seats · ${data.available} available`}</p>
+      </div>
+      {canManage && <Button onClick={() => setEditing(data)}>Set capacity</Button>}
+    </div>}</QueryView>
+    {editing && <FormDialog title="Set section capacity" submitLabel="Save capacity" close={() => setEditing(undefined)}
+      submit={(form) => {
+        const value = formText(form, 'capacity');
+        return write(`${base}/capacity`, 'PUT', { version: editing.version, capacity: value === '' ? null : Number(value) });
+      }}>
+      <Field label="Maximum assigned students" name="capacity" type="number" defaultValue={editing.capacity ?? ''}
+        slotProps={{ htmlInput: { min: 1, max: 2147483647, step: 1 } }} helperText="Leave blank for unlimited capacity." />
+    </FormDialog>}
+  </section>;
+}
 
 function PolicyForm({ base, policy, close }: { base: string; policy: Policy | null; close: () => void }) {
   const write = useGroupWrite();
@@ -69,6 +91,9 @@ function PreparedRollover({ base, initialPlan, initialPreview, close }: {
   const institutions = access?.scope_kind === 'institution' || access?.scope_kind === 'group';
   const write = useGroupWrite();
   const navigate = useNavigate();
+  const requiredSeats = preview.summary.eligible + preview.summary.exception;
+  const availableSeats = preview.destination_capacity.available;
+  const enoughSeats = availableSeats === null || requiredSeats <= availableSeats;
 
   async function page(next: number) {
     setLoading(true);
@@ -102,11 +127,12 @@ function PreparedRollover({ base, initialPlan, initialPreview, close }: {
       <div className="row-actions">
         <Button onClick={close}>Close preview</Button>
         {canSubmit && institutions && <Button variant="contained"
-          disabled={loading || Boolean(error) || preview.summary.eligible + preview.summary.exception === 0}
+          disabled={loading || Boolean(error) || requiredSeats === 0 || !enoughSeats}
           onClick={() => setConfirm(true)}>Submit rollover</Button>}
       </div>
     </div>
     {error && <Alert severity="warning">{error}</Alert>}
+    {!enoughSeats && <Alert severity="warning">Only {availableSeats} destination seats are available for {requiredSeats} students.</Alert>}
     <Cohort rows={preview.items} summary={preview.summary} selectException={
       canOverride && preview.policy.allow_exceptions && !loading ? setException : undefined
     } />
@@ -139,6 +165,7 @@ function SectionProgression({ section }: { section: AcademicChoice }) {
   const [offset, setOffset] = useState(0);
   const runs = useGroupQuery<Page<Rollover>>(`${base}/rollovers?offset=${offset}`);
   return <>
+    <SectionCapacity base={base} canManage={canManage} />
     <section className="panel">
       <QueryView query={policy}>{(data) => <div className="panel-heading">
         <div><h2>Progression policy</h2>

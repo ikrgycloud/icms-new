@@ -217,6 +217,12 @@ def test_approved_term_and_year_rollover_credit_attendance_history_and_reversal(
         checked(owner.post(f"{base}/rollovers", json=plan | {"preview_token": preview["preview_token"]}), 409)
 
         preview = checked(owner.post(f"{base}/preview", json=plan))
+        capacity_url = f"{root}/progression/sections/{target['id']}/capacity"
+        checked(owner.put(capacity_url, json={"capacity": 1, "version": 0}))
+        preview = checked(owner.post(f"{base}/preview", json=plan))
+        assert preview["destination_capacity"] == {"capacity": 1, "allocated": 0, "available": 1, "version": 1}
+        checked(owner.post(f"{base}/rollovers", json=plan | {"preview_token": preview["preview_token"]}), 409)
+        checked(owner.put(capacity_url, json={"capacity": 2, "version": 1}))
         run = checked(
             owner.post(f"{base}/rollovers", json=plan | {"preview_token": preview["preview_token"]}), 201
         )
@@ -231,11 +237,16 @@ def test_approved_term_and_year_rollover_credit_attendance_history_and_reversal(
         with icms.client("progression-reviewer") as reviewer:
             assert checked(reviewer.get(approval))["rollover_review"]["rollover_id"] == run["id"]
             checked(reviewer.post(f"{approval}/decisions", json=APPROVE), 204)
+        checked(owner.put(capacity_url, json={"capacity": 1, "version": 2}))
+        checked(owner.post(f"{url}/apply", json={"version": 2}), 409)
+        checked(owner.put(capacity_url, json={"capacity": 2, "version": 3}))
         with ThreadPoolExecutor(max_workers=2) as pool:
             applications = list(
                 pool.map(lambda _: checked(owner.post(f"{url}/apply", json={"version": 2})), range(2))
             )
         assert applications[0] == applications[1] and applications[0]["status"] == "applied"
+        assert checked(owner.get(capacity_url))["available"] == 0
+        checked(owner.put(capacity_url, json={"capacity": 1, "version": 4}), 409)
         student_rows = {student["id"]: student for student in checked(owner.get(f"{root}/students"))["items"]}
         assert all(student_rows[key]["initial_section_id"] == source["id"] for key in student_rows)
         assert all(student_rows[key]["current_section_id"] == target["id"] for key in (first, exception))
@@ -252,6 +263,9 @@ def test_approved_term_and_year_rollover_credit_attendance_history_and_reversal(
         checked(owner.post(f"{url}/reverse", json=reverse_input), 409)
         with icms.client("progression-reviewer") as reviewer:
             checked(reviewer.post(f"{root}/approvals/{reversal}/decisions", json=APPROVE), 204)
+        checked(owner.put(f"{base}/capacity", json={"capacity": 2, "version": 0}))
+        checked(owner.post(f"{url}/reverse", json=reverse_input), 409)
+        checked(owner.put(f"{base}/capacity", json={"capacity": None, "version": 1}))
         reversed_run = checked(owner.post(f"{url}/reverse", json=reverse_input))
         assert reversed_run["status"] == "reversed"
         assert checked(owner.post(f"{url}/reverse", json=reverse_input)) == reversed_run

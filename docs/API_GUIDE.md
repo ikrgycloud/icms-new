@@ -37,6 +37,7 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET /groups/{id}/course-results/{batch_id}`, `POST .../publish` | Read the batch report or publish approved outcomes and credits |
 | `GET /groups/{id}/progression/sections`, `GET .../{section_id}/destinations` | Find source and later destination sections in scope |
 | `GET, PUT /groups/{id}/progression/sections/{section_id}/policy` | View or version the source regulation's progression rules |
+| `GET, PUT /groups/{id}/progression/sections/{section_id}/capacity` | View assigned students and available seats, or update the scoped limit using its current version |
 | `POST /groups/{id}/progression/sections/{section_id}/preview`, `GET, POST .../rollovers` | Preview eligibility or list and submit a frozen rollover |
 | `GET /groups/{id}/progression/rollovers/{rollover_id}`, `POST .../apply`, `POST .../reversals`, `POST .../reverse` | Reconcile, apply or reverse a reviewed rollover |
 | `GET /groups/{id}/progression/students/{student_id}/history` | Browse the student's applied placements and reversals |
@@ -70,6 +71,8 @@ Send the current `version` with all edits, submissions and publication requests.
 Course result policy supplies `components` with `assessment_id` and `weight`, plus `pass_percent` and the optional `absence_as_zero` flag. Weights must total 100%. A missing component leaves the result incomplete. Submit the policy with its `preview_token` so a roster or rule change triggers a new preview. Use the linked `course-completion` request for approval and its current version to publish the frozen batch. The `credits` values are earned when the batch is published.
 
 Progression policy version zero creates the rule. Choose term or cumulative credits, a failed-course limit and optional published result and attendance gates. Preview with `target_section_id` and any permitted `exceptions` containing a student ID and reason. Submit the preview token to freeze its roster and rule, then decide the linked `academic-rollover` approval. Apply with the current approval version. Request a reversal with a reason, obtain approval under `rollover-reversal`, and apply with that reversal ID and its current version.
+
+The first section capacity update sends `version: 0`. A null `capacity` leaves the section unlimited. Enrollment rejects a full section. Rollover preview includes `destination_capacity`. Submission, application and reversal check the actual seats when they run.
 
 Student lists accept a `standing` filter. A standing request sends `current_version` from the student record, an available `action` and a `reason`. After independent approval under `student-standing`, send the approval's `version` to apply the request. A retry returns the existing outcome.
 

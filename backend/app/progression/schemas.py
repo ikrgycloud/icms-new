@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.app.academics.capacity import SeatAvailability
 from backend.app.core.schemas import Page
 from backend.app.teaching.schemas import Input, RecordId, StudentChoice
 
@@ -76,6 +77,7 @@ class PreviewView(Page[Candidate]):
     summary: Counters
     preview_token: str
     transition: Literal["semester", "year"]
+    destination_capacity: SeatAvailability
 
 
 class ReviewSummary(BaseModel):

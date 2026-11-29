@@ -21,6 +21,7 @@ The application connects group provisioning and admissions to course delivery, a
 | Internal assessments | Setup, selected draft marks, grade bands and result reports | Scoped roster, approval history and immutable publication with PostgreSQL RLS | Assessment workspace, approval links and published register | Separate mark, review, publish and results-read permissions | Independent marks verification and result approval before final publication | Points, grade, outcome and totals | SQLite, PostgreSQL, concurrency and browser | External and practical exams, GPA and transcripts |
 | Course completion and credits | Weighted previews, reviewed result batches and credit publication | Immutable roster outcomes and published credit snapshots with PostgreSQL RLS | Offering preview, review links and published result report | Separate preparation, review and publication permissions | Policy and roster pinned at submission. Passing outcomes earn curriculum credits at publication. | Weighted percentage, completion outcome and earned credits | SQLite, PostgreSQL, concurrency and browser | Revaluation, practical and external results |
 | Academic rollover | Versioned policies, eligibility snapshots, exceptions, execution and reversal | Scoped rosters and current placements with PostgreSQL RLS and approval guards | Policy, preview, review, reconciliation and placement history | Separate planning, exception, review and execution controls | Independent approval for placement and reversal. Applies in one transaction. | Term or cumulative credit, attendance and backlog reasons | SQLite, PostgreSQL, concurrency and browser | Transfer certificates and fee carry-forward |
+| Section capacity | Versioned seat limit and assigned-student count | Revision `0017` shares a section lock across capacity updates, enrollment, rollover and reversal. PostgreSQL RLS and database checks protect limits. | Section capacity panel and destination availability in the rollover preview | Progression read and management permissions | Optional limits, atomic last-seat allocation and capacity checks before moving a reviewed roster | Assigned count, capacity and availability | SQLite, PostgreSQL, concurrency and browser | Admission seat pools, general transfer and readmission placement |
 | Student academic standing | Scoped transition requests, decisions and application | Revision `0012` with PostgreSQL RLS and immutable transition history | Filtered student registry, standing history and review | Registrar permissions and independent institution reviewer | Detain, suspend, reinstate, record absconded status, discontinue, record expiry and restore active standing | Current standing and applied history | SQLite, PostgreSQL, concurrency and browser | Readmission intake, placement and fees |
 | Student profiles and contacts | Personal details and guardian and emergency contact maintenance | Revision `0013` with scoped foreign keys, PostgreSQL RLS and primary contact constraints | Profile detail, edit forms and contact lists | Dedicated institution or group permissions | Versioned edits, selectable primary contact per kind and privacy-safe audit | Scoped current profile and contacts | SQLite, PostgreSQL, concurrency and browser | Applicant contact intake, guardian portal accounts and privacy retention policy |
 | Academic history | Scoped coursework, official results, earned credit totals and placement history | Revision `0014` indexes student registrations. Reads reuse tenant-protected result and placement records. | Enrollment history, course filters, CSV download and reviewed movement history | Separate history read and CSV export permissions | Pending outcomes remain private. Historical attempts and withdrawals are visible. | Paged coursework and filtered, audited CSV | SQLite, PostgreSQL and browser | Official transcript issuance and transfer credits |
@@ -32,16 +33,16 @@ The application connects group provisioning and admissions to course delivery, a
 
 Percentages use **verified functional requirements ÷ functional requirements listed in the brief** for each module. Partial entries contribute zero. The reference repository's features and unrun acceptance tests contribute zero. See [individual requirements](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-The tracker has 46 of 561 requirements verified (8.2%), with 44 partial and 471 pending.
+The tracker has 46 of 561 requirements verified (8.2%), with 45 partial and 470 pending.
 
 | Module | Status | Verified / required | Completion | Latest implementation |
 | --- | --- | ---: | ---: | --- |
 | 1. Platform administration | 1 verified, 1 partial | 1 / 9 | 11.1% | Foundation milestone |
 | 2. Educational group management | 0 verified, 2 partial | 0 / 9 | 0.0% | Academic milestone |
 | 3. Institution and campus management | 0 verified, 4 partial | 0 / 10 | 0.0% | Foundation milestone |
-| 4. Admissions and CRM | 1 verified, 5 partial | 1 / 21 | 4.8% | Academic milestone |
+| 4. Admissions and CRM | 1 verified, 6 partial | 1 / 21 | 4.8% | Section capacity milestone |
 | 5. Student information system | 9 verified, 2 partial | 9 / 16 | 56.3% | Alumni conversion milestone |
-| 6. Academic management | 7 verified, 5 partial | 7 / 17 | 41.2% | Course completion milestone |
+| 6. Academic management | 7 verified, 5 partial | 7 / 17 | 41.2% | Section capacity milestone |
 | 7. Academic progression and rollover | 17 verified, 3 partial | 17 / 23 | 73.9% | Reviewed graduation milestone |
 | 8. Timetable and scheduling | 1 verified, 2 partial | 1 / 12 | 8.3% | Course delivery and attendance milestone |
 | 9. Attendance management | 7 verified, 0 partial | 7 / 13 | 53.8% | Attendance eligibility milestone |
@@ -77,9 +78,9 @@ The tracker has 46 of 561 requirements verified (8.2%), with 44 partial and 471 
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 48 cases across SQLite and PostgreSQL. Alumni coverage includes award checks, concurrent conversion, institution and tenant isolation, employment details, archive and restore, retained records and RLS.
-- Nine Chromium flows passed. The academic flow awards a reviewed graduation and uses it to create, update and archive the alumni record.
-- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0015` through `0016` passed with no Alembic metadata differences.
+- Pytest passed 50 cases across SQLite and PostgreSQL. Capacity coverage includes concurrent last-seat enrollment, full sections, independent rollover review, capacity changes before application or reversal and institution and tenant isolation.
+- Nine Chromium flows passed. The academic flow configures a section seat limit and verifies the assigned and available counts before rollover, graduation and alumni conversion.
+- Frontend production build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0016` through `0017` passed with no Alembic metadata differences.
 
 ## Deployment candidate verification
 
@@ -97,7 +98,7 @@ The tracker has 46 of 561 requirements verified (8.2%), with 44 partial and 471 
 
 ## Resume development
 
-Implement institution-scoped section capacity and reviewed student placement changes. Use the placement workflow for the remaining transfer and readmission requirements before continuing the academic policies.
+Implement reviewed section reassignment using the configured capacity and preserved placement history. Use the same movement controls for transfers and readmission placement.
 
 | Source milestone | Git commit |
 | --- | --- |
@@ -114,5 +115,6 @@ Implement institution-scoped section capacity and reviewed student placement cha
 | Student profile milestone | `efd76146b7b27b047158cc31ca11db7d74f7c5fd` |
 | Academic history milestone | `8bb1eb01c133fe0dfd8906ba9c294f1830a5845f` |
 | Reviewed graduation milestone | `79cd69b2be965b24c4b6308cc9f4bf2ccf827769` |
+| Alumni conversion milestone | `447476326c05b9fa463717ed21cce8e644bc84ea` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.

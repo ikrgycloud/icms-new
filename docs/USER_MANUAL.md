@@ -52,6 +52,8 @@ Use **Academic structure** to manage program regulations, academic years, semest
 3. Submit the rollover for independent approval. An authorized operator can apply the reviewed batch. Eligible and approved exception students move together. Held students stay in their original section.
 4. Use the rollover report and **Placement history** in **Student records** to reconcile placements. Reversal requires a separate approval and matching destination placements with no destination course registrations.
 
+Use **Section capacity → Set capacity** to limit assigned students in the selected section. A blank limit is unlimited. The displayed count uses current placement, including students whose standing changed while their assignment was retained. Admissions omits full sections from placement choices. Rollover shows available destination seats and rechecks them before moving students.
+
 ## Student academic standing
 
 1. Filter **Student records** by academic standing, or open **View standing** for a student to see their history.

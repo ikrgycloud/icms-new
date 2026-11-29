@@ -61,7 +61,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M04.10 | Interviews | Pending | — |
 | M04.11 | Merit lists | Pending | — |
 | M04.12 | Counselling | Pending | — |
-| M04.13 | Seat allocation | Pending | — |
+| M04.13 | Seat allocation | Partial | Optional placement at enrolment takes an available seat under a section limit. Concurrent enrolments serialize on the section. Program seat pools, reservation categories and merit-based allocation remain open. |
 | M04.14 | Reservation categories | Pending | — |
 | M04.15 | Admission offers | Partial | Staff record an approved application's offer. Automated generation and delivery remain open. |
 | M04.16 | Offer acceptance | Partial | Staff record the applicant's acceptance. Applicant self-service remains open. |
@@ -109,7 +109,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M06.11 | Course equivalency | Pending | — |
 | M06.12 | Course offerings | Verified | Section offerings use an eligible curriculum course and have a versioned capacity and open or closed registration state. API and browser checks. |
 | M06.13 | Faculty allocations | Pending | — |
-| M06.14 | Section allocation | Partial | Initial placement at enrolment and approved same-regulation rollovers. General transfer and section capacity controls remain open. |
+| M06.14 | Section allocation | Partial | Initial placement, approved rollover and reversal enforce the assigned section's capacity. Standalone assignment and transfers remain open. |
 | M06.15 | Academic plans | Pending | — |
 | M06.16 | Course completion | Verified | Weighted published assessments produce scoped course completion outcomes and curriculum credits. Independent review and immutable publication preserve the result roster. API and browser checks. |
 | M06.17 | Academic monitoring | Pending | — |
