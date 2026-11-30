@@ -5,7 +5,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from backend.app.core.schemas import Page
+from backend.app.core.schemas import Named, Page
 from backend.app.teaching.schemas import Input, RecordId, StudentChoice
 
 
@@ -50,6 +50,7 @@ class SessionView(BaseModel):
     ends_at: time
     version: int
     status: str
+    faculty: list[Named] = Field(default_factory=list)
 
 
 class Mark(StrEnum):

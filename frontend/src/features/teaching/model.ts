@@ -55,6 +55,7 @@ export interface TeachingSession {
   ends_at: string;
   version: number;
   status: SessionStatus;
+  faculty: Named[];
 }
 const markLabels: Record<AttendanceMark, string> = { present: 'Present', late: 'Late', absent: 'Absent', excused: 'Excused' };
 export const attendanceOptions = (Object.keys(markLabels) as AttendanceMark[]).map((id) => ({ id, name: markLabels[id] }));

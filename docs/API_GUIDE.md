@@ -24,6 +24,9 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `PUT /groups/{id}/teaching/offerings/{offering_id}/registrations/{student_id}` | Register or withdraw a student |
 | `GET /groups/{id}/academic-calendars/years`, `GET, POST .../years/{year_id}` | Find in-scope years, read a calendar or publish a new revision |
 | `GET /groups/{id}/academic-calendars/sections/{section_id}` | Read entries from the current calendar that intersect the section's semester |
+| `GET /groups/{id}/faculty/departments`, `GET, POST /groups/{id}/faculty`, `PATCH .../{faculty_id}` | Find departments and maintain the scoped faculty directory |
+| `GET, POST /groups/{id}/faculty/offerings/{offering_id}`, `GET .../choices` | Read and allocate lead instructors or co-instructors for course dates |
+| `POST /groups/{id}/faculty/offerings/{offering_id}/{allocation_id}/end`, `POST .../cancel` | End or cancel an allocation with a reason while preserving past teaching |
 | `GET /groups/{id}/timetable/sections/{section_id}/sessions`, `GET .../rooms` | Read section sessions and find its active campus rooms |
 | `POST /groups/{id}/timetable/sessions`, `PATCH .../{session_id}`, `POST .../{session_id}/cancel` | Schedule, reschedule or cancel a session |
 | `GET, PUT /groups/{id}/timetable/sessions/{session_id}/attendance` | Read or save one sheet for a teaching period |
@@ -76,6 +79,8 @@ An attendance correction supplies `student_id`, `expected_mark`, `requested_mark
 Configure attendance policy with `version`, `minimum_percent`, `late_as_present` and `excused_in_total`. Version zero creates the policy. The eligibility report compares the unrounded ratio with the threshold and displays the percentage to two decimals. Pass `shortages_only=true` to see active registrations below the threshold. Rows without counted sessions have a null percentage.
 
 Publish an academic calendar with `expected_version` and `entries`. Version zero creates the first publication. Each entry includes `kind`, `title`, `starts_on`, `ends_on` and optional `notes`. Kinds are `event`, `holiday`, `milestone`, `registration` and `examination`. Use `version` on the year read endpoint to inspect a specific published revision. A holiday conflicts with any uncancelled teaching session in the academic year on the covered dates. A successful publication applies its holiday ranges to scheduling and rescheduling.
+
+Faculty records use an institution-unique `staff_number` and a home department. Allocate with `faculty_id`, `role`, `starts_on` and `ends_on` within the offering's semester. Roles are `lead` and `assistant`. A date can have one lead for the offering and one allocation per faculty member. The timetable checks the instructors effective on each date when booking and when applying a new allocation to existing sessions.
 
 Internal assessment setup takes `title`, `assessment_date`, `max_points` and `grade_bands`. A band has a unique `label`, a distinct `minimum_percent` and a `passing` flag. Include a zero-percent band. Points and percentages use two decimal places. Grading compares the unrounded ratio against the configured cutoffs. Absences carry no points or grade.
 

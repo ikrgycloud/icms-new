@@ -84,12 +84,13 @@ function SectionTimetable({ section }: { section: AcademicChoice }) {
       const selected = data.items.find(({ id }) => id === attendanceId);
       return <>
         {data.items.length ? <div className="table-wrap"><table>
-          <thead><tr><th>Course</th><th>Date</th><th>Time</th><th>Room</th><th>Status</th>
+          <thead><tr><th>Course</th><th>Date</th><th>Time</th><th>Room</th><th>Faculty</th><th>Status</th>
             {(canSchedule || canReadAttendance) && <th>Actions</th>}</tr></thead>
           <tbody>{data.items.map((meeting) => <tr key={meeting.id}>
             <td><strong>{meeting.course_code}</strong><small className="table-subtitle">{meeting.course_name}</small></td>
             <td>{formatDate(meeting.session_date)}</td><td>{meeting.starts_at.slice(0, 5)}–{meeting.ends_at.slice(0, 5)}</td>
-            <td>{meeting.room_name}</td><td><StatusPill status={meeting.status} /></td>
+            <td>{meeting.room_name}</td><td>{meeting.faculty.map((item) => item.name).join(', ') || 'Unassigned'}</td>
+            <td><StatusPill status={meeting.status} /></td>
             {(canSchedule || canReadAttendance) && <td>
               {canReadAttendance && meeting.status !== 'cancelled' && <Button size="small"
                 aria-expanded={attendanceId === meeting.id}

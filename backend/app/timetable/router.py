@@ -9,6 +9,7 @@ from backend.app.core.database import Database, commit, lock_versioned, uid, utc
 from backend.app.core.schemas import Named, Page
 from backend.app.directory.catalog import Kind, require_active
 from backend.app.directory.models import Campus, Room
+from backend.app.faculty.service import faculty_on_sessions, lock_institution
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor, institution_scope
 from backend.app.teaching.models import CurriculumCourse
@@ -80,6 +81,7 @@ def create_session(
     offering, path = offering_context(
         session, actor, group_id, body.offering_id, Permission.ACADEMIC_SCHEDULE, active=True
     )
+    lock_institution(session, path)
     campus = lock_campus(session, path)
     room = check_period(session, path, offering, body, campus)
     meeting = TeachingSession(id=uid(), **body.model_dump())
@@ -99,6 +101,7 @@ def reschedule(
     meeting, offering, path = session_context(
         session, actor, group_id, session_id, Permission.ACADEMIC_SCHEDULE
     )
+    lock_institution(session, path)
     campus = lock_campus(session, path)
     check_schedule_version(session, meeting, body.version)
     room = check_period(session, path, offering, body, campus, meeting_id=meeting.id)
@@ -122,6 +125,7 @@ def cancel(
     meeting, offering, path = session_context(
         session, actor, group_id, session_id, Permission.ACADEMIC_SCHEDULE
     )
+    lock_institution(session, path)
     lock_campus(session, path)
     check_schedule_version(session, meeting, body.version)
     meeting.cancelled_at = utcnow()
@@ -145,7 +149,8 @@ def save_period(session, actor, request, group_id, path, meeting, offering, room
         },
     )
     snapshot = session.get(CurriculumCourse, (offering.curriculum_id, offering.course_id))
-    result = session_view(meeting, snapshot, room)
+    faculties = faculty_on_sessions(session, [meeting.id])
+    result = session_view(meeting, snapshot, room, faculty=faculties.get(meeting.id, ()))
     commit(session)
     return result
 

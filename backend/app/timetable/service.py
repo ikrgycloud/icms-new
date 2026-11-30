@@ -8,6 +8,7 @@ from backend.app.admissions.models import Application, Student
 from backend.app.core.database import lock_versioned
 from backend.app.directory.catalog import Kind, lookup, require_active
 from backend.app.directory.models import Campus, Group, Room
+from backend.app.faculty.service import faculty_on_sessions, faculty_timetable_conflict
 from backend.app.identity.permissions import Permission
 from backend.app.teaching.models import CurriculumCourse, Offering, Registration
 from backend.app.teaching.scope import path_member
@@ -73,6 +74,9 @@ def check_period(session, path, offering, period, campus, *, meeting_id=None):
         conflict = conflict.where(TeachingSession.id != meeting_id)
     if session.scalar(conflict.limit(1)):
         raise HTTPException(409, "This room or section already has a session during that time")
+    faculty = faculty_timetable_conflict(session, offering.id, period, meeting_id)
+    if faculty:
+        raise HTTPException(409, f"{faculty} already has a teaching session during that time")
     return room
 
 
@@ -84,7 +88,7 @@ def session_status(meeting, has_marks):
     return "draft" if has_marks else "scheduled"
 
 
-def session_view(meeting, snapshot, room, has_marks=False):
+def session_view(meeting, snapshot, room, has_marks=False, faculty=()):
     return SessionView(
         id=meeting.id,
         offering_id=meeting.offering_id,
@@ -97,6 +101,7 @@ def session_view(meeting, snapshot, room, has_marks=False):
         ends_at=meeting.ends_at,
         version=meeting.version,
         status=session_status(meeting, has_marks),
+        faculty=list(faculty),
     )
 
 
@@ -121,7 +126,12 @@ def recent_sessions(session, section_id, offset):
         .offset(offset)
         .limit(26)
     ).all()
-    return {"items": [session_view(*item) for item in records[:25]], "has_more": len(records) > 25}
+    page = records[:25]
+    faculties = faculty_on_sessions(session, [row[0].id for row in page]) if page else {}
+    return {
+        "items": [session_view(*item, faculty=faculties.get(item[0].id, ())) for item in page],
+        "has_more": len(records) > 25,
+    }
 
 
 def attendance_roster(session, meeting, offering, group_id, institution_id):

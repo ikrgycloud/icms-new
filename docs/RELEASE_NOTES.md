@@ -1,5 +1,10 @@
 # Release notes
 
+## Faculty and subject allocation
+
+- Maintain teaching staff by department and allocate leads and co-instructors for dates in the semester.
+- Show instructors in the timetable and reject concurrent classes for a shared instructor. End allocations with an audit reason while preserving past teaching.
+
 ## Academic calendars
 
 - Publish events, holiday ranges and academic windows by year. Browse the retained revisions and view applicable dates in each section's timetable.

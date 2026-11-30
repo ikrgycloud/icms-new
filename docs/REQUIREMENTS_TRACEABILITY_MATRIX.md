@@ -108,7 +108,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M06.10 | Prerequisites | Verified | Curriculum revision `0021` publishes an acyclic prerequisite graph. The registrar picker, registration API and database guards require published passing course results in the same institution. Version isolation, PostgreSQL RLS and Chromium verified. |
 | M06.11 | Course equivalency | Verified | Revision `0023` publishes a directed prior-course mapping within the institution. Published passes satisfy the mapped prerequisite and graduation course once, with capped credits and source evidence. Original coursework, version isolation, PostgreSQL RLS and the browser workflow were verified. Cross-institution credit awards are tracked in M05.09. |
 | M06.12 | Course offerings | Verified | Section offerings use an eligible curriculum course and have a versioned capacity and open or closed registration state. API and browser checks. |
-| M06.13 | Faculty allocations | Pending | — |
+| M06.13 | Faculty allocations | Verified | Revision `0025` records scoped teaching faculty, dated lead and co-instructor allocations, audited end dates and preserved past teaching. API, PostgreSQL RLS, concurrency and Chromium checked. |
 | M06.14 | Section allocation | Verified | Authorized staff assign unplaced students and request same-semester changes. Independent approval, current-position checks, assigned-seat capacity and required course withdrawals govern application. Initial placement and movement history are preserved. |
 | M06.15 | Academic plans | Pending | — |
 | M06.16 | Course completion | Verified | Weighted published assessments produce scoped course completion outcomes and curriculum credits. Independent review and immutable publication preserve the result roster. API and browser checks. |
@@ -148,11 +148,11 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | --- | --- | --- | --- |
 | M08.01 | Faculty availability | Pending | — |
 | M08.02 | Faculty workload | Pending | — |
-| M08.03 | Subject allocation | Pending | — |
+| M08.03 | Subject allocation | Verified | A planner allocates instructors to actual subject offerings for dates in the semester. Existing schedules are checked for conflicts and the section timetable displays applicable instructors. |
 | M08.04 | Classroom allocation | Verified | Campus room directory and room assignment for dated teaching sessions. API and browser checks. |
 | M08.05 | Laboratory scheduling | Pending | — |
 | M08.06 | Timetable generation | Partial | Staff schedule, reschedule, cancel and view section sessions. Recurrence and automatic generation remain open. |
-| M08.07 | Conflict detection | Partial | Concurrent booking and interval validation for rooms and sections. Published holidays block scheduling. Faculty conflicts and other activity overlaps remain open. |
+| M08.07 | Conflict detection | Partial | Rooms, sections, published holidays and assigned faculty are checked in concurrent timetable writes. Availability, lab-specific resources and other activity overlaps remain open. |
 | M08.08 | Substitution management | Pending | — |
 | M08.09 | Academic timetable approvals | Pending | — |
 | M08.10 | Examination timetables | Pending | — |

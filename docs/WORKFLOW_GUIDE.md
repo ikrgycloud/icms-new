@@ -36,6 +36,10 @@ Publish a template with key `attendance-correction`. Each reviewer needs permiss
 
 While a correction is pending, the sheet and totals use the existing mark. Final approval applies the proposed mark to the sheet and reports. Rejected, returned and cancelled requests remain in the correction history. A new request can be submitted once the previous request reaches a decision.
 
+## Faculty allocation
+
+Add the instructor to the institution's faculty directory under their home department. On a course offering, allocate a lead or co-instructor within the semester dates. Existing and new sessions check for concurrent classes assigned to the same instructor. End the allocation on a selected date or cancel it with a reason. The application preserves the allocation for any recorded past teaching dates.
+
 ## Internal assessment results
 
 Use the `assessment-results` template. Its first stage verifies marks and a later independent reviewer approves results. The application scopes reviewers to the institution and excludes the submitter and everyone who saved marks for that assessment. Each reviewer can decide one stage.

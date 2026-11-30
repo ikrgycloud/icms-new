@@ -47,6 +47,7 @@ const STATUS: Record<string, [string, string]> = {
   enrolled: ['Enrolled', 'positive'],
   offered: ['Offered', 'informative'],
   scheduled: ['Scheduled', 'informative'],
+  allocated: ['Allocated', 'positive'],
   draft: ['Draft', 'neutral'],
   finalized: ['Finalized', 'positive'],
   cancelled: ['Cancelled', 'neutral'],

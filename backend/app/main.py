@@ -18,6 +18,7 @@ from backend.app.core.deployment import DeploymentError, check_database
 from backend.app.core.http import install_http
 from backend.app.core.web import WorkspaceFiles
 from backend.app.directory.router import router as directory_router
+from backend.app.faculty.router import router as faculty_router
 from backend.app.governance.router import router as governance_router
 from backend.app.graduation.router import router as graduation_router
 from backend.app.identity.jwks import SigningKeys
@@ -90,6 +91,7 @@ def make_app(
         governance_router,
         admissions_router,
         calendars_router,
+        faculty_router,
         teaching_router,
         timetable_router,
         assessments_router,
