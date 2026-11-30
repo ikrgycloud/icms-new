@@ -12,6 +12,7 @@ class ChangeInput(Input):
     source_section_id: RecordId | None
     source_movement_id: RecordId | None
     target_section_id: RecordId
+    readmission_id: RecordId | None = None
     reason: str = Field(min_length=1, max_length=600)
 
 
@@ -24,6 +25,7 @@ class SectionChangeView(BaseModel):
     id: str
     source: Named | None
     target: Named
+    readmission_id: str | None
     reason: str
     status: str
     version: int
@@ -38,6 +40,7 @@ class PlacementsView(Page[SectionChangeView]):
     registration_number: str
     current_section: Named | None
     current_movement_id: str | None
+    available_readmission_id: str | None
     held_reason: str | None
     can_request: bool
 
@@ -47,4 +50,5 @@ class SectionPlacementReview(BaseModel):
     registration_number: str
     source_name: str | None
     target_name: str
+    readmission_id: str | None
     reason: str

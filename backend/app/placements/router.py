@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from sqlalchemy import or_
 
 from backend.app.academics.capacity import SectionCapacity, allocated_students, ensure_seats
-from backend.app.academics.models import Section
+from backend.app.academics.models import AcademicYear, Section, Semester
 from backend.app.admissions.service import scoped_student
 from backend.app.core.database import Database, commit, insert_on_conflict, lock_versioned, utcnow
 from backend.app.directory.catalog import CATALOG, Kind, ancestry, path_query, require_active
@@ -23,10 +23,12 @@ from backend.app.placements.schemas import (
 )
 from backend.app.placements.service import (
     active_request,
+    available_readmission,
     change_view,
     current_position,
     placement_hold,
     requests_for,
+    require_readmission,
     section_name,
     section_path,
 )
@@ -34,6 +36,7 @@ from backend.app.progression.models import CurrentPlacement
 from backend.app.progression.schemas import DecisionVersion
 from backend.app.progression.service import path_label
 from backend.app.teaching.schemas import RecordId
+from backend.app.teaching.scope import path_member
 
 router = APIRouter(prefix="/groups/{group_id}/students/{student_id}/placement", tags=["Student placement"])
 Offset = Annotated[int, Query(ge=0, le=100_000)]
@@ -42,29 +45,41 @@ READ = Permission.SECTION_PLACEMENT_READ
 MANAGE = Permission.SECTION_PLACEMENT_MANAGE
 
 
-def lock_sections(session, actor, student, source_id, target_id):
+def lock_sections(session, actor, student, source_id, target_id, readmission_id):
     destination = section_path(session, actor, student, target_id, MANAGE, active=True)
     previous = section_path(session, actor, student, source_id, MANAGE) if source_id else None
     if source_id == target_id:
         raise HTTPException(422, "Choose a different section")
     sections = [destination[0]]
     if previous is not None:
-        if previous[0].semester_id != destination[0].semester_id:
+        if readmission_id is None and previous[0].semester_id != destination[0].semester_id:
             raise HTTPException(422, "Reassignment is limited to another section in the current semester")
         sections.append(previous[0])
     for section in sorted(sections, key=lambda item: item.id):
         lock_versioned(session, section)
     require_active(destination)
+    if readmission_id and previous:
+        source_term = path_member(previous, Semester)
+        target_term = path_member(destination, Semester)
+        session.refresh(source_term)
+        session.refresh(target_term)
+        if (
+            path_member(previous, AcademicYear).regulation_id
+            != path_member(destination, AcademicYear).regulation_id
+            or source_term.ends_on >= target_term.starts_on
+        ):
+            raise HTTPException(422, "Choose a later semester in the student's regulation for readmission")
     # Rollover takes section locks before the shared student lock.
     scoped_student(session, actor, student.group_id, student.id, MANAGE, lock=True)
 
 
-def require_movable(session, student, source_id, movement_id, target_id):
+def require_movable(session, student, source_id, movement_id, target_id, readmission_id):
     if current_position(session, student) != (source_id, movement_id):
         raise HTTPException(409, "The student's placement changed. Start from the current placement")
     hold = placement_hold(session, student, source_id)
     if hold:
         raise HTTPException(409, hold)
+    require_readmission(session, student, readmission_id)
     ensure_seats(session, target_id, student.group_id)
 
 
@@ -93,6 +108,7 @@ def placements(
         registration_number=student.registration_number,
         current_section=section_name(session, actor, student, source, READ),
         current_movement_id=movement,
+        available_readmission_id=available_readmission(session, student) if not hold else None,
         held_reason=hold,
         can_request=not hold
         and {MANAGE, Permission.APPROVAL_SUBMIT} <= actor.access.permissions
@@ -103,9 +119,17 @@ def placements(
 
 
 @router.get("/destinations", response_model=list[SectionChoice])
-def choices(group_id: str, student_id: RecordId, actor: CurrentActor, session: Database, q: Search = ""):
+def choices(
+    group_id: str,
+    student_id: RecordId,
+    actor: CurrentActor,
+    session: Database,
+    q: Search = "",
+    readmission_id: RecordId | None = None,
+):
     student, _ = scoped_student(session, actor, group_id, student_id, READ)
     source, _ = current_position(session, student)
+    require_readmission(session, student, readmission_id)
     occupied = allocated_students(Section.id, group_id).correlate(Section).scalar_subquery()
     query = (
         path_query(Kind.SECTION, group_id)
@@ -121,8 +145,14 @@ def choices(group_id: str, student_id: RecordId, actor: CurrentActor, session: D
         )
     )
     if source:
-        previous = section_path(session, actor, student, source, READ)[0]
-        query = query.where(Section.semester_id == previous.semester_id, Section.id != previous.id)
+        previous = section_path(session, actor, student, source, READ)
+        if readmission_id:
+            query = query.where(
+                AcademicYear.regulation_id == path_member(previous, AcademicYear).regulation_id,
+                Semester.starts_on > path_member(previous, Semester).ends_on,
+            )
+        else:
+            query = query.where(Section.semester_id == previous[0].semester_id, Section.id != previous[0].id)
     if q:
         query = query.where(Section.name.icontains(q, autoescape=True))
     choices = session.execute(query.order_by(Section.name, Section.id).limit(100))
@@ -147,8 +177,17 @@ def request_placement(
 ):
     student, _ = scoped_student(session, actor, group_id, student_id, MANAGE)
     institution_scope(session, actor, group_id, Permission.APPROVAL_SUBMIT, student.institution_id)
-    lock_sections(session, actor, student, body.source_section_id, body.target_section_id)
-    require_movable(session, student, body.source_section_id, body.source_movement_id, body.target_section_id)
+    lock_sections(
+        session, actor, student, body.source_section_id, body.target_section_id, body.readmission_id
+    )
+    require_movable(
+        session,
+        student,
+        body.source_section_id,
+        body.source_movement_id,
+        body.target_section_id,
+        body.readmission_id,
+    )
     if active_request(session, student):
         raise HTTPException(409, "A section change is already awaiting review or application")
     approval, template = start_request(
@@ -175,7 +214,7 @@ def request_placement(
         "section.placement_requested",
         student.id,
         institution_id=student.institution_id,
-        data={"approval_id": approval.id},
+        data={"approval_id": approval.id, "readmission_id": change.readmission_id},
     )
     result = change_view(session, actor, student, change, approval, MANAGE)
     commit(session)
@@ -197,7 +236,9 @@ def apply_placement(
     if approval.status != "approved" or approval.version != body.version or change.closed_at:
         raise HTTPException(409, "Apply the current approved section change")
     if change.applied_at is None:
-        lock_sections(session, actor, student, change.source_section_id, change.target_section_id)
+        lock_sections(
+            session, actor, student, change.source_section_id, change.target_section_id, change.readmission_id
+        )
         session.refresh(change)
         if change.closed_at:
             raise HTTPException(409, "This section change was closed")
@@ -208,6 +249,7 @@ def apply_placement(
                 change.source_section_id,
                 change.source_movement_id,
                 change.target_section_id,
+                change.readmission_id,
             )
             change.applied_at = utcnow()
             session.flush()
@@ -238,6 +280,7 @@ def apply_placement(
                     "approval_id": change.id,
                     "previous_section": change.source_section_id,
                     "current_section": change.target_section_id,
+                    "readmission_id": change.readmission_id,
                 },
             )
     result = change_view(session, actor, student, change, approval, MANAGE)

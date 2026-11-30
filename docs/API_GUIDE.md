@@ -91,3 +91,5 @@ The alumni directory accepts `q`, `institution`, `graduation_year`, `status` and
 An ID card issue takes `valid_until`, inclusive in UTC. An exact retry returns the existing valid card. Revocation takes the stored `number` as a query parameter and a `reason` in the request. The verify endpoint accepts the printed number with or without spaces and hyphens. Staff with verification access receive validity and the printed identity fields.
 
 A placement request sends the displayed `source_section_id` and `source_movement_id`, the proposed `target_section_id` and a `reason`. Null source fields identify an unassigned student. Apply the reviewed request with the current approval `version`. A registrar can close an approved request prior to application by supplying its version and a reason.
+
+When the placement report includes `available_readmission_id`, use it as `readmission_id` for destination lookup and submission to request a later semester. An applied placement consumes that readmission. A subsequent change to academic standing invalidates an unexecuted request linked to an earlier readmission.

@@ -53,8 +53,8 @@ test('the organization workspace reads and edits scoped records and verifies the
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
 });
 
-test('staff enroll a reviewed applicant, manage their ID card and apply a reviewed section transfer', async ({ page }) => {
-  test.setTimeout(60_000);
+test('staff enroll an applicant, manage their ID card, and apply reviewed transfer and readmission placements', async ({ page, browser }) => {
+  test.setTimeout(90_000);
   await signIn(page, 'aster-admissions');
   await navigate(page, 'Admissions');
   await page.getByRole('button', { name: 'New application' }).click();
@@ -151,22 +151,71 @@ test('staff enroll a reviewed applicant, manage their ID card and apply a review
   const placementUrl = page.url();
   const placementReviewUrl = (await placementReview.getAttribute('href'))!;
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await signIn(page, 'aster-rollover-reviewer');
-  await page.goto(placementReviewUrl);
-  await page.getByRole('button', { name: 'Approve section change' }).click();
-  await dialog.getByLabel('Reason for decision').fill('Confirmed the target section and available capacity.');
-  await dialog.getByRole('button', { name: 'Record decision' }).click();
-  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+  const reviewerContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  try {
+    const reviewer = await reviewerContext.newPage();
+    await signIn(reviewer, 'aster-rollover-reviewer');
+    async function approve(url: string, action: string, reason: string) {
+      await reviewer.goto(url);
+      await reviewer.getByRole('button', { name: action, exact: true }).click();
+      const reviewDialog = reviewer.getByRole('dialog');
+      await reviewDialog.getByLabel('Reason for decision').fill(reason);
+      await reviewDialog.getByRole('button', { name: 'Record decision' }).click();
+      await expect(reviewer.getByText('Approved', { exact: true })).toBeVisible();
+    }
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await signIn(page, 'aster-admin');
-  await page.goto(placementUrl);
-  await page.getByRole('button', { name: 'Apply section change' }).click();
-  await dialog.getByRole('button', { name: 'Confirm section change' }).click();
-  await expect(page.getByRole('cell', { name: 'Applied', exact: true })).toBeVisible();
-  await navigate(page, 'Student records');
-  await expect(student.getByRole('cell', { name: 'Section Review Test', exact: true })).toBeVisible();
+    await approve(placementReviewUrl, 'Approve section change', 'Confirmed the target section and available capacity.');
+    await page.goto(placementUrl);
+    await page.getByRole('button', { name: 'Apply section change' }).click();
+    await dialog.getByRole('button', { name: 'Confirm section change' }).click();
+    await expect(page.getByRole('cell', { name: 'Applied', exact: true })).toBeVisible();
+    await navigate(page, 'Student records');
+    await expect(student.getByRole('cell', { name: 'Section Review Test', exact: true })).toBeVisible();
+
+    await student.getByRole('link', { name: 'View standing' }).click();
+    const standingUrl = page.url();
+    async function applyStandingChange(action: string, reason: string) {
+      await page.getByRole('button', { name: 'Request standing change' }).click();
+      await dialog.getByRole('combobox', { name: 'Standing action' }).selectOption({ label: action });
+      await dialog.getByLabel('Reason for change').fill(reason);
+      await dialog.getByRole('button', { name: 'Send for review' }).click();
+      const change = page.getByRole('row').filter({ hasText: reason });
+      const link = change.getByRole('link', { name: 'Open standing review' });
+      await expect(link).toBeVisible();
+      const approval = (await link.getAttribute('href'))!;
+      await approve(approval, 'Approve standing change', 'Confirmed the registrar eligibility evidence.');
+      await page.goto(standingUrl);
+      await change.getByRole('button', { name: 'Apply change' }).click();
+      await dialog.getByRole('button', { name: 'Confirm standing change' }).click();
+      await expect(change.getByRole('cell', { name: 'Applied', exact: true })).toBeVisible();
+    }
+    await applyStandingChange('Discontinue', 'Synthetic student interrupted the current period.');
+    await applyStandingChange('Readmit', 'Approved academic return for the student.');
+    await page.getByRole('link', { name: 'Manage placement' }).click();
+    await page.getByRole('button', { name: 'Request readmission placement' }).click();
+    const laterSection = dialog.getByRole('combobox', { name: 'Destination section' });
+    const laterOption = laterSection.locator('option').filter({ hasText: /Section B · Semester 2/ });
+    await expect(laterOption).toHaveCount(1);
+    await laterSection.selectOption((await laterOption.getAttribute('value'))!);
+    await dialog.getByLabel('Reason for section change').fill('Place readmitted student in the later semester.');
+    await dialog.getByRole('button', { name: 'Send for review' }).click();
+    const readmission = page.getByRole('row').filter({ hasText: 'Place readmitted student in the later semester.' });
+    const readmissionReview = readmission.getByRole('link', { name: 'Open section review' });
+    await expect(readmissionReview).toBeVisible();
+    const readmissionReviewUrl = (await readmissionReview.getAttribute('href'))!;
+    await reviewer.goto(readmissionReviewUrl);
+    await expect(reviewer.getByText('Readmission placement', { exact: true })).toBeVisible();
+    await approve(readmissionReviewUrl, 'Approve section change', 'Verified readmission approval and destination seat.');
+    await page.goto(placementUrl);
+    await readmission.getByRole('button', { name: 'Apply section change' }).click();
+    await dialog.getByRole('button', { name: 'Confirm section change' }).click();
+    await expect(readmission.getByRole('cell', { name: 'Applied', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Request readmission placement' })).toHaveCount(0);
+    await navigate(page, 'Student records');
+    await expect(student.getByRole('cell', { name: 'Section B', exact: true })).toBeVisible();
+  } finally {
+    await reviewerContext.close();
+  }
 });
 
 test('platform administration provisions a group', async ({ page }) => {

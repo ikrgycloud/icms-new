@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Index, String
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.app.core.database import Base
@@ -22,6 +22,13 @@ class SectionChange(Base):
         CheckConstraint("applied_at IS NULL OR closed_at IS NULL"),
         CheckConstraint("(closed_at IS NULL) = (closure_reason IS NULL)"),
         Index("ix_student_section_changes", "student_id", "applied_at", "id"),
+        Index(
+            "uq_applied_readmission_placement",
+            "readmission_id",
+            unique=True,
+            postgresql_where=text("applied_at IS NOT NULL AND readmission_id IS NOT NULL"),
+            sqlite_where=text("applied_at IS NOT NULL AND readmission_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
@@ -31,6 +38,7 @@ class SectionChange(Base):
     source_section_id: Mapped[str | None] = mapped_column(ForeignKey("academic_sections.id"))
     source_movement_id: Mapped[str | None] = mapped_column(String(36))
     target_section_id: Mapped[str] = mapped_column(ForeignKey("academic_sections.id"))
+    readmission_id: Mapped[str | None] = mapped_column(ForeignKey("student_standing_changes.id"))
     reason: Mapped[str] = mapped_column(String(600))
     applied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

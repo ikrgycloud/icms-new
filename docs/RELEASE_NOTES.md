@@ -1,5 +1,10 @@
 # Release notes
 
+## Later-term readmission placement
+
+- Use a current, applied readmission to request a later semester in the same regulation.
+- Apply the independently approved placement once while preserving the student identity, source enrollment and coursework.
+
 ## Reviewed individual section changes
 
 - Assign a section to an unassigned student or submit a same-semester section transfer for independent review.

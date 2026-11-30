@@ -9,19 +9,20 @@ import type { Named, Page } from '../../services/types';
 
 type Choice = Named & { available_seats: number | null };
 type Change = {
-  id: string; source: Named | null; target: Named; reason: string; status: string; version: number;
+  id: string; source: Named | null; target: Named; readmission_id: string | null; reason: string; status: string; version: number;
   submitted_at: string; applied_at: string | null; closed_at: string | null; closure_reason: string | null;
 };
 type Placement = Page<Change> & {
   name: string; registration_number: string; current_section: Named | null; current_movement_id: string | null;
-  held_reason: string | null; can_request: boolean;
+  available_readmission_id: string | null; held_reason: string | null; can_request: boolean;
 };
-type Dialog = { kind: 'request'; source: string | null; movement: string | null } | { kind: 'apply' | 'close'; change: Change };
+type Dialog = { kind: 'request'; source: string | null; movement: string | null; readmission: string | null }
+  | { kind: 'apply' | 'close'; change: Change };
 
-function DestinationField({ path }: { path: string }) {
+function DestinationField({ path, readmission }: { path: string; readmission: string | null }) {
   const [q, setQ] = useState('');
   const [target, setTarget] = useState('');
-  const choices = useGroupQuery<Choice[]>(`${path}/destinations${params({ q })}`);
+  const choices = useGroupQuery<Choice[]>(`${path}/destinations${params({ q, readmission_id: readmission })}`);
   return <>
     <SearchField label="Find a section" value={q} onChange={(value) => { setQ(value); setTarget(''); }} />
     <QueryView query={choices}>{(items) => <>
@@ -49,9 +50,14 @@ export function SectionPlacement() {
   return <QueryView query={record}>{(student) => <>
     {canList && <Button component={Link} to="/students" startIcon={<ArrowBack />} className="back-link">Student records</Button>}
     <PageHeading title={`${student.name} · Section placement`} description={student.registration_number}>
-      {student.can_request && <Button variant="contained" onClick={() => setDialog({ kind: 'request',
-        source: student.current_section?.id ?? null, movement: student.current_movement_id,
-      })}>Request section change</Button>}
+      {student.can_request && <>
+        <Button variant="contained" onClick={() => setDialog({ kind: 'request', source: student.current_section?.id ?? null,
+          movement: student.current_movement_id, readmission: null })}>Request section change</Button>
+        {student.available_readmission_id && <Button variant="outlined" onClick={() => setDialog({ kind: 'request',
+          source: student.current_section?.id ?? null, movement: student.current_movement_id,
+          readmission: student.available_readmission_id,
+        })}>Request readmission placement</Button>}
+      </>}
     </PageHeading>
     <section className="panel detail-panel">
       <h2>Current section</h2>
@@ -64,7 +70,7 @@ export function SectionPlacement() {
         <thead><tr><th>From</th><th>To</th><th>Reason</th><th>Status</th><th>Applied</th>{(canReview || canManage) && <th>Actions</th>}</tr></thead>
         <tbody>{student.items.map((change) => <tr key={change.id}>
           <td>{change.source?.name ?? 'Unassigned'}</td><td>{change.target.name}</td>
-          <td>{change.reason}<small className="table-subtitle">Requested {formatDate(change.submitted_at)}</small></td>
+          <td>{change.reason}<small className="table-subtitle">{change.readmission_id ? 'Readmission placement · ' : ''}Requested {formatDate(change.submitted_at)}</small></td>
           <td><StatusPill status={change.status} />{change.closed_at && <small className="table-subtitle">{formatDate(change.closed_at)} · {change.closure_reason}</small>}</td>
           <td>{change.applied_at ? formatDate(change.applied_at) : '—'}</td>
           {(canReview || canManage) && <td>
@@ -78,12 +84,13 @@ export function SectionPlacement() {
       </table></div> : <Empty title="No section changes recorded" />}
       <Pagination offset={offset} hasMore={student.has_more} onChange={setOffset} />
     </section>
-    {dialog?.kind === 'request' && <FormDialog title="Request section change" submitLabel="Send for review"
+    {dialog?.kind === 'request' && <FormDialog title={dialog.readmission ? 'Request readmission placement' : 'Request section change'} submitLabel="Send for review"
       close={() => { close(); setOffset(0); }} submit={(form) => write(`${path}/requests`, 'POST', {
         source_section_id: dialog.source, source_movement_id: dialog.movement,
+        readmission_id: dialog.readmission,
         target_section_id: formText(form, 'target'), reason: formText(form, 'reason'),
       })}>
-      <DestinationField path={path} />
+      <DestinationField path={path} readmission={dialog.readmission} />
       <Field label="Reason for section change" name="reason" multiline minRows={3} required slotProps={{ htmlInput: { maxLength: 600 } }} />
     </FormDialog>}
     {dialog?.kind === 'apply' && <FormDialog title="Apply approved section change" submitLabel="Confirm section change" close={close}

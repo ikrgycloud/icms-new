@@ -193,6 +193,7 @@ export function ApprovalRecord() {
         {request.placement_review && <div>
           <h3>{request.placement_review.registration_number}</h3>
           <p>{request.placement_review.source_name ?? 'Unassigned'} → {request.placement_review.target_name}</p>
+          {request.placement_review.readmission_id && <p>Readmission placement</p>}
           <p>{request.placement_review.reason}</p>
           <Button component={Link} to={`/students/${request.placement_review.student_id}/placement`}>View section placement</Button>
         </div>}

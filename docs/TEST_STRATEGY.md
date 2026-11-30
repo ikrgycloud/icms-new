@@ -23,6 +23,7 @@ The backend suite runs against disposable SQLite databases. When `ICMS_TEST_POST
 | Section capacity | Concurrent last-seat enrollment, retry safety, full-section choices, rollback after limited rollover or reversal, direct database enforcement, and tenant and institution isolation |
 | Student ID cards | Official identity snapshots, current standing, expiry and replacement, concurrent issue retries, immutable card history, role and tenant isolation, and Chromium verification and print layout |
 | Individual placement | Unassigned enrollment, same-term authorization, independent reviews, concurrent application, changed capacity and position, closure, immutability, subsequent rollover, RLS and populated migration |
+| Readmission placement | Later-term filtering, latest applied readmission, approval and capacity, standing changes after review, one placement per readmission and idempotent application |
 | Migration and identity | Original data adoption, Alembic schema consistency and signed OIDC claim verification |
 | Vitest | Scope-based directory navigation and query encoding |
 | Playwright | Platform provisioning, directory, audit, mobile navigation, access, admissions, course registration, attendance, assessment publication, earned credits, rollover with reversal, standing changes and profile maintenance |

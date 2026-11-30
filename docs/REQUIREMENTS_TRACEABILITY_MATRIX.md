@@ -84,7 +84,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M05.07 | Student documents | Pending | — |
 | M05.08 | Scholarships | Pending | — |
 | M05.09 | Transfers | Partial | Reviewed transfers move a student between sections in the current semester and institution after active source registrations are withdrawn. Cross-institution and inter-program rules and transfer credits remain open. |
-| M05.10 | Re-admission | Partial | An approved readmission restores active standing for an absconded, discontinued or expired student while preserving their original identity. New intake, placement, supporting documents and fee eligibility remain open. |
+| M05.10 | Re-admission | Partial | An approved readmission restores active standing for an absconded, discontinued or expired student. A separate reviewed placement can move the same student into a later semester of the same regulation. Supporting documents, fee eligibility and re-entry intake policies remain open. |
 | M05.11 | Course registration | Verified | Scoped registrar workflow for section rosters, seat limits, registration windows controlled by staff, and withdrawal. API, concurrency and browser checks. |
 | M05.12 | Student status history | Verified | Student records show and filter current standing. The scoped history preserves each request, linked decision and applied transition in revision `0012`. SQLite, PostgreSQL and Chromium checks. |
 | M05.13 | Student ID card | Verified | Scoped staff issue, print, verify, replace and revoke cards tied to the official student identity. Issued cards retain their original details. Verification reflects expiry, revocation and academic standing. |
@@ -131,7 +131,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M07.11 | Absconded students | Verified | A reviewed absconded transition records the reason and blocks further registrations and rollover until readmission or discontinuation. |
 | M07.12 | Discontinued students | Verified | A reviewed discontinuation preserves historical enrollment and blocks new registration and rollover. |
 | M07.13 | Expired registration | Verified | Staff record and apply independently reviewed expiry. Course registration and rollover reflect the expired standing. |
-| M07.14 | Readmission | Partial | Reviewed readmission restores active standing. Re-entry policy, placement changes and financial clearance remain open. |
+| M07.14 | Readmission | Partial | Reviewed readmission restores active standing and authorizes one separately approved later-semester placement within the regulation. The last standing change, original placement, active registrations and seats are checked before application. Financial clearance and configurable re-entry policies remain open. |
 | M07.15 | Graduation | Verified | A regulation-level policy sets a published curriculum, qualification and minimum credits. An approved request retains the policy and course evidence and can be awarded once while the student remains eligible for the reviewed placement and standing. |
 | M07.16 | Transfer certificates | Pending | — |
 | M07.17 | Outstanding fee carry-forward | Pending | — |

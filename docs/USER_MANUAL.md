@@ -61,6 +61,7 @@ For an individual move, use **Student records → Manage placement**. Choose a s
 1. Filter **Student records** by academic standing, or open **View standing** for a student to see their history.
 2. Choose **Request standing change**, select an available transition and give the reason. Use **Open standing review** to find the linked approval.
 3. After a different authorized staff member approves the request, return to the standing record and choose **Apply change**. The registry reflects the new standing and the history shows the applied transition.
+4. After an approved **Readmit** transition is applied, use **Manage placement → Request readmission placement** to choose a later semester in the same regulation. A reviewer verifies the readmission and destination. Apply the approved placement to assign the seat and retain the original enrollment.
 
 ## Student profiles and contacts
 

@@ -23,7 +23,8 @@ The application connects group provisioning and admissions to course delivery, a
 | Academic rollover | Versioned policies, eligibility snapshots, exceptions, execution and reversal | Scoped rosters and current placements with PostgreSQL RLS and approval guards | Policy, preview, review, reconciliation and placement history | Separate planning, exception, review and execution controls | Independent approval for placement and reversal. Applies in one transaction. | Term or cumulative credit, attendance and backlog reasons | SQLite, PostgreSQL, concurrency and browser | Transfer certificates and fee carry-forward |
 | Section capacity | Versioned seat limit and assigned-student count | Revision `0017` shares a section lock across capacity updates, enrollment, rollover and reversal. PostgreSQL RLS and database checks protect limits. | Section capacity panel and destination availability in the rollover preview | Progression read and management permissions | Optional limits, atomic last-seat allocation and capacity checks before moving a reviewed roster | Assigned count, capacity and availability | SQLite, PostgreSQL, concurrency and browser | Admission seat pools, general transfer and readmission placement |
 | Reviewed section assignment and transfer | Individual assignment, same-semester transfer and closure of approved requests | Revision `0019` lets the current placement reference an approved individual change or rollover. PostgreSQL RLS protects movement history. | Student placement page, destination choices, review and application | Scoped placement management and independent approvers | Checks standing, source course registrations, current placement and destination capacity under shared locks | Preserved enrollment and consolidated movement history | SQLite, PostgreSQL, populated migration, concurrency and browser | Cross-institution and inter-program transfers, transfer credits and readmission intake |
-| Student academic standing | Scoped transition requests, decisions and application | Revision `0012` with PostgreSQL RLS and immutable transition history | Filtered student registry, standing history and review | Registrar permissions and independent institution reviewer | Detain, suspend, reinstate, record absconded status, discontinue, record expiry and restore active standing | Current standing and applied history | SQLite, PostgreSQL, concurrency and browser | Readmission intake, placement and fees |
+| Student academic standing | Scoped transition requests, decisions and application | Revision `0012` with PostgreSQL RLS and immutable transition history | Filtered student registry, standing history and review | Registrar permissions and independent institution reviewer | Detain, suspend, reinstate, record absconded status, discontinue, record expiry and restore active standing | Current standing and applied history | SQLite, PostgreSQL, concurrency and browser | Readmission intake and fees |
+| Later-term readmission placement | Current readmission validation, scoped destinations and confirmed placement | Revision `0020` links an applied placement to one approved readmission under PostgreSQL RLS and a uniqueness constraint | Standing, placement review and enrollment history | Scoped registrar and independent reviewers | Resolve standing, review the later-term placement, validate current evidence and assign a seat | Preserved registration identity and linked movement history | SQLite, PostgreSQL, concurrency and browser | Financial clearance, documents and configurable re-entry policy |
 | Student profiles and contacts | Personal details and guardian and emergency contact maintenance | Revision `0013` with scoped foreign keys, PostgreSQL RLS and primary contact constraints | Profile detail, edit forms and contact lists | Dedicated institution or group permissions | Versioned edits, selectable primary contact per kind and privacy-safe audit | Scoped current profile and contacts | SQLite, PostgreSQL, concurrency and browser | Applicant contact intake, guardian portal accounts and privacy retention policy |
 | Student ID cards | Issuance, verification, revocation and replacement | Revision `0018` with scoped student identity, PostgreSQL RLS and immutable issued card records | Card register, print view and verification screen | Separate institute or group permissions for history, issuance and verification | One open card per student. Expiry, revocation and standing determine verification. | Card validity and retained issue history | SQLite, PostgreSQL, concurrency and Chromium print checks | Student self-service and mobile wallet integration |
 | Academic history | Scoped coursework, official results, earned credit totals and placement history | Revision `0014` indexes student registrations. Reads reuse tenant-protected result and placement records. | Enrollment history, course filters, CSV download and reviewed movement history | Separate history read and CSV export permissions | Pending outcomes remain private. Historical attempts and withdrawals are visible. | Paged coursework and filtered, audited CSV | SQLite, PostgreSQL and browser | Official transcript issuance and transfer credits |
@@ -43,9 +44,9 @@ The tracker has 48 of 561 requirements verified (8.6%), with 45 partial and 468 
 | 2. Educational group management | 0 verified, 2 partial | 0 / 9 | 0.0% | Academic milestone |
 | 3. Institution and campus management | 0 verified, 4 partial | 0 / 10 | 0.0% | Foundation milestone |
 | 4. Admissions and CRM | 1 verified, 6 partial | 1 / 21 | 4.8% | Section capacity milestone |
-| 5. Student information system | 10 verified, 3 partial | 10 / 16 | 62.5% | Reviewed section placement milestone |
+| 5. Student information system | 10 verified, 3 partial | 10 / 16 | 62.5% | Readmission placement milestone |
 | 6. Academic management | 8 verified, 4 partial | 8 / 17 | 47.1% | Reviewed section placement milestone |
-| 7. Academic progression and rollover | 17 verified, 3 partial | 17 / 23 | 73.9% | Reviewed graduation milestone |
+| 7. Academic progression and rollover | 17 verified, 3 partial | 17 / 23 | 73.9% | Readmission placement milestone |
 | 8. Timetable and scheduling | 1 verified, 2 partial | 1 / 12 | 8.3% | Course delivery and attendance milestone |
 | 9. Attendance management | 7 verified, 0 partial | 7 / 13 | 53.8% | Attendance eligibility milestone |
 | 10. Examination management | 1 verified, 6 partial | 1 / 24 | 4.2% | Internal assessment milestone |
@@ -80,9 +81,9 @@ The tracker has 48 of 561 requirements verified (8.6%), with 45 partial and 468 
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 54 cases across SQLite and PostgreSQL. Section placement coverage includes initial assignment, independently reviewed transfer, concurrency, stale movement checks, capacity, course registration holds and later rollover.
-- Nine Chromium flows passed, including creation, independent review and application of a same-semester transfer from Student records.
-- Frontend build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0018` through `0019` passed with no metadata differences. A populated SQLite fixture retained its pre-existing rollover placements across the upgrade and downgrade.
+- Pytest passed 56 cases across SQLite and PostgreSQL. Readmission coverage includes later-term filtering, the link to current reviewed standing, a stale approval after subsequent standing changes, concurrent retries and one applied placement per readmission.
+- Nine Chromium flows passed, including reviewed return to active standing and placement of the readmitted student into a later semester.
+- Frontend build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0019` through `0020` passed with no metadata differences. The previous populated `0018` through `0019` migration fixture preserved its rollover placements.
 
 ## Deployment candidate verification
 
@@ -100,7 +101,7 @@ The tracker has 48 of 561 requirements verified (8.6%), with 45 partial and 468 
 
 ## Resume development
 
-Use the reviewed placement workflow for readmission into a later academic period, associating the new placement with the approved readmission. Continue with curriculum prerequisites and elective selection.
+Add versioned curriculum prerequisites and enforce completed coursework before offering registration. Continue with elective selection, course equivalency and the remaining academic policies.
 
 | Source milestone | Git commit |
 | --- | --- |
@@ -120,5 +121,6 @@ Use the reviewed placement workflow for readmission into a later academic period
 | Alumni conversion milestone | `447476326c05b9fa463717ed21cce8e644bc84ea` |
 | Section capacity milestone | `0d5d29c17789d566227012d3397e884358941419` |
 | Student ID card milestone | `c8c7e4ee2a4216b7f3b949184c49ebe30dd6dc54` |
+| Reviewed section placement milestone | `6ed30d1daf7f0f2faa860a3cd7ab96127a4f2e9c` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.
