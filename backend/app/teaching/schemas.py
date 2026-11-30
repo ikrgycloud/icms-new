@@ -13,6 +13,7 @@ class Input(BaseModel):
 class CourseSelection(Input):
     course_id: RecordId
     required: bool = True
+    prerequisite_course_ids: list[RecordId] = Field(default_factory=list, max_length=199)
 
 
 class CurriculumInput(Input):
@@ -49,6 +50,13 @@ class CourseView(BaseModel):
     required: bool
 
 
+class PrerequisiteView(BaseModel):
+    course_id: str
+    prerequisite_course_id: str
+    prerequisite_code: str
+    prerequisite_name: str
+
+
 class CurriculumView(BaseModel):
     id: str
     regulation_id: str
@@ -56,6 +64,7 @@ class CurriculumView(BaseModel):
     version: int
     published_at: str
     courses: list[CourseView]
+    prerequisites: list[PrerequisiteView] = Field(default_factory=list)
 
 
 class OfferingView(BaseModel):
@@ -66,6 +75,7 @@ class OfferingView(BaseModel):
     capacity: int
     registered_count: int
     registration_open: bool
+    prerequisites: list[PrerequisiteView] = Field(default_factory=list)
     version: int
 
 

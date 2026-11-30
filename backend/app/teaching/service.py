@@ -10,11 +10,17 @@ from backend.app.identity.permissions import Permission
 from backend.app.progression.placement import effective_section_id
 from backend.app.standing.state import REGISTERABLE, standing_version
 from backend.app.teaching.models import Curriculum, CurriculumCourse, Offering, Registration
+from backend.app.teaching.prerequisites import (
+    CurriculumPrerequisite,
+    missing_prerequisites,
+    prerequisite_edges,
+    rules_for_curricula,
+)
 from backend.app.teaching.schemas import CurriculumView, OfferingView, RegistrationView
 from backend.app.teaching.scope import authorized_path, path_member
 
 
-def curriculum_view(curriculum, courses):
+def curriculum_view(curriculum, courses, prerequisites):
     return CurriculumView(
         id=curriculum.id,
         regulation_id=curriculum.regulation_id,
@@ -22,6 +28,7 @@ def curriculum_view(curriculum, courses):
         version=curriculum.version,
         published_at=iso_utc(curriculum.published_at),
         courses=courses,
+        prerequisites=prerequisites,
     )
 
 
@@ -35,6 +42,7 @@ def curricula_for(session, regulation_id, offset=0):
     ).all()
     revisions = rows[:25]
     entries = {item.id: [] for item in revisions}
+    rules = rules_for_curricula(session, entries) if entries else {}
     if entries:
         for course in session.scalars(
             select(CurriculumCourse)
@@ -43,7 +51,7 @@ def curricula_for(session, regulation_id, offset=0):
         ):
             entries[course.curriculum_id].append(course)
     return {
-        "items": [curriculum_view(item, entries[item.id]) for item in revisions],
+        "items": [curriculum_view(item, entries[item.id], rules.get(item.id, [])) for item in revisions],
         "has_more": len(rows) > len(revisions),
     }
 
@@ -62,6 +70,7 @@ def publish_curriculum(session, path, body, user_id):
     selected = {item.course_id: item.required for item in body.courses}
     if len(selected) != len(body.courses):
         raise HTTPException(422, "Select each course only once")
+    edges = prerequisite_edges(body.courses)
     program = path_member(path, Program)
     courses = session.scalars(
         select(Course)
@@ -76,6 +85,7 @@ def publish_curriculum(session, path, body, user_id):
         title=body.title,
         version=(latest or 0) + 1,
         course_count=len(courses),
+        prerequisite_count=len(edges),
         published_by=user_id,
     )
     session.add(curriculum)
@@ -92,6 +102,12 @@ def publish_curriculum(session, path, body, user_id):
         for course in courses
     ]
     session.add_all(snapshots)
+    if edges:
+        session.flush()
+        session.add_all([
+            CurriculumPrerequisite(curriculum_id=curriculum.id, course_id=course, prerequisite_course_id=required)
+            for course, required in edges
+        ])
     return curriculum, snapshots
 
 
@@ -139,7 +155,7 @@ def registered_count(offering_id):
     )
 
 
-def offering_view(row, snapshot, count):
+def offering_view(row, snapshot, count, rules):
     return OfferingView(
         id=row.id,
         section_id=row.section_id,
@@ -149,6 +165,7 @@ def offering_view(row, snapshot, count):
         capacity=row.capacity,
         registered_count=count,
         registration_open=row.registration_open,
+        prerequisites=[rule for rule in rules if rule["course_id"] == row.course_id],
     )
 
 
@@ -165,7 +182,12 @@ def offerings_for(session, section_id, offset=0):
         .offset(offset)
         .limit(26)
     ).all()
-    return {"items": [offering_view(*row) for row in rows[:25]], "has_more": len(rows) > 25}
+    page = rows[:25]
+    rules = rules_for_curricula(session, {row[0].curriculum_id for row in page}) if page else {}
+    return {
+        "items": [offering_view(*row, rules.get(row[0].curriculum_id, [])) for row in page],
+        "has_more": len(rows) > 25,
+    }
 
 
 def student_query(group_id, inst_id, section_id=None):
@@ -211,6 +233,12 @@ def change_registration(session, offering, student, registered):
         raise HTTPException(409, "The student's academic standing blocks course registration")
     if not offering.registration_open:
         raise HTTPException(409, "Registration is closed for this course offering")
+    missing = session.scalars(
+        missing_prerequisites(offering, student.id, student.group_id, student.institution_id)
+        .order_by(CurriculumCourse.code)
+    ).all()
+    if missing:
+        raise HTTPException(409, f"Published passing results are required for {', '.join(missing)}")
     if session.scalar(registered_count(offering.id)) >= offering.capacity:
         raise HTTPException(409, "This course offering has no available seats")
     if not row:

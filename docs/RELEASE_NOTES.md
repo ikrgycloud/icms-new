@@ -1,5 +1,10 @@
 # Release notes
 
+## Curriculum prerequisites
+
+- Publish prerequisite rules with a curriculum version and inspect the rules on its course offerings.
+- The roster picker and registration checks use published passes for every prerequisite in the student's institution.
+
 ## Later-term readmission placement
 
 - Use a current, applied readmission to request a later semester in the same regulation.

@@ -31,6 +31,9 @@ class Curriculum(Base):
     title: Mapped[str] = mapped_column(String(160))
     version: Mapped[int] = mapped_column()
     course_count: Mapped[int] = mapped_column()
+    prerequisite_count: Mapped[int] = mapped_column(
+        CheckConstraint("prerequisite_count BETWEEN 0 AND 19900"), server_default="0"
+    )
     published_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 

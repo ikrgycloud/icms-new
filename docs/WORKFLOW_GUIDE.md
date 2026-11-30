@@ -42,6 +42,10 @@ Submitting freezes the marks and assessment settings. Return, rejection or cance
 
 Use the `course-completion` template to review a weighted batch. The preview captures the completion rule and active course roster. Submitting stores that snapshot under an approval request. A return, rejection or cancellation permits a new preview and submission while retaining the earlier batch. Final approval permits publication of the unchanged results and credits.
 
+## Prerequisite registration
+
+Publish prerequisite rules with the curriculum version. An offering uses the rules on its selected version throughout its lifetime. The registrar can register a student once a passing course result for each prerequisite has been published for that student in the same group and institution. The official result can come from an earlier attempt or from a completed offering in the current term. Assessment results alone do not satisfy the rule.
+
 ## Academic rollover and reversal
 
 Use the `academic-rollover` template to review a frozen eligibility snapshot and any exception reasons. The approved snapshot governs the batch. Application compares each selected student's current placement with the approved source, moves the selected students in one transaction, and records the original and destination sections.

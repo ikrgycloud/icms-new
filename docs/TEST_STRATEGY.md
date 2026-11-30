@@ -8,7 +8,7 @@ The backend suite runs against disposable SQLite databases. When `ICMS_TEST_POST
 | Migrated API | Timed and revoked grants, role switching, origin checks, stale writes, suspended parents, audit chain concurrency and append-only triggers |
 | Admissions and decisions | Maker-checker, institution isolation, template versions, concurrent decision conflict and idempotent enrolment |
 | Academic catalog | Scoped access, credit precision, course codes, year and semester concurrency, and institution-checked placement |
-| Course delivery | Same-regulation curriculum publication, preserved snapshots, scoped choices, concurrency for the last available seat and withdrawal |
+| Course delivery | Same-regulation curriculum publication, preserved snapshots, scoped choices, concurrency for the last available seat and withdrawal. Prerequisite checks exercise cycle rejection, pending and failing results, passing publication, curriculum version isolation, the eligible-student picker, tenant scope and database guards. |
 | Timetable and attendance | Room and section conflicts, concurrent booking, semester limits, roster snapshots, permission and tenant checks, immutable finalized marks and totals |
 | Attendance corrections | One concurrent request per mark, two-stage independent review, reviewer access, unchanged baseline, and effective marks after approval |
 | Attendance eligibility | Exact percentage boundaries, late and excused rules, access to policy edits, finalized counts, and exclusion of withdrawn students from shortages |

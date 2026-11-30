@@ -2,35 +2,79 @@ import { useState } from 'react';
 import { Button, Checkbox, FormControlLabel } from '@mui/material';
 import Add from '@mui/icons-material/Add';
 import { useCan, useGroupQuery, useGroupWrite } from '../../app/workspace';
-import { Empty, Field, FormDialog, Pagination, QueryView, SearchField, formText, formatDate } from '../../components/ui';
+import { Empty, Field, FormDialog, Pagination, QueryView, SearchField, SelectField, formText, formatDate } from '../../components/ui';
 import { params } from '../../services/api';
 import type { Page } from '../../services/types';
-import type { AcademicChoice, CatalogCourse, Curriculum } from './model';
+import type { AcademicChoice, CatalogCourse, Curriculum, Prerequisite } from './model';
 import { AcademicPicker } from './AcademicPicker';
 
+type Selection = { label: string; required: boolean; prerequisiteIds: string[] };
+
+function groupedRules(rules: Prerequisite[]) {
+  const grouped = new Map<string, Prerequisite[]>();
+  for (const rule of rules) {
+    const existing = grouped.get(rule.course_id);
+    if (existing) existing.push(rule);
+    else grouped.set(rule.course_id, [rule]);
+  }
+  return grouped;
+}
+
 function PublishCurriculum({ regulation, latest, close }: { regulation: AcademicChoice; latest?: Curriculum; close: () => void }) {
-  const [selected, setSelected] = useState(() => new Map<string, { label: string; required: boolean }>(
-    latest?.courses.map((course) => [course.course_id, { label: course.code + ' · ' + course.name, required: course.required }]) ?? [],
-  ));
+  const [selected, setSelected] = useState(() => {
+    const rules = groupedRules(latest?.prerequisites ?? []);
+    return new Map<string, Selection>(latest?.courses.map((course) => [course.course_id, {
+      label: `${course.code} · ${course.name}`, required: course.required,
+      prerequisiteIds: (rules.get(course.course_id) ?? []).map((rule) => rule.prerequisite_course_id),
+    }]) ?? []);
+  });
   const [offset, setOffset] = useState(0);
   const [q, setQ] = useState('');
+  const [subject, setSubject] = useState('');
+  const [prerequisite, setPrerequisite] = useState('');
   const write = useGroupWrite();
   const courses = useGroupQuery<Page<CatalogCourse>>(`/teaching/catalog${params({ regulation_id: regulation.id, q, offset })}`);
 
-  function toggle(course: CatalogCourse) {
+  function removeCourse(id: string) {
     setSelected((current) => {
       const next = new Map(current);
-      if (next.has(course.id)) next.delete(course.id);
-      else next.set(course.id, { label: course.code + ' · ' + course.name, required: true });
+      next.delete(id);
+      for (const [key, item] of next) {
+        if (item.prerequisiteIds.includes(id)) next.set(key, { ...item, prerequisiteIds: item.prerequisiteIds.filter((value) => value !== id) });
+      }
       return next;
     });
+    if (subject === id) setSubject('');
+    if (prerequisite === id || subject === id) setPrerequisite('');
   }
+
+  function toggle(course: CatalogCourse) {
+    if (selected.has(course.id)) removeCourse(course.id);
+    else setSelected((current) => new Map(current).set(course.id, {
+      label: `${course.code} · ${course.name}`, required: true, prerequisiteIds: [],
+    }));
+  }
+
+  function editPrerequisite(course: string, required: string, add: boolean) {
+    setSelected((current) => {
+      const item = current.get(course);
+      if (!item || !current.has(required)) return current;
+      const prerequisiteIds = item.prerequisiteIds.filter((id) => id !== required);
+      if (add) prerequisiteIds.push(required);
+      return new Map(current).set(course, { ...item, prerequisiteIds });
+    });
+    setPrerequisite('');
+  }
+
+  const selectedOptions = Array.from(selected, ([id, item]) => ({ id, name: item.label }));
 
   return <FormDialog title="Publish curriculum" submitLabel="Publish version" close={close} submit={(values) => {
     if (!selected.size) return Promise.reject(new Error('Select at least one course.'));
     return write('/teaching/curricula', 'POST', {
       regulation_id: regulation.id, title: formText(values, 'title'), expected_version: latest?.version ?? 0,
-      courses: Array.from(selected, ([course_id, item]) => ({ course_id, required: item.required })),
+      courses: Array.from(selected, ([course_id, item]) => ({
+        course_id, required: item.required, prerequisite_course_ids: item.prerequisiteIds,
+      })),
     });
   }}>
     <Field label="Curriculum title" name="title" defaultValue={latest?.title ?? ''} required slotProps={{ htmlInput: { maxLength: 160 } }} />
@@ -47,14 +91,29 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
     {selected.size > 0 && <fieldset className="teaching-selection">
       <legend>Selected courses ({selected.size})</legend>
       {Array.from(selected, ([id, item]) => <div key={id} className="teaching-selected-item">
-        <span>{item.label}</span>
+        <div><span>{item.label}</span>
+          {item.prerequisiteIds.length > 0 && <ul className="teaching-course-list">
+            {item.prerequisiteIds.map((required) => <li key={required}>
+              {selected.get(required)?.label}
+              <Button size="small" aria-label={`Remove prerequisite ${selected.get(required)?.label}`}
+                onClick={() => editPrerequisite(id, required, false)}>Remove prerequisite</Button>
+            </li>)}
+          </ul>}
+        </div>
         <FormControlLabel label="Required" control={<Checkbox size="small" checked={item.required}
           slotProps={{ input: { 'aria-label': `Required ${item.label}` } }}
           onChange={(_, required) => setSelected((current) => new Map(current).set(id, { ...item, required }))} />} />
-        <Button size="small" aria-label={`Remove ${item.label}`} onClick={() => setSelected((current) => {
-          const next = new Map(current); next.delete(id); return next;
-        })}>Remove</Button>
+        <Button size="small" aria-label={`Remove ${item.label}`} onClick={() => removeCourse(id)}>Remove</Button>
       </div>)}
+    </fieldset>}
+    {selected.size > 1 && <fieldset className="teaching-selection">
+      <legend>Prerequisites</legend>
+      <SelectField label="Course needing a prerequisite" value={subject} options={selectedOptions}
+        onChange={(event) => { setSubject(event.target.value); setPrerequisite(''); }} />
+      <SelectField label="Prerequisite course" value={prerequisite} disabled={!subject}
+        options={selectedOptions.filter((course) => course.id !== subject && !selected.get(subject)?.prerequisiteIds.includes(course.id))}
+        onChange={(event) => setPrerequisite(event.target.value)} />
+      <Button size="small" disabled={!subject || !prerequisite} onClick={() => editPrerequisite(subject, prerequisite, true)}>Add prerequisite</Button>
     </fieldset>}
   </FormDialog>;
 }
@@ -74,14 +133,17 @@ function RegulationCurricula({ regulation }: { regulation: AcademicChoice }) {
     <QueryView query={offset === 0 ? current : page}>{(rows) => <>
       {rows.items.length ? <div className="table-wrap">
         <table><thead><tr><th>Curriculum</th><th>Version</th><th>Published</th><th>Courses</th></tr></thead>
-          <tbody>{rows.items.map((row) => <tr key={row.id}><td><strong>{row.title}</strong></td>
+          <tbody>{rows.items.map((row) => {
+            const rules = groupedRules(row.prerequisites);
+            return <tr key={row.id}><td><strong>{row.title}</strong></td>
             <td>Version {row.version}</td><td>{formatDate(row.published_at)}</td>
             <td><details><summary>{row.courses.length} courses</summary><ul className="teaching-course-list">
               {row.courses.map((course) => <li key={course.course_id}>
                 {course.code} · {course.name} · {course.credits} credits · {course.required ? 'Required' : 'Elective'}
+                {rules.has(course.course_id) && <small className="table-subtitle">Requires {rules.get(course.course_id)?.map((rule) => rule.prerequisite_code).join(', ')}</small>}
               </li>)}
             </ul></details></td>
-          </tr>)}</tbody>
+          </tr>})}</tbody>
         </table>
       </div> : <Empty title="No curricula have been published" />}
       <Pagination offset={offset} hasMore={rows.has_more} onChange={setOffset} />

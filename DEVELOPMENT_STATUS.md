@@ -8,13 +8,14 @@ The application connects group provisioning and admissions to course delivery, a
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tenant provisioning | API and service | Group state and admin linkage | Platform workspace | Platform only | Provision, assign owner, suspend and reactivate | Platform group counts | API and browser | Billing, licensing, export and offboarding |
 | Organization directory | Search, filters, pagination and writes | Migration and parent constraints | Registry and scoped filters | Active role and ancestry checks | Create, edit and suspend | In-scope counts and status chart | API and browser | Shared service configuration and bulk actions |
-| Academic structure and course catalog | Date policies, course codes and scoped lists | Calendar, course and placement migration with PostgreSQL RLS | Academic structure and date filters | Same tenant and organization path | Create, edit and suspend with year and semester date validation | Searchable course and academic records | API, concurrency and browser | Prerequisites, course equivalency and calendar events |
+| Academic structure and course catalog | Date policies, course codes and scoped lists | Calendar, course and placement migration with PostgreSQL RLS | Academic structure and date filters | Same tenant and organization path | Create, edit and suspend with year and semester date validation | Searchable course and academic records | API, concurrency and browser | Course equivalency and calendar events |
 | Roles and sessions | Scoped assignments, revocation, local and OIDC auth | User, role, grant and session tables | Access registry and role switching | Time, role and scope enforced | Account provisioning and revocation | Assignment lists | API, browser and signed-token tests | Institution IdP acceptance, default role catalog, delegation and access reviews |
 | Audit ledger | Append and verify | Stream head, append-only entries and RLS | History and verification | Group permissions | Transactional event writes | Cursor-paged history | API, concurrency and browser | External audit anchor and retention |
 | Approval inbox | Versioned sequential review | Templates, requests, decisions and RLS | Templates, inbox and decision screens | Maker-checker, scope and role eligibility | Approve, return, reject and cancel | State-filtered inbox and pending counts | API, concurrency and browser | Parallel and conditional approvals, delegation and SLA escalation |
 | Admissions | Drafts, review integration, offers and acceptance | Application and admission-to-approval relationship | Staff queue and case screen | Group/institution permissions | Draft to enrolment with controlled withdrawal | Scoping, case lists and live counts | API and browser | Eligibility rules, merit lists, seats, fees and public portal |
 | Student records | Enrollment conversion, section placement and search | Group-scoped unique registration, one enrollment per application and institution-checked placement | Student registry | Group/institution reader | Accepted offer to student with optional initial section | Scoped list and counts | API and browser | Full SIS and student self-service |
-| Course delivery and registration | Publish revisions, manage offerings and register students | Published snapshots and section-linked rosters with PostgreSQL RLS | Course delivery workspace | Planner and registrar permissions within the academic hierarchy | Required or elective courses, registration controls, capacity enforcement and withdrawal | Version history and seat counts | API, concurrency and browser | Elective choice rules, prerequisites, faculty allocation and student self-service |
+| Course delivery and registration | Publish revisions, manage offerings and register students | Published snapshots and section-linked rosters with PostgreSQL RLS | Course delivery workspace | Planner and registrar permissions within the academic hierarchy | Required or elective courses, registration controls, capacity enforcement and withdrawal | Version history and seat counts | API, concurrency and browser | Elective choice rules, faculty allocation and student self-service |
+| Curriculum prerequisites | Configure a versioned course dependency graph and check eligibility | Revision `0021` links courses in a single curriculum, enforces published passes on registrations and protects rules with PostgreSQL RLS | Curriculum editor, version details and offering roster picker | Academic planner and registrar permissions within the assigned hierarchy | Publish an acyclic graph, then use scoped official course results to determine eligibility | Published rules and eligible-student lookup | SQLite, PostgreSQL and browser | Equivalency and transfer credits |
 | Teaching timetable | Create, reschedule and cancel dated sessions with overlap detection | Campus rooms and teaching sessions with PostgreSQL RLS | Rooms registry and section timetable | Scheduler permission within the academic hierarchy | Campus-local room and section assignment in a semester | Section schedule | API, concurrency and browser | Recurring times, faculty schedules, labs, timetable approvals and auto-generation |
 | Student attendance | Save drafts, finalize student marks and submit corrections | Scoped roster snapshots, frozen baseline marks and append-only corrections | Attendance editor, correction history and reviewer screen | Attendance permissions and independent approver eligibility | Snapshots course registrations at first save and applies revisions after final approval | Per-student counts across finalized sessions | API, concurrency and browser | Daily, faculty and staff attendance, notifications and external capture |
 | Attendance eligibility | Configure minimum, late and excused handling for an offering | Fixed-precision thresholds and policy versions with PostgreSQL RLS | Eligibility report on each course offering | Separate read and policy permissions within the academic hierarchy | Versioned policy updates with audit history | Finalized counts, percentages, eligibility and shortages | API and browser | Progression, exam registration and parent notifications |
@@ -36,7 +37,7 @@ The application connects group provisioning and admissions to course delivery, a
 
 Percentages use **verified functional requirements ÷ functional requirements listed in the brief** for each module. Partial entries contribute zero. The reference repository's features and unrun acceptance tests contribute zero. See [individual requirements](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-The tracker has 48 of 561 requirements verified (8.6%), with 45 partial and 468 pending.
+The tracker has 49 of 561 requirements verified (8.7%), with 45 partial and 467 pending.
 
 | Module | Status | Verified / required | Completion | Latest implementation |
 | --- | --- | ---: | ---: | --- |
@@ -45,7 +46,7 @@ The tracker has 48 of 561 requirements verified (8.6%), with 45 partial and 468 
 | 3. Institution and campus management | 0 verified, 4 partial | 0 / 10 | 0.0% | Foundation milestone |
 | 4. Admissions and CRM | 1 verified, 6 partial | 1 / 21 | 4.8% | Section capacity milestone |
 | 5. Student information system | 10 verified, 3 partial | 10 / 16 | 62.5% | Readmission placement milestone |
-| 6. Academic management | 8 verified, 4 partial | 8 / 17 | 47.1% | Reviewed section placement milestone |
+| 6. Academic management | 9 verified, 4 partial | 9 / 17 | 52.9% | Curriculum prerequisite milestone |
 | 7. Academic progression and rollover | 17 verified, 3 partial | 17 / 23 | 73.9% | Readmission placement milestone |
 | 8. Timetable and scheduling | 1 verified, 2 partial | 1 / 12 | 8.3% | Course delivery and attendance milestone |
 | 9. Attendance management | 7 verified, 0 partial | 7 / 13 | 53.8% | Attendance eligibility milestone |
@@ -81,9 +82,9 @@ The tracker has 48 of 561 requirements verified (8.6%), with 45 partial and 468 
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 56 cases across SQLite and PostgreSQL. Readmission coverage includes later-term filtering, the link to current reviewed standing, a stale approval after subsequent standing changes, concurrent retries and one applied placement per readmission.
-- Nine Chromium flows passed, including reviewed return to active standing and placement of the readmitted student into a later semester.
-- Frontend build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0019` through `0020` passed with no metadata differences. The previous populated `0018` through `0019` migration fixture preserved its rollover placements.
+- Pytest passed 58 cases across SQLite and PostgreSQL. Prerequisite tests checked graph validation, unpublished and failing results, official passing results, version isolation, the database registration guard and PostgreSQL RLS.
+- Nine Chromium flows passed, including publishing prerequisite rules with a new curriculum, viewing them and finding a student eligible through a published pass.
+- Frontend build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0020` through `0021` passed with no metadata differences.
 
 ## Deployment candidate verification
 
@@ -101,7 +102,7 @@ The tracker has 48 of 561 requirements verified (8.6%), with 45 partial and 468 
 
 ## Resume development
 
-Add versioned curriculum prerequisites and enforce completed coursework before offering registration. Continue with elective selection, course equivalency and the remaining academic policies.
+Add versioned elective baskets and registrar selection rules. Enforce choice limits when registering students and report completion from published course results. Continue with student self-service, course equivalency and the remaining academic policies.
 
 | Source milestone | Git commit |
 | --- | --- |
@@ -122,5 +123,6 @@ Add versioned curriculum prerequisites and enforce completed coursework before o
 | Section capacity milestone | `0d5d29c17789d566227012d3397e884358941419` |
 | Student ID card milestone | `c8c7e4ee2a4216b7f3b949184c49ebe30dd6dc54` |
 | Reviewed section placement milestone | `6ed30d1daf7f0f2faa860a3cd7ab96127a4f2e9c` |
+| Later-term readmission placement milestone | `46a6932598b1eeacaa57aecd4986315a12615f13` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.

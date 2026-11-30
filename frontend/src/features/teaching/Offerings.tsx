@@ -50,6 +50,7 @@ function RegisterStudent({ offering, close }: { offering: Offering; close: () =>
     if (!selected) return Promise.reject(new Error('Choose a student from this section.'));
     return write(`/teaching/offerings/${offering.id}/registrations/${selected}`, 'PUT', { registered: true });
   }}>
+    {offering.prerequisites.length > 0 && <p>Published passes required in {offering.prerequisites.map((rule) => rule.prerequisite_code).join(', ')}.</p>}
     <SearchField label="Find student by name or registration number" value={q} onChange={(value) => { setQ(value); setSelected(''); }} />
     <QueryView query={choices}>{(rows) => <SelectField label="Student" value={selected} required
       options={rows.map((row) => ({ id: row.id, name: `${row.registration_number} · ${row.name}` }))}

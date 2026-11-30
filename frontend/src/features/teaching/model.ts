@@ -3,6 +3,12 @@ import type { AttendanceMark, Named } from '../../services/types';
 export type AcademicChoice = Named & { active: boolean };
 export type CatalogCourse = Named & { code: string; credits: string };
 export type CurriculumCourse = Omit<CatalogCourse, 'id'> & { course_id: string; required: boolean };
+export interface Prerequisite {
+  course_id: string;
+  prerequisite_course_id: string;
+  prerequisite_code: string;
+  prerequisite_name: string;
+}
 export interface Curriculum {
   id: string;
   regulation_id: string;
@@ -10,6 +16,7 @@ export interface Curriculum {
   version: number;
   published_at: string;
   courses: CurriculumCourse[];
+  prerequisites: Prerequisite[];
 }
 export interface Offering {
   id: string;
@@ -20,6 +27,7 @@ export interface Offering {
   registered_count: number;
   registration_open: boolean;
   version: number;
+  prerequisites: Prerequisite[];
 }
 export type StudentChoice = Named & { registration_number: string };
 export type Registration = StudentChoice & { registered_at: string; withdrawn_at: string | null };

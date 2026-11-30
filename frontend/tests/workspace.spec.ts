@@ -586,6 +586,32 @@ test('published credits support academic history, rollover, graduation and alumn
 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await signIn(page, 'cedar-admin');
+  await navigate(page, 'Course delivery');
+  await expect(regulationOption).toHaveCount(1);
+  await regulation.selectOption(await regulationOption.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'Publish curriculum' }).click();
+  await dialog.getByLabel('Curriculum title').fill('Cedar curriculum with prerequisites');
+  await dialog.getByRole('checkbox', { name: /MA101.*Applied Mathematics.*credits/ }).check();
+  await dialog.getByRole('combobox', { name: 'Course needing a prerequisite' }).selectOption({ label: 'MA101 · Applied Mathematics' });
+  await dialog.getByRole('combobox', { name: 'Prerequisite course' }).selectOption({ label: 'CS101 · Programming Foundations' });
+  await dialog.getByRole('button', { name: 'Add prerequisite' }).click();
+  await dialog.getByRole('button', { name: 'Publish version' }).click();
+  const revisedCurriculum = page.getByRole('row').filter({ hasText: 'Cedar curriculum with prerequisites' });
+  await revisedCurriculum.locator('summary').click();
+  await expect(revisedCurriculum.getByText('Requires CS101')).toBeVisible();
+  await page.getByRole('button', { name: 'Offerings and registration' }).click();
+  await expect(sectionOption).toHaveCount(1);
+  await section.selectOption(await sectionOption.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'Create offering' }).click();
+  await dialog.getByRole('combobox', { name: 'Curriculum version' }).selectOption({ label: 'Cedar curriculum with prerequisites · Version 2' });
+  await dialog.getByRole('combobox', { name: 'Course', exact: true }).selectOption({ label: 'MA101 · Applied Mathematics' });
+  await dialog.getByRole('button', { name: 'Create offering' }).click();
+  await page.getByRole('row').filter({ hasText: 'MA101' }).getByRole('button', { name: 'Roster', exact: true }).click();
+  await page.getByRole('button', { name: 'Register student' }).click();
+  await expect(dialog.getByText('Published passes required in CS101.')).toBeVisible();
+  await dialog.getByRole('combobox', { name: 'Student', exact: true }).selectOption({ label: 'CEDAR-26001 · Aanya Rao' });
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
   await navigate(page, 'Academic progression');
   const source = page.getByRole('combobox', { name: 'Source section' });
   const sourceOption = source.locator('option').filter({ hasText: /Section A .* Cedar College of Engineering$/ });
