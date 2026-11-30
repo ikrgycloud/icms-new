@@ -52,6 +52,8 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET /groups/{id}/alumni`, `GET, PUT, PATCH /groups/{id}/alumni/{student_id}` | Browse alumni, view a graduate's record, convert an awarded graduate or update contact, employment and archive status |
 | `GET, POST /groups/{id}/students/{student_id}/id-cards`, `POST .../id-cards/revoke` | Read the card register, issue a card or revoke the chosen number |
 | `POST /groups/{id}/student-cards/verify` | Verify a card number within the active role's institution or group |
+| `GET /groups/{id}/students/{student_id}/placement`, `GET .../destinations` | Read current placement, hold reasons, history and eligible destinations |
+| `POST /groups/{id}/students/{student_id}/placement/requests`, `POST .../requests/{change_id}/apply`, `POST .../close` | Request, apply or close a reviewed placement change |
 | `GET /groups/{id}/audit`, `POST /groups/{id}/audit/verify` | Browse and verify the ledger |
 
 Use `X-ICMS-Grant` with an assignment ID returned by the session endpoint to select a role. Omit it to use the first active assignment. In OIDC mode send `Authorization: Bearer <access-token>`. Local API clients keep the session cookie and set `Origin` to the application origin when mutating. Most paged lists accept `q` and `offset`. The audit ledger pages using the `next_before` cursor.
@@ -87,3 +89,5 @@ A graduation policy version of zero creates the regulation's rule. Request gradu
 The alumni directory accepts `q`, `institution`, `graduation_year`, `status` and `offset`. An awarded graduate without an alumni record returns null on the detail endpoint. `PUT` creates the record once; `PATCH` uses its current `version`. Privileged detail access includes contact email. Directory rows contain the qualification and employment summary.
 
 An ID card issue takes `valid_until`, inclusive in UTC. An exact retry returns the existing valid card. Revocation takes the stored `number` as a query parameter and a `reason` in the request. The verify endpoint accepts the printed number with or without spaces and hyphens. Staff with verification access receive validity and the printed identity fields.
+
+A placement request sends the displayed `source_section_id` and `source_movement_id`, the proposed `target_section_id` and a `reason`. Null source fields identify an unassigned student. Apply the reviewed request with the current approval `version`. A registrar can close an approved request prior to application by supplying its version and a reason.

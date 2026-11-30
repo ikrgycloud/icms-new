@@ -113,7 +113,13 @@ class RolloverReversal(Base):
 
 class CurrentPlacement(Base):
     __tablename__ = "student_current_placements"
+    __table_args__ = (
+        CheckConstraint("(rollover_id IS NULL) <> (section_change_id IS NULL)", name="ck_current_placement_source"),
+    )
 
     student_id: Mapped[str] = mapped_column(ForeignKey("student_records.id"), primary_key=True)
     section_id: Mapped[str] = mapped_column(ForeignKey("academic_sections.id"), index=True)
-    rollover_id: Mapped[str] = mapped_column(ForeignKey("academic_rollovers.id"))
+    rollover_id: Mapped[str | None] = mapped_column(ForeignKey("academic_rollovers.id"))
+    section_change_id: Mapped[str | None] = mapped_column(
+        ForeignKey("student_section_changes.id", name="fk_current_section_change")
+    )

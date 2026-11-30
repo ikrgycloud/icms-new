@@ -12,6 +12,7 @@
 10. Publish the `academic-rollover` and `rollover-reversal` templates. Assign independent reviewers and grant separate policy, exception and execution permissions where needed.
 11. Publish the `student-standing` template. Assign a registrar who can submit and apply standing changes, and a different reviewer with standing read and approval decision permissions.
 12. Publish the `graduation` template and assign separate configuration, submission, review and award permissions. Configure the graduation rule against the published curriculum for each participating regulation.
-13. Verify the ledger from **Audit history**. To remove access, revoke an assignment or have a group administrator suspend the member.
+13. Publish the `section-placement` template and grant a different staff member section placement read and approval decision authority.
+14. Verify the ledger from **Audit history**. To remove access, revoke an assignment or have a group administrator suspend the member.
 
 Platform group suspension takes effect on the next tenant request. An institution or campus can be suspended without deleting historical rows. Take a database backup before any deployment migration. The [RBAC matrix](RBAC_MATRIX.md) documents management limits.

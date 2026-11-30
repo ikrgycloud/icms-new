@@ -54,6 +54,8 @@ Use **Academic structure** to manage program regulations, academic years, semest
 
 Use **Section capacity → Set capacity** to limit assigned students in the selected section. A blank limit is unlimited. The displayed count uses current placement, including students whose standing changed while their assignment was retained. Admissions omits full sections from placement choices. Rollover shows available destination seats and rechecks them before moving students.
 
+For an individual move, use **Student records → Manage placement**. Choose a section with space and record the reason. An existing placement can change within the same semester after active source course registrations are withdrawn. Once an independent reviewer approves, choose **Apply section change** or close the request with a reason. The academic record keeps the original enrollment and movement history.
+
 ## Student academic standing
 
 1. Filter **Student records** by academic standing, or open **View standing** for a student to see their history.

@@ -21,6 +21,7 @@ from backend.app.governance.router import router as governance_router
 from backend.app.graduation.router import router as graduation_router
 from backend.app.identity.jwks import SigningKeys
 from backend.app.identity.router import router as identity_router
+from backend.app.placements.router import router as placements_router
 from backend.app.progression.router import router as progression_router
 from backend.app.standing.router import router as standing_router
 from backend.app.students.card_router import router as student_card_router
@@ -96,6 +97,7 @@ def make_app(
         students_router,
         student_history_router,
         student_card_router,
+        placements_router,
         graduation_router,
         alumni_router,
     ):

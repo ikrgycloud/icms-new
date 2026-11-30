@@ -156,7 +156,8 @@ export function Students({ initialSearch }: { initialSearch: string }) {
   const canReadAcademicHistory = useCan('student.history.read');
   const canReadGraduation = useCan('graduation.read');
   const canReadCards = useCan('student.card.read');
-  const hasActions = canReadHistory || canReadStanding || canReadProfile || canReadAcademicHistory || canReadGraduation || canReadCards;
+  const canReadPlacement = useCan('student.placement.read');
+  const hasActions = canReadHistory || canReadStanding || canReadProfile || canReadAcademicHistory || canReadGraduation || canReadCards || canReadPlacement;
   const [q, setQ] = useState(initialSearch);
   const [institution, setInstitution] = useState('');
   const [standing, setStanding] = useState('');
@@ -188,6 +189,7 @@ export function Students({ initialSearch }: { initialSearch: string }) {
               {canReadStanding && <Button component={Link} to={`/students/${item.id}/standing`} size="small">View standing</Button>}
               {canReadGraduation && <Button component={Link} to={`/students/${item.id}/graduation`} size="small">Graduation</Button>}
               {canReadCards && <Button component={Link} to={`/students/${item.id}/id-cards`} size="small">ID cards</Button>}
+              {canReadPlacement && <Button component={Link} to={`/students/${item.id}/placement`} size="small">Manage placement</Button>}
             </td>}
           </tr>)}</tbody>
         </table></div> : <Empty title="No student records found" />}

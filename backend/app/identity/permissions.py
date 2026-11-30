@@ -20,6 +20,8 @@ class Permission(StrEnum):
     STUDENT_CARD_READ = "student.card.read"
     STUDENT_CARD_ISSUE = "student.card.issue"
     STUDENT_CARD_VERIFY = "student.card.verify"
+    SECTION_PLACEMENT_READ = "student.placement.read"
+    SECTION_PLACEMENT_MANAGE = "student.placement.manage"
     ACADEMIC_READ = "academic.read"
     ACADEMIC_PLAN = "academic.plan"
     ACADEMIC_REGISTER = "academic.register"
@@ -66,6 +68,8 @@ LABELS = {
     Permission.STUDENT_CARD_READ: "View issued student cards and revocation history",
     Permission.STUDENT_CARD_ISSUE: "Issue and revoke student ID cards",
     Permission.STUDENT_CARD_VERIFY: "Verify student ID cards by card number",
+    Permission.SECTION_PLACEMENT_READ: "View individual section placements and transfer history",
+    Permission.SECTION_PLACEMENT_MANAGE: "Request and apply reviewed section placement changes",
     Permission.ACADEMIC_READ: "View curriculum and course offerings",
     Permission.ACADEMIC_PLAN: "Publish curricula and manage course offerings",
     Permission.ACADEMIC_REGISTER: "Manage course registrations and view course rosters",

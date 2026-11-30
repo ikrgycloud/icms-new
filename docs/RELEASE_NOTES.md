@@ -1,5 +1,11 @@
 # Release notes
 
+## Reviewed individual section changes
+
+- Assign a section to an unassigned student or submit a same-semester section transfer for independent review.
+- Apply the approved change within scope and capacity. An inapplicable approval can be closed with a reason.
+- Consolidate individual section changes, enrollment and rollovers in academic history.
+
 ## Student ID cards
 
 - Issue and print student ID cards from the enrolled student record.

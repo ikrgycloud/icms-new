@@ -28,6 +28,7 @@ from backend.app.governance.service import (
     COURSE_COMPLETION,
     GRADUATION,
     ROLLOVER_REVERSAL,
+    SECTION_PLACEMENT,
     STUDENT_STANDING,
 )
 from backend.app.identity.models import Grant, Role, User
@@ -379,6 +380,7 @@ def sample_progression_review(session, credentials, group, institution, prefix):
             Permission.PROGRESSION_READ,
             Permission.STANDING_READ,
             Permission.GRADUATION_READ,
+            Permission.SECTION_PLACEMENT_READ,
         ],
     )
     session.add(role)
@@ -398,6 +400,7 @@ def sample_progression_review(session, credentials, group, institution, prefix):
         (ROLLOVER_REVERSAL, "Rollover reversal"),
         (STUDENT_STANDING, "Student academic standing"),
         (GRADUATION, "Academic graduation"),
+        (SECTION_PLACEMENT, "Reviewed section placement"),
     ):
         session.add(
             Template(

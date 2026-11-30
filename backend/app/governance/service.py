@@ -13,6 +13,7 @@ ACADEMIC_ROLLOVER = "academic-rollover"
 ROLLOVER_REVERSAL = "rollover-reversal"
 STUDENT_STANDING = "student-standing"
 GRADUATION = "graduation"
+SECTION_PLACEMENT = "section-placement"
 
 
 def latest_template(session, group_id, key):

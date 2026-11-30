@@ -110,6 +110,7 @@ export interface ApprovalDetail extends Approval {
   rollover_review: { rollover_id: string; source_name: string; target_name: string; student_count: number; reversal_reason: string | null } | null;
   standing_review: { student_id: string; registration_number: string; previous_status: string; target_status: string; reason: string } | null;
   graduation_review: { student_id: string; registration_number: string; credential: string; award_date: string; earned_credits: string; minimum_credits: string } | null;
+  placement_review: { student_id: string; registration_number: string; source_name: string | null; target_name: string; reason: string } | null;
   actions: DecisionAction[];
   history: { actor_id: string; role: string; action: DecisionAction; reason: string; stage: number; occurred_at: string }[];
 }

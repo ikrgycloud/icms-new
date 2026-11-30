@@ -15,6 +15,7 @@ from backend.app.directory import models as directory_models
 from backend.app.governance import models as governance_models
 from backend.app.graduation import models as graduation_models
 from backend.app.identity import models as identity_models
+from backend.app.placements import models as placement_models
 from backend.app.progression import models as progression_models
 from backend.app.standing import models as standing_models
 from backend.app.students import models as student_models
@@ -38,6 +39,7 @@ assert graduation_models.Graduation.metadata is Base.metadata
 assert alumni_models.AlumniRecord.metadata is Base.metadata
 assert SectionCapacity.metadata is Base.metadata
 assert StudentIdCard.metadata is Base.metadata
+assert placement_models.SectionChange.metadata is Base.metadata
 assert audit_models.AuditEntry.metadata is directory_models.Group.metadata is identity_models.User.metadata
 url = load_database_url()
 

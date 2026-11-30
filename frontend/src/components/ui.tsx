@@ -79,6 +79,7 @@ const STATUS: Record<string, [string, string]> = {
   valid: ['Valid', 'positive'],
   revoked: ['Revoked', 'negative'],
   on_hold: ['On hold', 'warning'],
+  closed: ['Closed', 'neutral'],
 };
 export function StatusPill({ status }: { status: string }) {
   const [label, tone] = STATUS[status] ?? [status.replaceAll('_', ' '), 'neutral'];

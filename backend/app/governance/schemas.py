@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from backend.app.assessments.course_schemas import CourseReviewView
 from backend.app.assessments.schemas import AssessmentReviewView
 from backend.app.graduation.schemas import GraduationReview
+from backend.app.placements.schemas import SectionPlacementReview
 from backend.app.progression.schemas import ApprovalRollover
 from backend.app.standing.schemas import StandingReview
 from backend.app.timetable.schemas import CorrectionView
@@ -77,5 +78,6 @@ class ApprovalDetail(ApprovalView):
     rollover_review: ApprovalRollover | None = None
     standing_review: StandingReview | None = None
     graduation_review: GraduationReview | None = None
+    placement_review: SectionPlacementReview | None = None
     actions: list[Literal["approve", "reject", "return", "cancel"]]
     history: list[DecisionView]

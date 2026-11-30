@@ -1,12 +1,14 @@
 from fastapi import HTTPException
-from sqlalchemy import exists, func, select
+from sqlalchemy import DateTime, String, cast, exists, func, null, select
 
 from backend.app.admissions.models import Student
 from backend.app.assessments.service import roster_query
 from backend.app.core.database import insert_on_conflict, iso_utc
+from backend.app.directory.catalog import Kind
 from backend.app.directory.models import Institution
 from backend.app.governance.models import Approval
 from backend.app.identity.permissions import Permission
+from backend.app.placements.models import SectionChange
 from backend.app.progression.evaluation import transition_kind, transition_paths
 from backend.app.progression.models import CurrentPlacement, Rollover, RolloverMember, RolloverReversal
 from backend.app.progression.schemas import (
@@ -18,7 +20,7 @@ from backend.app.progression.schemas import (
 )
 from backend.app.standing.state import current_standing
 from backend.app.teaching.models import Offering, Registration
-from backend.app.teaching.scope import path_member
+from backend.app.teaching.scope import authorized_path, path_member
 
 
 def scoped_rollovers(group_id):
@@ -227,7 +229,11 @@ def update_placements(session, moves):
     session.execute(
         insert.on_conflict_do_update(
             index_elements=[CurrentPlacement.student_id],
-            set_={"section_id": insert.excluded.section_id, "rollover_id": insert.excluded.rollover_id},
+            set_={
+                "section_id": insert.excluded.section_id,
+                "rollover_id": insert.excluded.rollover_id,
+                "section_change_id": None,
+            },
         ),
         moves,
     )
@@ -283,8 +289,15 @@ def validate_reviewer_scope(session, actor, approval):
 
 
 def placement_history(session, actor, student, permission, offset):
-    records = session.execute(
-        select(Rollover, RolloverReversal.applied_at)
+    rollovers = (
+        select(
+            Rollover.id.label("rollover_id"),
+            cast(null(), String(36)).label("section_change_id"),
+            Rollover.source_section_id,
+            Rollover.target_section_id,
+            Rollover.applied_at,
+            RolloverReversal.applied_at.label("reversed_at"),
+        )
         .join(RolloverMember, RolloverMember.rollover_id == Rollover.id)
         .outerjoin(
             RolloverReversal,
@@ -297,28 +310,48 @@ def placement_history(session, actor, student, permission, offset):
             Rollover.institution_id == student.institution_id,
             Rollover.applied_at.is_not(None),
         )
-        .order_by(Rollover.applied_at.desc(), Rollover.id)
+    )
+    changes = select(
+        cast(null(), String(36)),
+        SectionChange.id,
+        SectionChange.source_section_id,
+        SectionChange.target_section_id,
+        SectionChange.applied_at,
+        cast(null(), DateTime(timezone=True)),
+    ).where(
+        SectionChange.student_id == student.id,
+        SectionChange.group_id == student.group_id,
+        SectionChange.institution_id == student.institution_id,
+        SectionChange.applied_at.is_not(None),
+    )
+    movements = rollovers.union_all(changes).subquery()
+    records = session.execute(
+        select(movements)
+        .order_by(
+            movements.c.applied_at.desc(),
+            func.coalesce(movements.c.rollover_id, movements.c.section_change_id),
+        )
         .offset(offset)
         .limit(26)
     ).all()
     items = []
-    for run, reversed_at in records[:25]:
-        source, target = transition_paths(
-            session,
-            actor,
-            student.group_id,
-            run.source_section_id,
-            run.target_section_id,
-            permission,
-            active=False,
+    for row in records[:25]:
+        source = (
+            authorized_path(session, actor, student.group_id, Kind.SECTION, row.source_section_id, permission)
+            if row.source_section_id
+            else None
+        )
+        target = authorized_path(
+            session, actor, student.group_id, Kind.SECTION, row.target_section_id, permission
         )
         items.append(
             PlacementHistory(
-                rollover_id=run.id,
-                source_name=path_label(source),
+                rollover_id=row.rollover_id,
+                section_change_id=row.section_change_id,
+                source_name=path_label(source) if source else "Unassigned",
                 target_name=path_label(target),
-                moved_at=iso_utc(run.applied_at),
-                reversed_at=iso_utc(reversed_at) if reversed_at else None,
+                moved_at=iso_utc(row.applied_at),
+                reversed_at=iso_utc(row.reversed_at) if row.reversed_at else None,
             )
         )
     return {"items": items, "has_more": len(records) > 25}

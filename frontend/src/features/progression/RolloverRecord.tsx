@@ -72,6 +72,7 @@ export function RolloverRecord() {
 
 export function StudentPlacementHistory() {
   const { studentId } = useParams();
+  const canReadSectionChanges = useCan('student.placement.read');
   const canReadStudents = useCan('student.read');
   const [offset, setOffset] = useState(0);
   const history = useGroupQuery<Page<PlacementHistory>>(`/progression/students/${studentId}/history?offset=${offset}`);
@@ -82,9 +83,10 @@ export function StudentPlacementHistory() {
       <QueryView query={history}>{({ items, has_more }) => <>
         {items.length ? <div className="table-wrap"><table>
           <thead><tr><th>Source</th><th>Destination</th><th>Moved</th><th>Reversed</th></tr></thead>
-          <tbody>{items.map((item) => <tr key={item.rollover_id}>
+          <tbody>{items.map((item) => <tr key={item.rollover_id ?? item.section_change_id}>
             <td>{item.source_name}</td>
-            <td><Link className="table-link" to={`/progression/rollovers/${item.rollover_id}`}>{item.target_name}</Link></td>
+            <td>{item.rollover_id ? <Link className="table-link" to={`/progression/rollovers/${item.rollover_id}`}>{item.target_name}</Link>
+              : canReadSectionChanges ? <Link className="table-link" to={`/students/${studentId}/placement`}>{item.target_name}</Link> : item.target_name}</td>
             <td>{formatDate(item.moved_at)}</td><td>{item.reversed_at ? formatDate(item.reversed_at) : '—'}</td>
           </tr>)}</tbody>
         </table></div> : <Empty title="No placement movements to show" />}

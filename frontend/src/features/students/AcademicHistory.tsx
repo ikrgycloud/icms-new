@@ -7,6 +7,7 @@ import { useCan, useGroupQuery, useWorkspace } from '../../app/workspace';
 import { Empty, PageHeading, Pagination, QueryView, SearchField, SelectField, StatusPill, formatDate } from '../../components/ui';
 import { downloadCsv, explain, params } from '../../services/api';
 import type { Named, Page } from '../../services/types';
+import type { PlacementHistory } from '../progression/model';
 
 type CourseAttempt = {
   offering_id: string; code: string; course_name: string; academic_year: string; semester: string; section: string;
@@ -17,7 +18,6 @@ type History = Page<CourseAttempt> & {
   name: string; registration_number: string; enrolled_at: string; first_placement: string | null;
   current_placement: string | null; total_attempts: number; earned_credits: string;
 };
-type Transition = { rollover_id: string; source_name: string; target_name: string; moved_at: string; reversed_at: string | null };
 
 const outcomes = [
   { id: 'awaiting_result', name: 'Awaiting result' }, { id: 'passed', name: 'Pass' },
@@ -31,6 +31,7 @@ export function AcademicHistory() {
   const canExport = useCan('student.history.export');
   const canReadRollovers = useCan('progression.read');
   const canReadGraduation = useCan('graduation.read');
+  const canReadSectionChanges = useCan('student.placement.read');
   const path = `/students/${studentId}/academic-history`;
   const [q, setQ] = useState('');
   const [year, setYear] = useState('');
@@ -43,7 +44,7 @@ export function AcademicHistory() {
   const history = useGroupQuery<History>(`${path}${params({ ...filters, offset })}`);
   const report = history.data;
   const years = useGroupQuery<Named[]>(`${path}/years`);
-  const placements = useGroupQuery<Page<Transition>>(`${path}/placements${params({ offset: placementOffset })}`);
+  const placements = useGroupQuery<Page<PlacementHistory>>(`${path}/placements${params({ offset: placementOffset })}`);
 
   async function exportCurrentView() {
     setError('');
@@ -115,9 +116,10 @@ export function AcademicHistory() {
       <QueryView query={placements}>{(data) => <>
         {data.items.length ? <div className="table-wrap"><table>
           <thead><tr><th>Source</th><th>Destination</th><th>Moved</th><th>Reversed</th></tr></thead>
-          <tbody>{data.items.map((item) => <tr key={item.rollover_id}>
+          <tbody>{data.items.map((item) => <tr key={item.rollover_id ?? item.section_change_id}>
             <td>{item.source_name}</td>
-            <td>{canReadRollovers ? <Link className="table-link" to={`/progression/rollovers/${item.rollover_id}`}>{item.target_name}</Link> : item.target_name}</td>
+            <td>{canReadRollovers && item.rollover_id ? <Link className="table-link" to={`/progression/rollovers/${item.rollover_id}`}>{item.target_name}</Link>
+              : canReadSectionChanges && item.section_change_id ? <Link className="table-link" to={`/students/${studentId}/placement`}>{item.target_name}</Link> : item.target_name}</td>
             <td>{formatDate(item.moved_at)}</td><td>{item.reversed_at ? formatDate(item.reversed_at) : '—'}</td>
           </tr>)}</tbody>
         </table></div> : <Empty title="No placement changes recorded" />}

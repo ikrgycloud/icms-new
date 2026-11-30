@@ -53,7 +53,7 @@ test('the organization workspace reads and edits scoped records and verifies the
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
 });
 
-test('staff review an application, enroll the student, and manage a verifiable ID card', async ({ page }) => {
+test('staff enroll a reviewed applicant, manage their ID card and apply a reviewed section transfer', async ({ page }) => {
   test.setTimeout(60_000);
   await signIn(page, 'aster-admissions');
   await navigate(page, 'Admissions');
@@ -128,6 +128,45 @@ test('staff review an application, enroll the student, and manage a verifiable I
   await page.getByLabel('Card number').fill(cardNumber);
   await page.getByRole('button', { name: 'Verify card', exact: true }).click();
   await expect(verification.getByText('Revoked', { exact: true })).toBeVisible();
+
+  const session = await (await page.request.get('/api/v1/auth/session')).json();
+  const api = `/api/v1/groups/${session.group_id}`;
+  const enrolled = await (await page.request.get(`${api}/students?q=ASTER-E2E01`)).json();
+  const sections = await (await page.request.get(`${api}/directory/section?q=Section%20A`)).json();
+  const source = sections.items.find((section: { id: string }) => section.id === enrolled.items[0].current_section_id);
+  const destination = await page.request.post(`${api}/directory/section`, {
+    data: { parent_id: source.parent_id, name: 'Section Review Test' }, headers: { Origin: new URL(page.url()).origin },
+  });
+  expect(destination.status()).toBe(201);
+  const target = await destination.json();
+  await navigate(page, 'Student records');
+  const student = page.getByRole('row').filter({ hasText: 'ASTER-E2E01' });
+  await student.getByRole('link', { name: 'Manage placement' }).click();
+  await page.getByRole('button', { name: 'Request section change' }).click();
+  await dialog.getByRole('combobox', { name: 'Destination section' }).selectOption(target.id);
+  await dialog.getByLabel('Reason for section change').fill('Approved cohort administration request.');
+  await dialog.getByRole('button', { name: 'Send for review' }).click();
+  const placementReview = page.getByRole('link', { name: 'Open section review' });
+  await expect(placementReview).toBeVisible();
+  const placementUrl = page.url();
+  const placementReviewUrl = (await placementReview.getAttribute('href'))!;
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'aster-rollover-reviewer');
+  await page.goto(placementReviewUrl);
+  await page.getByRole('button', { name: 'Approve section change' }).click();
+  await dialog.getByLabel('Reason for decision').fill('Confirmed the target section and available capacity.');
+  await dialog.getByRole('button', { name: 'Record decision' }).click();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(page, 'aster-admin');
+  await page.goto(placementUrl);
+  await page.getByRole('button', { name: 'Apply section change' }).click();
+  await dialog.getByRole('button', { name: 'Confirm section change' }).click();
+  await expect(page.getByRole('cell', { name: 'Applied', exact: true })).toBeVisible();
+  await navigate(page, 'Student records');
+  await expect(student.getByRole('cell', { name: 'Section Review Test', exact: true })).toBeVisible();
 });
 
 test('platform administration provisions a group', async ({ page }) => {

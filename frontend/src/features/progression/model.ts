@@ -51,7 +51,8 @@ export interface Rollover {
 
 export type Report = Page<Candidate> & { rollover: Rollover };
 export interface PlacementHistory {
-  rollover_id: string;
+  rollover_id: string | null;
+  section_change_id: string | null;
   source_name: string;
   target_name: string;
   moved_at: string;

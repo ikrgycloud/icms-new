@@ -121,7 +121,8 @@ class ApprovalRollover(BaseModel):
 
 
 class PlacementHistory(BaseModel):
-    rollover_id: str
+    rollover_id: str | None
+    section_change_id: str | None = None
     source_name: str
     target_name: str
     moved_at: str

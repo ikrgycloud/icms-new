@@ -83,7 +83,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M05.06 | Emergency contacts | Verified | Staff add, edit and remove emergency contacts with a validated phone number and an optional primary contact. These are scoped to the student, independent of guardian entries. |
 | M05.07 | Student documents | Pending | — |
 | M05.08 | Scholarships | Pending | — |
-| M05.09 | Transfers | Pending | — |
+| M05.09 | Transfers | Partial | Reviewed transfers move a student between sections in the current semester and institution after active source registrations are withdrawn. Cross-institution and inter-program rules and transfer credits remain open. |
 | M05.10 | Re-admission | Partial | An approved readmission restores active standing for an absconded, discontinued or expired student while preserving their original identity. New intake, placement, supporting documents and fee eligibility remain open. |
 | M05.11 | Course registration | Verified | Scoped registrar workflow for section rosters, seat limits, registration windows controlled by staff, and withdrawal. API, concurrency and browser checks. |
 | M05.12 | Student status history | Verified | Student records show and filter current standing. The scoped history preserves each request, linked decision and applied transition in revision `0012`. SQLite, PostgreSQL and Chromium checks. |
@@ -109,7 +109,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M06.11 | Course equivalency | Pending | — |
 | M06.12 | Course offerings | Verified | Section offerings use an eligible curriculum course and have a versioned capacity and open or closed registration state. API and browser checks. |
 | M06.13 | Faculty allocations | Pending | — |
-| M06.14 | Section allocation | Partial | Initial placement, approved rollover and reversal enforce the assigned section's capacity. Standalone assignment and transfers remain open. |
+| M06.14 | Section allocation | Verified | Authorized staff assign unplaced students and request same-semester changes. Independent approval, current-position checks, assigned-seat capacity and required course withdrawals govern application. Initial placement and movement history are preserved. |
 | M06.15 | Academic plans | Pending | — |
 | M06.16 | Course completion | Verified | Weighted published assessments produce scoped course completion outcomes and curriculum credits. Independent review and immutable publication preserve the result roster. API and browser checks. |
 | M06.17 | Academic monitoring | Pending | — |

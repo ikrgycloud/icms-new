@@ -28,6 +28,7 @@ from backend.app.governance.service import (
     COURSE_COMPLETION,
     GRADUATION,
     ROLLOVER_REVERSAL,
+    SECTION_PLACEMENT,
     STUDENT_STANDING,
     decide,
     latest_template,
@@ -41,6 +42,7 @@ from backend.app.graduation.service import graduation_review
 from backend.app.identity.models import Role
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor, institution_scope
+from backend.app.placements.service import placement_review
 from backend.app.progression.service import rollover_review, validate_reviewer_scope
 from backend.app.standing.models import StandingChange
 from backend.app.standing.service import standing_review
@@ -105,8 +107,14 @@ def create_template(
             Permission.STANDING_READ not in role.permissions for role in roles
         ):
             raise HTTPException(422, "Standing reviewers need permission to view student academic standing")
-        if body.key == GRADUATION and any(Permission.GRADUATION_READ not in role.permissions for role in roles):
+        if body.key == GRADUATION and any(
+            Permission.GRADUATION_READ not in role.permissions for role in roles
+        ):
             raise HTTPException(422, "Graduation reviewers need permission to view graduation records")
+        if body.key == SECTION_PLACEMENT and any(
+            Permission.SECTION_PLACEMENT_READ not in role.permissions for role in roles
+        ):
+            raise HTTPException(422, "Section placement reviewers need permission to view placement records")
         if body.key == ASSESSMENT_RESULTS:
             first_role = next((role for role in roles if role.id == body.stages[0].role_id), None)
             if first_role is not None and Permission.ASSESSMENT_VERIFY not in first_role.permissions:
@@ -183,6 +191,8 @@ def submit(body: RequestInput, group_id: str, actor: CurrentActor, session: Data
         raise HTTPException(422, "Submit standing changes from the student record")
     if body.template_key == GRADUATION:
         raise HTTPException(422, "Submit graduation from the student's graduation record")
+    if body.template_key == SECTION_PLACEMENT:
+        raise HTTPException(422, "Submit section changes from the student's placement record")
     row, template = start_request(
         session, actor, group_id, body.institution_id, body.template_key, body.title
     )
@@ -238,7 +248,17 @@ def request_actions(session, actor, row, template, history):
         and session.get(StandingChange, row.id) is not None
     ):
         return []
-    if template.key == GRADUATION and "approve" in actions and Permission.GRADUATION_READ not in actor.access.permissions:
+    if (
+        template.key == GRADUATION
+        and "approve" in actions
+        and Permission.GRADUATION_READ not in actor.access.permissions
+    ):
+        return []
+    if (
+        template.key == SECTION_PLACEMENT
+        and "approve" in actions
+        and Permission.SECTION_PLACEMENT_READ not in actor.access.permissions
+    ):
         return []
     return actions
 
@@ -270,6 +290,9 @@ def detail(group_id: str, request_id: str, actor: CurrentActor, session: Databas
         else None,
         "standing_review": standing_review(session, actor, row) if template.key == STUDENT_STANDING else None,
         "graduation_review": graduation_review(session, actor, row) if template.key == GRADUATION else None,
+        "placement_review": placement_review(session, actor, row)
+        if template.key == SECTION_PLACEMENT
+        else None,
         "actions": request_actions(session, actor, row, template, history),
         "history": [
             {

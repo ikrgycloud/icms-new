@@ -87,7 +87,7 @@ function NewRequest({ close }: { close: () => void }) {
     <Field name="title" label="Request title" required slotProps={{ htmlInput: { maxLength: 160 } }} />
     <InstitutionField />
     <SelectField name="template" label="Approval template" required
-      options={(templates.data ?? []).filter((item) => !['admissions', 'attendance-correction', 'assessment-results', 'course-completion', 'academic-rollover', 'rollover-reversal', 'student-standing', 'graduation'].includes(item.key))
+      options={(templates.data ?? []).filter((item) => !['admissions', 'attendance-correction', 'assessment-results', 'course-completion', 'academic-rollover', 'rollover-reversal', 'student-standing', 'graduation', 'section-placement'].includes(item.key))
         .map((item) => ({ id: item.key, name: item.name }))} helperText={templates.isError ? 'Templates could not be loaded.' : undefined} />
   </FormDialog>;
 }
@@ -190,6 +190,12 @@ export function ApprovalRecord() {
           <p>{request.graduation_review.earned_credits} earned credits · {request.graduation_review.minimum_credits} required</p>
           <Button component={Link} to={`/students/${request.graduation_review.student_id}/graduation`}>View graduation record</Button>
         </div>}
+        {request.placement_review && <div>
+          <h3>{request.placement_review.registration_number}</h3>
+          <p>{request.placement_review.source_name ?? 'Unassigned'} → {request.placement_review.target_name}</p>
+          <p>{request.placement_review.reason}</p>
+          <Button component={Link} to={`/students/${request.placement_review.student_id}/placement`}>View section placement</Button>
+        </div>}
         {request.actions.length > 0 && <div className="row-actions">
           {request.actions.map((action) => <Button key={action} variant={action === 'approve' ? 'contained' : 'outlined'}
             color={action === 'reject' ? 'error' : 'primary'} onClick={() => setDecision(action)}>{decisionLabel(request, action)}</Button>)}
@@ -221,6 +227,7 @@ function decisionLabel(request: ApprovalDetail, action: DecisionAction) {
   if (request.rollover_review && action === 'approve') return request.rollover_review.reversal_reason ? 'Approve reversal' : 'Approve rollover';
   if (request.standing_review && action === 'approve') return 'Approve standing change';
   if (request.graduation_review && action === 'approve') return 'Approve graduation';
+  if (request.placement_review && action === 'approve') return 'Approve section change';
   return decisionLabels[action];
 }
 
