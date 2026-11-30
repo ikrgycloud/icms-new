@@ -9,6 +9,7 @@ const eventLabels: Record<string, string> = {
   'school.created': 'School added',
   'department.created': 'Department added',
   'program.created': 'Program added',
+  'academic_calendar.published': 'Academic calendar published',
   'approval.template_published': 'Approval template published',
   'approval.submitted': 'Approval submitted',
   'approval.approve': 'Approval decision recorded',

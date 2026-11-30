@@ -313,6 +313,29 @@ test('academic staff can maintain the course catalog and teaching periods', asyn
   await yearFilter.selectOption(await filterOption.getAttribute('value') ?? '');
   await expect(page.getByRole('cell', { name: 'Autumn teaching term', exact: true })).toBeVisible();
 
+  await page.getByRole('link', { name: 'Academic calendars', exact: true }).click();
+  const calendarYear = page.getByRole('combobox', { name: 'Academic year' });
+  const asterYear = calendarYear.locator('option').filter({ hasText: /^2026–27 .* Aster Institute of Technology$/ });
+  await expect(asterYear).toHaveCount(1);
+  await calendarYear.selectOption(await asterYear.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'Publish calendar' }).click();
+  await dialog.getByRole('button', { name: 'Add calendar entry' }).click();
+  await dialog.getByRole('group', { name: 'Calendar entry 1', exact: true }).getByLabel('Entry title').fill('Research open day');
+  const event = dialog.getByRole('group', { name: 'Research open day', exact: true });
+  await event.getByLabel('Start date').fill('2026-11-05');
+  await event.getByLabel('End date').fill('2026-11-05');
+  await dialog.getByRole('button', { name: 'Add calendar entry' }).click();
+  await dialog.getByRole('group', { name: 'Calendar entry 2', exact: true }).getByLabel('Entry title').fill('Founders Day');
+  const holiday = dialog.getByRole('group', { name: 'Founders Day', exact: true });
+  await holiday.getByRole('combobox', { name: 'Type' }).selectOption('holiday');
+  await holiday.getByLabel('Start date').fill('2026-11-12');
+  await holiday.getByLabel('End date').fill('2026-11-12');
+  await dialog.getByRole('button', { name: 'Publish version' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('cell', { name: 'Research open day', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Entry type' }).selectOption('holiday');
+  await expect(page.getByRole('cell', { name: 'Founders Day', exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Research open day', exact: true })).toHaveCount(0);
 });
 
 test('academic staff deliver a course and independently review an attendance correction', async ({ page }) => {
@@ -369,12 +392,18 @@ test('academic staff deliver a course and independently review an attendance cor
   await navigate(page, 'Timetable & attendance');
   await expect(sectionOption).toHaveCount(1);
   await section.selectOption(await sectionOption.getAttribute('value') ?? '');
+  await page.getByRole('button', { name: 'View semester calendar' }).click();
+  await expect(page.getByRole('cell', { name: 'Founders Day', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Hide semester calendar' }).click();
   await page.getByRole('button', { name: 'Schedule session' }).click();
   await dialog.getByRole('combobox', { name: 'Course offering' }).selectOption({ label: 'CS101 · Programming Foundations' });
   await dialog.getByRole('combobox', { name: 'Room', exact: true }).selectOption({ label: 'Seminar Room 1' });
-  await dialog.getByLabel('Session date').fill('2026-11-05');
+  await dialog.getByLabel('Session date').fill('2026-11-12');
   await dialog.getByLabel('Start time (campus local)').fill('09:00');
   await dialog.getByLabel('End time (campus local)').fill('10:30');
+  await dialog.getByRole('button', { name: 'Schedule session' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('A published holiday blocks teaching');
+  await dialog.getByLabel('Session date').fill('2026-11-05');
   await dialog.getByRole('button', { name: 'Schedule session' }).click();
   const scheduled = page.getByRole('row').filter({ hasText: 'Seminar Room 1' });
   await expect(scheduled.getByRole('cell', { name: '09:00–10:30' })).toBeVisible();

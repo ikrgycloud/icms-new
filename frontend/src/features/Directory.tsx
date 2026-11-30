@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, IconButton, Tooltip } from '@mui/material';
 import Add from '@mui/icons-material/Add';
 import EditOutlined from '@mui/icons-material/EditOutlined';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useCan, useGroupQuery, useGroupWrite, useWorkspace } from '../app/workspace';
 import {
   Empty, Field, FormDialog, PageHeading, Pagination, QueryView, SearchField, SelectField, StatusPill, formatDate, formText,
@@ -86,6 +86,7 @@ function DirectoryRegistry({ kind, initialSearch, chooseKind }: {
 }) {
   const { access } = useWorkspace();
   const canWrite = useCan('directory.write');
+  const canReadCalendar = useCan('academic.read');
   const [q, setQ] = useState(initialSearch);
   const [status, setStatus] = useState('');
   const [institution, setInstitution] = useState('');
@@ -113,6 +114,7 @@ function DirectoryRegistry({ kind, initialSearch, chooseKind }: {
     <PageHeading title={spec.academic ? 'Academic structure' : 'Organization directory'}
       description={spec.academic ? 'Manage program regulations, teaching periods, sections and courses.' :
         'Manage the institutional and campus structure in your scope.'}>
+      {spec.academic && canReadCalendar && <Button component={Link} to="/academics/calendars">Academic calendars</Button>}
       {canCreate && <Button variant="contained" startIcon={<Add />} onClick={() => setEdit(null)}>Add {spec.singular.toLowerCase()}</Button>}
     </PageHeading>
     <section className="panel">

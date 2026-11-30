@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Button } from '@mui/material';
 import Add from '@mui/icons-material/Add';
+import { Link } from 'react-router-dom';
 import { useCan, useGroupQuery, useGroupWrite } from '../../app/workspace';
 import {
   Empty, Field, FormDialog, PageHeading, Pagination, QueryView, SearchField, SelectField, StatusPill, formText, formatDate,
 } from '../../components/ui';
 import { params } from '../../services/api';
 import type { Named, Page } from '../../services/types';
+import { SectionAcademicCalendar } from '../AcademicCalendars';
 import { AcademicPicker } from './AcademicPicker';
 import { Attendance } from './Attendance';
 import type { AcademicChoice, Offering, TeachingSession } from './model';
@@ -66,13 +68,18 @@ function SectionTimetable({ section }: { section: AcademicChoice }) {
   const [editing, setEditing] = useState<TeachingSession | null | undefined>();
   const [cancelling, setCancelling] = useState<TeachingSession>();
   const [attendanceId, setAttendanceId] = useState('');
+  const [showCalendar, setShowCalendar] = useState(false);
   const write = useGroupWrite();
   const sessions = useGroupQuery<Page<TeachingSession>>(`/timetable/sections/${section.id}/sessions?offset=${offset}`);
   return <>
     <div className="panel-heading">
       <div><h2>Teaching sessions</h2><p>Dates and times use the campus local clock.</p></div>
+      <Button aria-expanded={showCalendar} onClick={() => setShowCalendar(!showCalendar)}>
+        {showCalendar ? 'Hide semester calendar' : 'View semester calendar'}
+      </Button>
       {canSchedule && <Button variant="contained" startIcon={<Add />} onClick={() => setEditing(null)}>Schedule session</Button>}
     </div>
+    {showCalendar && <SectionAcademicCalendar sectionId={section.id} />}
     <QueryView query={sessions}>{(data) => {
       const selected = data.items.find(({ id }) => id === attendanceId);
       return <>
@@ -110,7 +117,9 @@ function SectionTimetable({ section }: { section: AcademicChoice }) {
 export function Timetable() {
   const [section, setSection] = useState<AcademicChoice | null>(null);
   return <>
-    <PageHeading title="Timetable & attendance" description="Schedule section sessions and record student attendance." />
+    <PageHeading title="Timetable & attendance" description="Schedule section sessions and record student attendance.">
+      <Button component={Link} to="/academics/calendars">Academic calendars</Button>
+    </PageHeading>
     <section className="panel">
       <AcademicPicker kind="section" selected={section} select={setSection} />
       {section ? <SectionTimetable key={section.id} section={section} /> : <Empty title="Choose an academic section" />}

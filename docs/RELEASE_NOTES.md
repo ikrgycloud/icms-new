@@ -1,5 +1,10 @@
 # Release notes
 
+## Academic calendars
+
+- Publish events, holiday ranges and academic windows by year. Browse the retained revisions and view applicable dates in each section's timetable.
+- Scheduling, rescheduling and calendar publication check for conflicting teaching and holiday dates.
+
 ## Course equivalency
 
 - Publish mappings from historical institution courses to replacements in a curriculum version.

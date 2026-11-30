@@ -99,7 +99,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M06.01 | Academic years | Verified | Scoped year registry, date ranges and checks against existing semesters. |
 | M06.02 | Terms and semesters | Verified | Time-bounded periods, status, calendar validation and year filters. |
 | M06.03 | Academic regulations | Partial | Regulation directory organized by program. Versioned academic policies remain open. |
-| M06.04 | Academic calendars | Partial | Academic year and semester date ranges. Events, holidays and publication remain open. |
+| M06.04 | Academic calendars | Verified | Revision `0024` publishes academic year entries with date validation, immutable revisions and scoped year and semester views. API, PostgreSQL RLS, concurrency and Chromium checks. |
 | M06.05 | Programs | Partial | Program directory with regulations, course catalog and curriculum versions. Broader academic policies remain open. |
 | M06.06 | Courses and subjects | Verified | Scoped, searchable course catalog with program-unique codes and status. |
 | M06.07 | Credits | Verified | Fixed-precision course credit configuration. Earned credit and progression are tracked in Module 7. |
@@ -152,12 +152,12 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M08.04 | Classroom allocation | Verified | Campus room directory and room assignment for dated teaching sessions. API and browser checks. |
 | M08.05 | Laboratory scheduling | Pending | — |
 | M08.06 | Timetable generation | Partial | Staff schedule, reschedule, cancel and view section sessions. Recurrence and automatic generation remain open. |
-| M08.07 | Conflict detection | Partial | Concurrent booking and interval validation for rooms and sections. Faculty conflicts and other activity overlaps remain open. |
+| M08.07 | Conflict detection | Partial | Concurrent booking and interval validation for rooms and sections. Published holidays block scheduling. Faculty conflicts and other activity overlaps remain open. |
 | M08.08 | Substitution management | Pending | — |
 | M08.09 | Academic timetable approvals | Pending | — |
 | M08.10 | Examination timetables | Pending | — |
-| M08.11 | Event calendars | Pending | — |
-| M08.12 | Holiday calendars | Pending | — |
+| M08.11 | Event calendars | Verified | Academic planners publish dated year events, milestones and academic windows. Year calendars retain revision history and the timetable shows applicable semester dates. API and Chromium checked. |
+| M08.12 | Holiday calendars | Verified | Published full-day holiday ranges appear in the semester view and block conflicting teaching dates. Concurrent publication and scheduling, database guards and Chromium checked. |
 
 ## 9. Attendance management
 

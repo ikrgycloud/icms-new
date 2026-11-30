@@ -26,6 +26,10 @@ stateDiagram-v2
 
 Each decision compares the record version. If it has changed, reload the detail before deciding again. The current engine implements sequential approvals. See the [development status](../DEVELOPMENT_STATUS.md) for later routing and delegation requirements.
 
+## Academic calendar publication
+
+An academic planner prepares and publishes a year calendar with events, holiday ranges, and milestone or window dates. Each publication records the author, version and exact dates. A calendar change creates a new version. A holiday requires a clear teaching timetable for every covered day. The section timetable shows dates intersecting the semester and checks the current calendar before scheduling or rescheduling a class.
+
 ## Attendance corrections
 
 Publish a template with key `attendance-correction`. Each reviewer needs permission to read attendance and decide approvals. An attendance recorder with institutional approval submission permission requests a change from a finalized sheet. The request carries the current mark, the proposed mark and a reason.

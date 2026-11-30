@@ -15,6 +15,7 @@ const Teaching = lazy(() => import('../features/teaching/Teaching').then((file) 
 const AssessmentRecord = lazy(() => import('../features/assessments/AssessmentRecord').then((file) => ({ default: file.AssessmentRecord })));
 const CourseResultRecord = lazy(() => import('../features/assessments/CourseResults').then((file) => ({ default: file.CourseResultRecord })));
 const Timetable = lazy(() => import('../features/teaching/Timetable').then((file) => ({ default: file.Timetable })));
+const AcademicCalendars = lazy(() => import('../features/AcademicCalendars').then((file) => ({ default: file.AcademicCalendars })));
 const Progression = lazy(() => import('../features/progression/Progression').then((file) => ({ default: file.Progression })));
 const RolloverRecord = lazy(() => import('../features/progression/RolloverRecord').then((file) => ({ default: file.RolloverRecord })));
 const StudentPlacementHistory = lazy(() => import('../features/progression/RolloverRecord').then((file) => ({ default: file.StudentPlacementHistory })));
@@ -135,6 +136,7 @@ function Sessions({ dark, toggleTheme }: { dark: boolean; toggleTheme: () => voi
         <Route index element={session.platform ? <Platform /> : <Overview />} />
         <Route path="/directory" element={<Permissions permission="directory.read"><Directory /></Permissions>} />
         <Route path="/academics" element={<Permissions permission="directory.read"><Directory academic /></Permissions>} />
+        <Route path="/academics/calendars" element={<Permissions permission="academic.read"><AcademicCalendars /></Permissions>} />
         <Route path="/teaching" element={<Permissions permission="academic.read"><Teaching /></Permissions>} />
         <Route path="/assessments/:assessmentId" element={<Permissions permission={['assessment.read', 'assessment.results']}><AssessmentRecord /></Permissions>} />
         <Route path="/course-results/:batchId" element={<Permissions permission={['assessment.read', 'assessment.results']}><CourseResultRecord /></Permissions>} />

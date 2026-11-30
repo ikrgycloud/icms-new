@@ -10,6 +10,8 @@ Choose Institutions, Campuses, Schools, Departments, Programs or Rooms. Filter b
 
 Use **Academic structure** to manage program regulations, academic years, semesters, sections and courses. A semester must fit its academic year. Use year, campus or institution filters to narrow the view.
 
+Open **Academic calendars** from Academic structure or Timetable & attendance. Select the year and choose **Publish calendar** to add events, holidays or academic windows. Use **Entry type** to filter published dates and the version buttons to review previous publications. Under **Timetable & attendance**, select a section and choose **View semester calendar** for the applicable dates.
+
 ## Approvals and admissions
 
 - Use **Approvals** to find pending decisions and see the template and decision history. Open a request to perform an action available to your current role.

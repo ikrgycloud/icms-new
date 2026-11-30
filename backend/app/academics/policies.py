@@ -1,9 +1,10 @@
 from datetime import date
 
 from fastapi import HTTPException
-from sqlalchemy import or_, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
+from backend.app.academics.calendar_models import CalendarEntry, CalendarRevision
 from backend.app.academics.models import AcademicYear, Semester
 
 
@@ -50,3 +51,21 @@ def validate_window(
         )
         if outside:
             raise HTTPException(409, "These dates would exclude an existing semester")
+        latest = (
+            select(func.max(CalendarRevision.version))
+            .where(CalendarRevision.year_id == current.id)
+            .correlate(None)
+            .scalar_subquery()
+        )
+        calendar_outside = session.scalar(
+            select(CalendarEntry.revision_id)
+            .join(CalendarRevision)
+            .where(
+                CalendarRevision.year_id == current.id,
+                CalendarRevision.version == latest,
+                or_(CalendarEntry.starts_on < starts, CalendarEntry.ends_on > ends),
+            )
+            .limit(1)
+        )
+        if calendar_outside:
+            raise HTTPException(409, "These dates would exclude entries in the current academic calendar")

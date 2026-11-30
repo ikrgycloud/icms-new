@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
+from backend.app.academics.calendars import router as calendars_router
 from backend.app.admissions.router import router as admissions_router
 from backend.app.alumni.router import router as alumni_router
 from backend.app.assessments.course_router import router as course_results_router
@@ -88,6 +89,7 @@ def make_app(
         audit_router,
         governance_router,
         admissions_router,
+        calendars_router,
         teaching_router,
         timetable_router,
         assessments_router,

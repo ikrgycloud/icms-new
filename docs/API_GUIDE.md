@@ -22,6 +22,8 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `POST /groups/{id}/teaching/offerings`, `PATCH .../{offering_id}` | Create an offering or edit its capacity and registration status |
 | `GET /groups/{id}/teaching/offerings/{offering_id}/registrations`, `GET .../students` | Read the roster and find eligible students |
 | `PUT /groups/{id}/teaching/offerings/{offering_id}/registrations/{student_id}` | Register or withdraw a student |
+| `GET /groups/{id}/academic-calendars/years`, `GET, POST .../years/{year_id}` | Find in-scope years, read a calendar or publish a new revision |
+| `GET /groups/{id}/academic-calendars/sections/{section_id}` | Read entries from the current calendar that intersect the section's semester |
 | `GET /groups/{id}/timetable/sections/{section_id}/sessions`, `GET .../rooms` | Read section sessions and find its active campus rooms |
 | `POST /groups/{id}/timetable/sessions`, `PATCH .../{session_id}`, `POST .../{session_id}/cancel` | Schedule, reschedule or cancel a session |
 | `GET, PUT /groups/{id}/timetable/sessions/{session_id}/attendance` | Read or save one sheet for a teaching period |
@@ -72,6 +74,8 @@ Session times use `HH:MM` in the campus local clock. Dates must fall in the sect
 An attendance correction supplies `student_id`, `expected_mark`, `requested_mark` and `reason`. Submit to a finalized session with an `attendance-correction` approval template. A mark can have one pending correction at a time. Record reviewer decisions via the approvals API. Final approval updates the mark used in the sheet and summary, while the original mark and prior requests remain in history.
 
 Configure attendance policy with `version`, `minimum_percent`, `late_as_present` and `excused_in_total`. Version zero creates the policy. The eligibility report compares the unrounded ratio with the threshold and displays the percentage to two decimals. Pass `shortages_only=true` to see active registrations below the threshold. Rows without counted sessions have a null percentage.
+
+Publish an academic calendar with `expected_version` and `entries`. Version zero creates the first publication. Each entry includes `kind`, `title`, `starts_on`, `ends_on` and optional `notes`. Kinds are `event`, `holiday`, `milestone`, `registration` and `examination`. Use `version` on the year read endpoint to inspect a specific published revision. A holiday conflicts with any uncancelled teaching session in the academic year on the covered dates. A successful publication applies its holiday ranges to scheduling and rescheduling.
 
 Internal assessment setup takes `title`, `assessment_date`, `max_points` and `grade_bands`. A band has a unique `label`, a distinct `minimum_percent` and a `passing` flag. Include a zero-percent band. Points and percentages use two decimal places. Grading compares the unrounded ratio against the configured cutoffs. Absences carry no points or grade.
 

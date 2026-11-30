@@ -3,6 +3,7 @@ from sqlalchemy import create_engine, pool, text
 
 # Import the models into the shared metadata without starting the application.
 from backend.app.academics import models as academic_models
+from backend.app.academics.calendar_models import CalendarEntry, CalendarRevision
 from backend.app.academics.capacity import SectionCapacity
 from backend.app.admissions import models as admissions_models
 from backend.app.alumni import models as alumni_models
@@ -41,6 +42,7 @@ assert student_models.StudentProfile.metadata is Base.metadata
 assert graduation_models.Graduation.metadata is Base.metadata
 assert alumni_models.AlumniRecord.metadata is Base.metadata
 assert SectionCapacity.metadata is Base.metadata
+assert CalendarRevision.metadata is CalendarEntry.metadata is Base.metadata
 assert StudentIdCard.metadata is Base.metadata
 assert placement_models.SectionChange.metadata is Base.metadata
 assert CurriculumPrerequisite.metadata is Base.metadata

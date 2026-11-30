@@ -8,7 +8,8 @@ The application connects group provisioning and admissions to course delivery, a
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tenant provisioning | API and service | Group state and admin linkage | Platform workspace | Platform only | Provision, assign owner, suspend and reactivate | Platform group counts | API and browser | Billing, licensing, export and offboarding |
 | Organization directory | Search, filters, pagination and writes | Migration and parent constraints | Registry and scoped filters | Active role and ancestry checks | Create, edit and suspend | In-scope counts and status chart | API and browser | Shared service configuration and bulk actions |
-| Academic structure and course catalog | Date policies, course codes and scoped lists | Calendar, course and placement migration with PostgreSQL RLS | Academic structure and date filters | Same tenant and organization path | Create, edit and suspend with year and semester date validation | Searchable course and academic records | API, concurrency and browser | Calendar events |
+| Academic structure and course catalog | Date policies, course codes and scoped lists | Course and placement migrations with PostgreSQL RLS | Academic structure and date filters | Same tenant and organization path | Create, edit and suspend with year and semester date validation | Searchable course and academic records | API, concurrency and browser | Broader regulation policies |
+| Academic calendars | Publish event, holiday and milestone revisions and query applicable term dates | Revision `0024` stores immutable calendars under PostgreSQL RLS and coordinates calendar and timetable writes through the academic year | Academic structure calendar editor, revision browser and semester timetable | Scoped academic planning and read permissions | Publish within the academic year. A holiday requires clearing conflicting teaching session dates first. | Current year, revision history and filtered semester entries | SQLite, PostgreSQL, concurrency and Chromium | Institution-wide shared calendars and calendar feed integrations |
 | Roles and sessions | Scoped assignments, revocation, local and OIDC auth | User, role, grant and session tables | Access registry and role switching | Time, role and scope enforced | Account provisioning and revocation | Assignment lists | API, browser and signed-token tests | Institution IdP acceptance, default role catalog, delegation and access reviews |
 | Audit ledger | Append and verify | Stream head, append-only entries and RLS | History and verification | Group permissions | Transactional event writes | Cursor-paged history | API, concurrency and browser | External audit anchor and retention |
 | Approval inbox | Versioned sequential review | Templates, requests, decisions and RLS | Templates, inbox and decision screens | Maker-checker, scope and role eligibility | Approve, return, reject and cancel | State-filtered inbox and pending counts | API, concurrency and browser | Parallel and conditional approvals, delegation and SLA escalation |
@@ -39,7 +40,7 @@ The application connects group provisioning and admissions to course delivery, a
 
 Percentages use **verified functional requirements ÷ functional requirements listed in the brief** for each module. Partial entries contribute zero. The reference repository's features and unrun acceptance tests contribute zero. See [individual requirements](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-The tracker has 50 of 561 requirements verified (8.9%), with 45 partial and 466 pending.
+The tracker has 53 of 561 requirements verified (9.4%), with 44 partial and 464 pending.
 
 | Module | Status | Verified / required | Completion | Latest implementation |
 | --- | --- | ---: | ---: | --- |
@@ -48,9 +49,9 @@ The tracker has 50 of 561 requirements verified (8.9%), with 45 partial and 466 
 | 3. Institution and campus management | 0 verified, 4 partial | 0 / 10 | 0.0% | Foundation milestone |
 | 4. Admissions and CRM | 1 verified, 6 partial | 1 / 21 | 4.8% | Section capacity milestone |
 | 5. Student information system | 10 verified, 3 partial | 10 / 16 | 62.5% | Readmission placement milestone |
-| 6. Academic management | 10 verified, 4 partial | 10 / 17 | 58.8% | Course equivalency milestone |
+| 6. Academic management | 11 verified, 3 partial | 11 / 17 | 64.7% | Academic calendar milestone |
 | 7. Academic progression and rollover | 17 verified, 3 partial | 17 / 23 | 73.9% | Readmission placement milestone |
-| 8. Timetable and scheduling | 1 verified, 2 partial | 1 / 12 | 8.3% | Course delivery and attendance milestone |
+| 8. Timetable and scheduling | 3 verified, 2 partial | 3 / 12 | 25.0% | Academic calendar milestone |
 | 9. Attendance management | 7 verified, 0 partial | 7 / 13 | 53.8% | Attendance eligibility milestone |
 | 10. Examination management | 1 verified, 6 partial | 1 / 24 | 4.2% | Internal assessment milestone |
 | 11. Learning management system | Pending | 0 / 15 | 0.0% | — |
@@ -84,9 +85,9 @@ The tracker has 50 of 561 requirements verified (8.9%), with 45 partial and 466 
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 62 cases across SQLite and PostgreSQL. Course equivalency checks covered retired courses, institution scope, unposted and published passes, capped graduation credits, immutable mappings and original academic history.
-- Nine Chromium flows passed, including publishing a course equivalency, applying it in the registrar picker and reviewing the original course in graduation evidence.
-- Frontend build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0022` through `0023` passed with no metadata differences.
+- Pytest passed 64 cases across SQLite and PostgreSQL. Calendar checks included authorization and RLS, immutable revisions, date bounds, semester visibility, holiday conflict protection and concurrent calendar publication and scheduling.
+- Nine Chromium flows passed, including publishing and filtering calendar dates, viewing the semester calendar and resolving a rejected holiday booking.
+- Frontend build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0023` through `0024` passed with no metadata differences.
 
 ## Deployment candidate verification
 
@@ -104,7 +105,7 @@ The tracker has 50 of 561 requirements verified (8.9%), with 45 partial and 466 
 
 ## Resume development
 
-Publish versioned academic calendars for events and holidays. Show the applicable dates in the section timetable and enforce holiday conflicts during scheduling. Continue with faculty allocation and student self-service.
+Add an institution-scoped faculty directory and dated teaching allocations on section offerings. Display faculty on the timetable and enforce instructor conflicts alongside the current room, section and holiday rules. Continue with availability, workload and the remaining academic and student workflows.
 
 | Source milestone | Git commit |
 | --- | --- |
@@ -128,5 +129,6 @@ Publish versioned academic calendars for events and holidays. Show the applicabl
 | Later-term readmission placement milestone | `46a6932598b1eeacaa57aecd4986315a12615f13` |
 | Curriculum prerequisite milestone | `d2639ff1f1b565dfd8cff04815c80be746fb9827` |
 | Elective basket milestone | `33c5aabb92385da787e6b8eef795d80a9f313ee8` |
+| Course equivalency milestone | `01c0ee48ad14b71fbad98e191deb8b0e910f105e` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.

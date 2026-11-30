@@ -1,7 +1,9 @@
 from fastapi import HTTPException
 from sqlalchemy import and_, exists, or_, select
 
+from backend.app.academics.calendars import holiday_on
 from backend.app.academics.models import Semester
+from backend.app.academics.policies import lock_year
 from backend.app.admissions.models import Application, Student
 from backend.app.core.database import lock_versioned
 from backend.app.directory.catalog import Kind, lookup, require_active
@@ -41,11 +43,15 @@ def check_schedule_version(session, meeting, version):
 
 
 def check_period(session, path, offering, period, campus, *, meeting_id=None):
-    require_active(path)
     semester = path_member(path, Semester)
+    year = lock_year(session, semester.academic_year_id)
     session.refresh(semester)
+    require_active(path)
     if not semester.active or not semester.starts_on <= period.session_date <= semester.ends_on:
         raise HTTPException(422, "Schedule this session within its active teaching semester")
+    holiday = holiday_on(session, year.id, period.session_date)
+    if holiday:
+        raise HTTPException(409, f"A published holiday blocks teaching on this date ({holiday})")
     group = path_member(path, Group)
     room_path = lookup(session, Kind.ROOM, group.id, period.room_id)
     room = room_path[0]
