@@ -10,7 +10,8 @@ The application connects group provisioning and admissions to course delivery, a
 | Organization directory | Search, filters, pagination and writes | Migration and parent constraints | Registry and scoped filters | Active role and ancestry checks | Create, edit and suspend | In-scope counts and status chart | API and browser | Shared service configuration and bulk actions |
 | Academic structure and course catalog | Date policies, course codes and scoped lists | Course and placement migrations with PostgreSQL RLS | Academic structure and date filters | Same tenant and organization path | Create, edit and suspend with year and semester date validation | Searchable course and academic records | API, concurrency and browser | Broader regulation policies |
 | Academic calendars | Publish event, holiday and milestone revisions and query applicable term dates | Revision `0024` stores immutable calendars under PostgreSQL RLS and coordinates calendar and timetable writes through the academic year | Academic structure calendar editor, revision browser and semester timetable | Scoped academic planning and read permissions | Publish within the academic year. A holiday requires clearing conflicting teaching session dates first. | Current year, revision history and filtered semester entries | SQLite, PostgreSQL, concurrency and Chromium | Institution-wide shared calendars and calendar feed integrations |
-| Faculty and subject allocations | Maintain a scoped faculty directory and dated lead and co-instructor assignments | Revision `0025` scopes staff and offering relationships, protects teaching history and serializes schedule and allocation writes | Faculty directory, offering allocation panel and timetable instructor column | Academic readers, planners and schedulers within the organization hierarchy | Check term dates, lead coverage and instructor conflicts. An end or cancellation preserves past teaching dates. | Dated allocations and teaching session staff | SQLite, PostgreSQL, concurrency and Chromium | Availability, weekly workload, HR records and substitutions |
+| Faculty and subject allocations | Maintain a scoped faculty directory and dated lead and co-instructor assignments | Revision `0025` scopes staff and offering relationships, protects teaching history and serializes schedule and allocation writes | Faculty directory, offering allocation panel and timetable instructor column | Academic readers, planners and schedulers within the organization hierarchy | Check term dates, lead coverage and instructor conflicts. An end or cancellation preserves past teaching dates. | Dated allocations and teaching session staff | SQLite, PostgreSQL, concurrency and Chromium | HR records and substitutions |
+| Faculty availability and workload | Publish working hours, unavailable dates and a weekly teaching limit | Revision `0026` retains policy history with PostgreSQL RLS. Configuration, schedule and allocation writes share an institution lock. | Faculty planning editor and weekly time report | Scoped academic readers, planners and schedulers | Validate existing future bookings before publishing. Apply effective policies to new and rescheduled sessions and dated allocations. | Booked and finalized minutes, session count and weekly limit | SQLite, PostgreSQL, concurrency and Chromium | Staff self-service and HR leave integration |
 | Roles and sessions | Scoped assignments, revocation, local and OIDC auth | User, role, grant and session tables | Access registry and role switching | Time, role and scope enforced | Account provisioning and revocation | Assignment lists | API, browser and signed-token tests | Institution IdP acceptance, default role catalog, delegation and access reviews |
 | Audit ledger | Append and verify | Stream head, append-only entries and RLS | History and verification | Group permissions | Transactional event writes | Cursor-paged history | API, concurrency and browser | External audit anchor and retention |
 | Approval inbox | Versioned sequential review | Templates, requests, decisions and RLS | Templates, inbox and decision screens | Maker-checker, scope and role eligibility | Approve, return, reject and cancel | State-filtered inbox and pending counts | API, concurrency and browser | Parallel and conditional approvals, delegation and SLA escalation |
@@ -20,7 +21,7 @@ The application connects group provisioning and admissions to course delivery, a
 | Curriculum prerequisites | Configure a versioned course dependency graph and check eligibility | Revisions `0021` and `0023` link courses, enforce published passes or declared equivalents and protect rules with PostgreSQL RLS | Curriculum editor, version details and offering roster picker | Academic planner and registrar permissions within the assigned hierarchy | Publish an acyclic graph, then use scoped official course results to determine eligibility | Published rules and eligible-student lookup | SQLite, PostgreSQL and browser | Cross-institution transfer credits |
 | Elective baskets | Publish named options, enforce registration limits and require published passes for graduation | Revision `0022` stores scoped immutable choices and checks the limit under the student lock | Curriculum editor, roster picker and graduation evidence | Scoped academic planning, registrar and graduation permissions | Register within the published basket limit and present official completion evidence for independent graduation review | Version, active choices and completed passes | SQLite, PostgreSQL, concurrency and browser | Student-initiated selection and request windows |
 | Course equivalency | Map institution coursework to a replacement in one curriculum version | Revision `0023` preserves one target per source, freezes source labels and protects rows with PostgreSQL RLS and scope constraints | Prior course selector, version history, registrar picker and reviewed graduation evidence | Scoped academic planning, registrar and graduation permissions | Recognize only published passes. Graduation caps equivalent credits at the replacement value and counts one result per target. | Replacement course, source result and awarded credit evidence | SQLite, PostgreSQL and browser | Cross-institution credit recognition and transfer intake |
-| Teaching timetable | Create, reschedule and cancel dated sessions with overlap detection | Campus rooms and teaching sessions with PostgreSQL RLS | Rooms registry and section timetable | Scheduler permission within the academic hierarchy | Check campus-local room, section, holiday and faculty conflicts | Section schedule with assigned instructors | API, concurrency and browser | Recurring times, availability and workload, labs, timetable approvals and auto-generation |
+| Teaching timetable | Create, reschedule and cancel dated sessions with overlap detection | Campus rooms and teaching sessions with PostgreSQL RLS | Rooms registry and section timetable | Scheduler permission within the academic hierarchy | Check campus-local room, section, holiday and faculty constraints including weekly load | Section schedule with assigned instructors | API, concurrency and browser | Recurring times, labs, timetable approvals and auto-generation |
 | Student attendance | Save drafts, finalize student marks and submit corrections | Scoped roster snapshots, frozen baseline marks and append-only corrections | Attendance editor, correction history and reviewer screen | Attendance permissions and independent approver eligibility | Snapshots course registrations at first save and applies revisions after final approval | Per-student counts across finalized sessions | API, concurrency and browser | Daily, faculty and staff attendance, notifications and external capture |
 | Attendance eligibility | Configure minimum, late and excused handling for an offering | Fixed-precision thresholds and policy versions with PostgreSQL RLS | Eligibility report on each course offering | Separate read and policy permissions within the academic hierarchy | Versioned policy updates with audit history | Finalized counts, percentages, eligibility and shortages | API and browser | Progression, exam registration and parent notifications |
 | Internal assessments | Setup, selected draft marks, grade bands and result reports | Scoped roster, approval history and immutable publication with PostgreSQL RLS | Assessment workspace, approval links and published register | Separate mark, review, publish and results-read permissions | Independent marks verification and result approval before final publication | Points, grade, outcome and totals | SQLite, PostgreSQL, concurrency and browser | External and practical exams, GPA and transcripts |
@@ -41,7 +42,7 @@ The application connects group provisioning and admissions to course delivery, a
 
 Percentages use **verified functional requirements ÷ functional requirements listed in the brief** for each module. Partial entries contribute zero. The reference repository's features and unrun acceptance tests contribute zero. See [individual requirements](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-The tracker has 55 of 561 requirements verified (9.8%), with 44 partial and 462 pending.
+The tracker has 57 of 561 requirements verified (10.2%), with 44 partial and 460 pending.
 
 | Module | Status | Verified / required | Completion | Latest implementation |
 | --- | --- | ---: | ---: | --- |
@@ -52,7 +53,7 @@ The tracker has 55 of 561 requirements verified (9.8%), with 44 partial and 462 
 | 5. Student information system | 10 verified, 3 partial | 10 / 16 | 62.5% | Readmission placement milestone |
 | 6. Academic management | 12 verified, 3 partial | 12 / 17 | 70.6% | Faculty allocation milestone |
 | 7. Academic progression and rollover | 17 verified, 3 partial | 17 / 23 | 73.9% | Readmission placement milestone |
-| 8. Timetable and scheduling | 4 verified, 2 partial | 4 / 12 | 33.3% | Faculty allocation milestone |
+| 8. Timetable and scheduling | 6 verified, 2 partial | 6 / 12 | 50.0% | Faculty planning milestone |
 | 9. Attendance management | 7 verified, 0 partial | 7 / 13 | 53.8% | Attendance eligibility milestone |
 | 10. Examination management | 1 verified, 6 partial | 1 / 24 | 4.2% | Internal assessment milestone |
 | 11. Learning management system | Pending | 0 / 15 | 0.0% | — |
@@ -86,9 +87,9 @@ The tracker has 55 of 561 requirements verified (9.8%), with 44 partial and 462 
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 66 cases across SQLite and PostgreSQL. Faculty checks covered institution scope, semester dates, lead conflicts, shared-instructor conflicts on existing and new schedules, concurrent booking and preservation of past teaching.
-- Nine Chromium flows passed, including creating a faculty member, allocating a lead and viewing the lead on the timetable.
-- Frontend build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0024` through `0025` passed with no metadata differences.
+- Pytest passed 68 cases across SQLite and PostgreSQL. Faculty planning checks covered availability, weekly limits under concurrent booking, rescheduling, cancellation, finalized minutes, existing scheduled sessions and PostgreSQL RLS.
+- Nine Chromium flows passed, including publishing faculty planning rules and viewing weekly workload.
+- Frontend build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0025` through `0026` passed with no metadata differences.
 
 ## Deployment candidate verification
 
@@ -106,7 +107,7 @@ The tracker has 55 of 561 requirements verified (9.8%), with 44 partial and 462 
 
 ## Resume development
 
-Publish faculty availability windows and unavailability dates, enforce per-week teaching loads and report booked and finalized teaching time. Continue with substitutions, timetable approvals, and the remaining academic and student workflows.
+Classify classrooms and laboratories, schedule practical sessions in labs, and enforce the seating capacity of booked rooms during scheduling and offering edits. Continue with approved substitutions, timetable reviews and the remaining academic and student workflows.
 
 | Source milestone | Git commit |
 | --- | --- |
@@ -132,5 +133,6 @@ Publish faculty availability windows and unavailability dates, enforce per-week 
 | Elective basket milestone | `33c5aabb92385da787e6b8eef795d80a9f313ee8` |
 | Course equivalency milestone | `01c0ee48ad14b71fbad98e191deb8b0e910f105e` |
 | Academic calendar milestone | `604e9dad416420cfa82956706c47026ff1e434fe` |
+| Faculty allocation milestone | `ecb1ee4214b3c92fca7f8364d0dde39d9c9fb7a2` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.

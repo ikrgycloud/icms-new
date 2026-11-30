@@ -6,6 +6,7 @@ import { Empty, Field, FormDialog, Pagination, QueryView, SearchField, SelectFie
 import { params } from '../../services/api';
 import type { Page } from '../../services/types';
 import type { AcademicChoice, Offering } from './model';
+import { FacultyPlanning } from './FacultyPlanning';
 
 type FacultyMember = AcademicChoice & { department_id: string; staff_number: string; version: number };
 type FacultyAllocation = {
@@ -36,6 +37,7 @@ function DepartmentFaculty({ department }: { department: AcademicChoice }) {
   const [q, setQ] = useState('');
   const [offset, setOffset] = useState(0);
   const [editing, setEditing] = useState<FacultyMember | null>();
+  const [planningId, setPlanningId] = useState('');
   const faculty = useGroupQuery<Page<FacultyMember>>(`/faculty${params({ department_id: department.id, q, offset })}`);
   return <>
     <div className="panel-heading">
@@ -44,16 +46,21 @@ function DepartmentFaculty({ department }: { department: AcademicChoice }) {
         onClick={() => setEditing(null)}>Add faculty member</Button>}
     </div>
     <div className="filters"><SearchField label="Find a faculty member" value={q} onChange={(value) => { setQ(value); setOffset(0); }} /></div>
-    <QueryView query={faculty}>{(page) => <>
+    <QueryView query={faculty}>{(page) => {
+      const selected = page.items.find((item) => item.id === planningId);
+      return <>
       {page.items.length ? <div className="table-wrap"><table>
-        <thead><tr><th>Faculty name</th><th>Staff number</th><th>Status</th>{canPlan && <th>Actions</th>}</tr></thead>
+        <thead><tr><th>Faculty name</th><th>Staff number</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>{page.items.map((item) => <tr key={item.id}>
           <td>{item.name}</td><td>{item.staff_number}</td><td><StatusPill status={item.active ? 'active' : 'suspended'} /></td>
-          {canPlan && <td><Button size="small" onClick={() => setEditing(item)}>Edit faculty</Button></td>}
+          <td><Button size="small" aria-expanded={item.id === planningId}
+            onClick={() => setPlanningId(item.id === planningId ? '' : item.id)}>Availability and workload</Button>
+            {canPlan && <Button size="small" onClick={() => setEditing(item)}>Edit faculty</Button>}</td>
         </tr>)}</tbody>
       </table></div> : <Empty title="No matching faculty members" />}
-      <Pagination offset={offset} hasMore={page.has_more} onChange={setOffset} />
-    </>}</QueryView>
+      <Pagination offset={offset} hasMore={page.has_more} onChange={(value) => { setOffset(value); setPlanningId(''); }} />
+      {selected && <FacultyPlanning key={selected.id} faculty={selected} active={selected.active && department.active} />}
+    </>; }}</QueryView>
     {editing !== undefined && <FacultyEditor department={department} faculty={editing} close={() => setEditing(undefined)} />}
   </>;
 }

@@ -8,6 +8,7 @@ from backend.app.admissions.models import Application, Student
 from backend.app.core.database import lock_versioned
 from backend.app.directory.catalog import Kind, lookup, require_active
 from backend.app.directory.models import Campus, Group, Room
+from backend.app.faculty.planning import check_session_planning
 from backend.app.faculty.service import faculty_on_sessions, faculty_timetable_conflict
 from backend.app.identity.permissions import Permission
 from backend.app.teaching.models import CurriculumCourse, Offering, Registration
@@ -77,6 +78,7 @@ def check_period(session, path, offering, period, campus, *, meeting_id=None):
     faculty = faculty_timetable_conflict(session, offering.id, period, meeting_id)
     if faculty:
         raise HTTPException(409, f"{faculty} already has a teaching session during that time")
+    check_session_planning(session, offering.id, period, meeting_id)
     return room
 
 

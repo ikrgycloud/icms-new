@@ -40,6 +40,8 @@ While a correction is pending, the sheet and totals use the existing mark. Final
 
 Add the instructor to the institution's faculty directory under their home department. On a course offering, allocate a lead or co-instructor within the semester dates. Existing and new sessions check for concurrent classes assigned to the same instructor. End the allocation on a selected date or cancel it with a reason. The application preserves the allocation for any recorded past teaching dates.
 
+Publish a faculty planning policy from the directory. Each lesson must fit the effective weekly availability and avoid all-day unavailable dates. A policy can cap the total teaching time for a Monday-through-Sunday week. Future bookings must accommodate a policy change. Instructors with unrestricted hours remain available on dates outside configured unavailable ranges.
+
 ## Internal assessment results
 
 Use the `assessment-results` template. Its first stage verifies marks and a later independent reviewer approves results. The application scopes reviewers to the institution and excludes the submitter and everyone who saved marks for that assessment. Each reviewer can decide one stage.

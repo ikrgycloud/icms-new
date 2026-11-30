@@ -14,6 +14,7 @@ from backend.app.core.config import load_database_url
 from backend.app.core.database import Base
 from backend.app.directory import models as directory_models
 from backend.app.faculty.models import FacultyAllocation, FacultyMember
+from backend.app.faculty.planning_models import FacultyPlanningPolicy
 from backend.app.governance import models as governance_models
 from backend.app.graduation import models as graduation_models
 from backend.app.identity import models as identity_models
@@ -45,6 +46,7 @@ assert alumni_models.AlumniRecord.metadata is Base.metadata
 assert SectionCapacity.metadata is Base.metadata
 assert CalendarRevision.metadata is CalendarEntry.metadata is Base.metadata
 assert FacultyMember.metadata is FacultyAllocation.metadata is Base.metadata
+assert FacultyPlanningPolicy.metadata is Base.metadata
 assert StudentIdCard.metadata is Base.metadata
 assert placement_models.SectionChange.metadata is Base.metadata
 assert CurriculumPrerequisite.metadata is Base.metadata

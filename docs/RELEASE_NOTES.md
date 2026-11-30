@@ -1,5 +1,10 @@
 # Release notes
 
+## Faculty availability and workload
+
+- Publish availability windows, unavailable dates and an optional per-week teaching limit for a faculty member.
+- Check the policy during timetable changes and dated allocations. Report booked and finalized teaching minutes for the selected week.
+
 ## Faculty and subject allocation
 
 - Maintain teaching staff by department and allocate leads and co-instructors for dates in the semester.

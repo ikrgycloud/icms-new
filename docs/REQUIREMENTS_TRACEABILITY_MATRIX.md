@@ -146,13 +146,13 @@ The IDs below track the individual functional requirements in the 38 modules of 
 
 | ID | Requirement | Status | Milestone evidence or gap |
 | --- | --- | --- | --- |
-| M08.01 | Faculty availability | Pending | — |
-| M08.02 | Faculty workload | Pending | — |
+| M08.01 | Faculty availability | Verified | Revision `0026` versions weekly working hours and unavailable date ranges. Scheduling, rescheduling, allocation of existing sessions and policy updates check the effective availability. Scoped API, PostgreSQL RLS and Chromium evidence. |
+| M08.02 | Faculty workload | Verified | Faculty planners configure a weekly teaching-minute limit. Concurrent bookings enforce the available load and the report shows booked and finalized minutes. API, concurrency and Chromium checked. |
 | M08.03 | Subject allocation | Verified | A planner allocates instructors to actual subject offerings for dates in the semester. Existing schedules are checked for conflicts and the section timetable displays applicable instructors. |
 | M08.04 | Classroom allocation | Verified | Campus room directory and room assignment for dated teaching sessions. API and browser checks. |
 | M08.05 | Laboratory scheduling | Pending | — |
 | M08.06 | Timetable generation | Partial | Staff schedule, reschedule, cancel and view section sessions. Recurrence and automatic generation remain open. |
-| M08.07 | Conflict detection | Partial | Rooms, sections, published holidays and assigned faculty are checked in concurrent timetable writes. Availability, lab-specific resources and other activity overlaps remain open. |
+| M08.07 | Conflict detection | Partial | Rooms, sections, published holidays, assigned faculty, availability and weekly load are checked in concurrent timetable writes. Lab-specific resources and other activity overlaps remain open. |
 | M08.08 | Substitution management | Pending | — |
 | M08.09 | Academic timetable approvals | Pending | — |
 | M08.10 | Examination timetables | Pending | — |

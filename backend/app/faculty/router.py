@@ -11,6 +11,7 @@ from backend.app.core.schemas import Page
 from backend.app.directory.catalog import Kind, path_query, require_active, scope_filter
 from backend.app.directory.models import Department, Institution
 from backend.app.faculty.models import FacultyAllocation, FacultyMember
+from backend.app.faculty.planning import limits_for_new_sessions
 from backend.app.faculty.schemas import (
     AllocationChange,
     AllocationInput,
@@ -26,6 +27,7 @@ from backend.app.faculty.service import (
     allocation_view,
     available_faculty,
     existing_timetable_conflict,
+    faculty_context,
     lock_institution,
 )
 from backend.app.identity.permissions import Permission
@@ -130,15 +132,7 @@ def update_faculty(
     session: Database,
     request: Request,
 ):
-    actor.require(group_id, Permission.ACADEMIC_PLAN)
-    row = session.scalar(
-        select(FacultyMember).where(FacultyMember.id == faculty_id, FacultyMember.group_id == group_id)
-    )
-    if row is None:
-        raise HTTPException(404, "Faculty record not found")
-    path = authorized_path(
-        session, actor, group_id, Kind.DEPARTMENT, row.department_id, Permission.ACADEMIC_PLAN
-    )
+    row, path = faculty_context(session, actor, group_id, faculty_id, Permission.ACADEMIC_PLAN)
     institution = lock_institution(session, path)
     session.refresh(row)
     if row.version != body.version:
@@ -239,6 +233,14 @@ def assign(
         raise HTTPException(
             409, f"This allocation overlaps the faculty member's timetable on {conflict.isoformat()}"
         )
+    sessions = session.scalars(
+        select(TeachingSession).where(
+            TeachingSession.offering_id == offering.id,
+            TeachingSession.cancelled_at.is_(None),
+            TeachingSession.session_date.between(body.starts_on, body.ends_on),
+        )
+    ).all()
+    limits_for_new_sessions(session, faculty, sessions)
     row = FacultyAllocation(id=uid(), offering_id=offering.id, created_by=actor.user.id, **body.model_dump())
     session.add(row)
     actor.record(

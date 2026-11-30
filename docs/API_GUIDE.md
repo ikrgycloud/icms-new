@@ -27,6 +27,7 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET /groups/{id}/faculty/departments`, `GET, POST /groups/{id}/faculty`, `PATCH .../{faculty_id}` | Find departments and maintain the scoped faculty directory |
 | `GET, POST /groups/{id}/faculty/offerings/{offering_id}`, `GET .../choices` | Read and allocate lead instructors or co-instructors for course dates |
 | `POST /groups/{id}/faculty/offerings/{offering_id}/{allocation_id}/end`, `POST .../cancel` | End or cancel an allocation with a reason while preserving past teaching |
+| `GET, POST /groups/{id}/faculty/{faculty_id}/planning`, `GET .../workload` | Read or publish availability rules and report teaching minutes for a week |
 | `GET /groups/{id}/timetable/sections/{section_id}/sessions`, `GET .../rooms` | Read section sessions and find its active campus rooms |
 | `POST /groups/{id}/timetable/sessions`, `PATCH .../{session_id}`, `POST .../{session_id}/cancel` | Schedule, reschedule or cancel a session |
 | `GET, PUT /groups/{id}/timetable/sessions/{session_id}/attendance` | Read or save one sheet for a teaching period |
@@ -81,6 +82,8 @@ Configure attendance policy with `version`, `minimum_percent`, `late_as_present`
 Publish an academic calendar with `expected_version` and `entries`. Version zero creates the first publication. Each entry includes `kind`, `title`, `starts_on`, `ends_on` and optional `notes`. Kinds are `event`, `holiday`, `milestone`, `registration` and `examination`. Use `version` on the year read endpoint to inspect a specific published revision. A holiday conflicts with any uncancelled teaching session in the academic year on the covered dates. A successful publication applies its holiday ranges to scheduling and rescheduling.
 
 Faculty records use an institution-unique `staff_number` and a home department. Allocate with `faculty_id`, `role`, `starts_on` and `ends_on` within the offering's semester. Roles are `lead` and `assistant`. A date can have one lead for the offering and one allocation per faculty member. The timetable checks the instructors effective on each date when booking and when applying a new allocation to existing sessions.
+
+Faculty planning accepts `expected_version`, optional `weekly_minutes_limit`, `weekly_windows` and `unavailable_dates`. Weekday numbers begin at zero for Monday. Plan times use the campus local clock. Unavailable ranges use inclusive dates. The new version takes effect on publication and must accommodate existing future teaching. The optional `week_of` in workload selects a date within the reporting week. Booked minutes include finalized sessions.
 
 Internal assessment setup takes `title`, `assessment_date`, `max_points` and `grade_bands`. A band has a unique `label`, a distinct `minimum_percent` and a `passing` flag. Include a zero-percent band. Points and percentages use two decimal places. Grading compares the unrounded ratio against the configured cutoffs. Absences carry no points or grade.
 

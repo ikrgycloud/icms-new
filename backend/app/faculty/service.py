@@ -1,5 +1,6 @@
 from collections import defaultdict
 
+from fastapi import HTTPException
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import aliased
 
@@ -9,7 +10,7 @@ from backend.app.directory.catalog import Kind
 from backend.app.directory.models import Campus, Department, Institution
 from backend.app.faculty.models import FacultyAllocation, FacultyMember
 from backend.app.faculty.schemas import AllocationView
-from backend.app.teaching.scope import path_member
+from backend.app.teaching.scope import authorized_path, path_member
 from backend.app.timetable.models import TeachingSession
 
 
@@ -17,6 +18,17 @@ def lock_institution(session, path):
     institution = path_member(path, Institution)
     lock_versioned(session, institution)
     return institution
+
+
+def faculty_context(session, actor, group_id, faculty_id, permission):
+    actor.require(group_id, permission)
+    faculty = session.scalar(
+        select(FacultyMember).where(FacultyMember.id == faculty_id, FacultyMember.group_id == group_id)
+    )
+    if faculty is None:
+        raise HTTPException(404, "Faculty record not found")
+    path = authorized_path(session, actor, group_id, Kind.DEPARTMENT, faculty.department_id, permission)
+    return faculty, path
 
 
 def available_faculty(institution_id, path, access):

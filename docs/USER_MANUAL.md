@@ -27,6 +27,7 @@ Open **Academic calendars** from Academic structure or Timetable & attendance. S
 2. Open **Offerings and registration** and select the section. Choose a curriculum version and course, set capacity and create the offering.
 3. Open **Roster** to register or withdraw students. The list uses current placement, academic standing, published prerequisite passes and the elective choice limit. The offering's **Manage** action changes capacity and opens or closes registration.
 4. Use **Faculty directory** in Course delivery to add teaching staff to a department. In the offering, open **Faculty allocations** to assign a lead or co-instructor for a date range in the semester. The timetable shows the instructors effective on the session date.
+5. In the faculty directory, open **Availability and workload** for an instructor. Publish weekly windows, unavailable dates and a weekly teaching limit under **Configure planning rules**. Choose a date in **Week containing date** to inspect the allocated sessions and minutes.
 
 ## Timetable and attendance
 

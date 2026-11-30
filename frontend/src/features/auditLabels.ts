@@ -15,6 +15,7 @@ const eventLabels: Record<string, string> = {
   'faculty.allocated': 'Faculty allocated',
   'faculty.allocation_ended': 'Faculty allocation ended',
   'faculty.allocation_cancelled': 'Faculty allocation cancelled',
+  'faculty.planning_published': 'Faculty planning rules published',
   'approval.template_published': 'Approval template published',
   'approval.submitted': 'Approval submitted',
   'approval.approve': 'Approval decision recorded',
