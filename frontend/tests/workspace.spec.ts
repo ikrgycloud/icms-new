@@ -420,6 +420,14 @@ test('academic staff deliver a course and independently review an attendance cor
   await dialog.getByLabel('Room name').fill('Seminar Room 1');
   await dialog.getByRole('button', { name: 'Add record' }).click();
   await expect(dialog).toHaveCount(0);
+  await page.getByRole('button', { name: 'Add room' }).click();
+  await dialog.getByRole('combobox', { name: 'Campus', exact: true }).selectOption({ label: 'Bengaluru Main Campus' });
+  await dialog.getByLabel('Room name').fill('Programming Laboratory');
+  await dialog.getByRole('combobox', { name: 'Teaching space type' }).selectOption({ label: 'Laboratory' });
+  await dialog.getByLabel('Seat capacity').fill('8');
+  await dialog.getByRole('button', { name: 'Add record' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('row').filter({ hasText: 'Programming Laboratory' }).getByRole('cell', { name: '8', exact: true })).toBeVisible();
 
   await navigate(page, 'Timetable & attendance');
   await expect(sectionOption).toHaveCount(1);
@@ -440,6 +448,22 @@ test('academic staff deliver a course and independently review an attendance cor
   const scheduled = page.getByRole('row').filter({ hasText: 'Seminar Room 1' });
   await expect(scheduled.getByRole('cell', { name: '09:00–10:30' })).toBeVisible();
   await expect(scheduled.getByRole('cell', { name: 'Dr Kavya Sen', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Schedule session' }).click();
+  await dialog.getByRole('combobox', { name: 'Course offering' }).selectOption({ label: 'CS101 · Programming Foundations' });
+  await dialog.getByRole('combobox', { name: 'Session type' }).selectOption({ label: 'Laboratory' });
+  const laboratory = dialog.getByRole('combobox', { name: 'Room', exact: true });
+  await laboratory.selectOption({ label: 'Programming Laboratory · 8 seats' });
+  await expect(laboratory.getByRole('option', { name: 'Seminar Room 1', exact: true })).toHaveCount(0);
+  await dialog.getByLabel('Session date').fill('2026-12-10');
+  await dialog.getByLabel('Start time (campus local)').fill('14:00');
+  await dialog.getByLabel('End time (campus local)').fill('15:00');
+  await dialog.getByRole('button', { name: 'Schedule session' }).click();
+  await expect(dialog).toHaveCount(0);
+  const sessionTypeFilter = page.getByRole('combobox', { name: 'Session type' });
+  await sessionTypeFilter.selectOption('laboratory');
+  await expect(page.getByRole('row').filter({ hasText: 'Programming Laboratory' }).getByRole('cell', { name: 'Laboratory', exact: true })).toBeVisible();
+  await expect(scheduled).toHaveCount(0);
+  await sessionTypeFilter.selectOption('');
   await scheduled.getByRole('button', { name: 'Attendance', exact: true }).click();
   const mark = page.getByRole('combobox', { name: /Mark for Aanya Rao/ });
   await page.getByRole('button', { name: 'Mark all present' }).click();

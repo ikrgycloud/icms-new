@@ -30,6 +30,10 @@ Each decision compares the record version. If it has changed, reload the detail 
 
 An academic planner prepares and publishes a year calendar with events, holiday ranges, and milestone or window dates. Each publication records the author, version and exact dates. A calendar change creates a new version. A holiday requires a clear teaching timetable for every covered day. The section timetable shows dates intersecting the semester and checks the current calendar before scheduling or rescheduling a class.
 
+## Laboratory scheduling
+
+Register a laboratory under the offering's campus and record how many students it can seat. Select **Laboratory** in the timetable to schedule a practical session. The available space must seat the full offering. The registration limit and room configuration must honor existing future reservations. Move or cancel a future reservation before reducing the seats it depends on or reclassifying its space.
+
 ## Attendance corrections
 
 Publish a template with key `attendance-correction`. Each reviewer needs permission to read attendance and decide approvals. An attendance recorder with institutional approval submission permission requests a change from a finalized sheet. The request carries the current mark, the proposed mark and a reason.

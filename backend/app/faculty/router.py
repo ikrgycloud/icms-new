@@ -28,12 +28,11 @@ from backend.app.faculty.service import (
     available_faculty,
     existing_timetable_conflict,
     faculty_context,
-    lock_institution,
 )
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor
 from backend.app.teaching.schemas import RecordId
-from backend.app.teaching.scope import authorized_path, institution_id, path_member
+from backend.app.teaching.scope import authorized_path, institution_id, lock_institution, path_member
 from backend.app.teaching.service import offering_context
 from backend.app.timetable.models import TeachingSession
 

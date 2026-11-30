@@ -6,15 +6,15 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from sqlalchemy import select
 
 from backend.app.core.database import Database, commit, lock_versioned, uid, utcnow
-from backend.app.core.schemas import Named, Page
+from backend.app.core.schemas import Page
 from backend.app.directory.catalog import Kind, require_active
 from backend.app.directory.models import Campus, Room
-from backend.app.faculty.service import faculty_on_sessions, lock_institution
+from backend.app.faculty.service import faculty_on_sessions
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor, institution_scope
 from backend.app.teaching.models import CurriculumCourse
 from backend.app.teaching.schemas import RecordId
-from backend.app.teaching.scope import authorized_path, institution_id, path_member
+from backend.app.teaching.scope import authorized_path, institution_id, lock_institution, path_member
 from backend.app.teaching.service import lock_offering, offering_context
 from backend.app.timetable.corrections import correction_history, create_correction
 from backend.app.timetable.models import Attendance, AttendancePolicy, TeachingSession
@@ -30,7 +30,9 @@ from backend.app.timetable.schemas import (
     PolicyInput,
     PolicyView,
     Reschedule,
+    RoomChoice,
     SessionInput,
+    SessionKind,
     SessionView,
 )
 from backend.app.timetable.service import (
@@ -49,29 +51,46 @@ Offset = Annotated[int, Query(ge=0, le=100_000)]
 Search = Annotated[str, Query(max_length=160)]
 
 
-@router.get("/sections/{section_id}/rooms", response_model=list[Named])
-def rooms(group_id: str, section_id: RecordId, actor: CurrentActor, session: Database, q: Search = ""):
+@router.get(
+    "/sections/{section_id}/rooms", response_model=list[RoomChoice], response_model_exclude_unset=True
+)
+def rooms(
+    group_id: str,
+    section_id: RecordId,
+    actor: CurrentActor,
+    session: Database,
+    q: Search = "",
+    session_kind: SessionKind | None = None,
+):
     path = authorized_path(session, actor, group_id, Kind.SECTION, section_id, Permission.ACADEMIC_READ)
     campus = path_member(path, Campus)
-    rows = session.scalars(
-        select(Room)
-        .where(
-            Room.campus_id == campus.id,
-            Room.active.is_(True),
-            Room.name.icontains(q, autoescape=True),
-        )
-        .order_by(Room.name, Room.id)
-        .limit(100)
+    query = select(Room).where(
+        Room.campus_id == campus.id,
+        Room.active.is_(True),
+        Room.name.icontains(q, autoescape=True),
     )
+    if session_kind == "laboratory":
+        query = query.where(Room.room_kind == "laboratory")
+    rows = session.scalars(query.order_by(Room.name, Room.id).limit(100))
+    if session_kind:
+        return [
+            {"id": row.id, "name": row.name, "room_kind": row.room_kind, "room_capacity": row.room_capacity}
+            for row in rows
+        ]
     return [{"id": row.id, "name": row.name} for row in rows]
 
 
 @router.get("/sections/{section_id}/sessions", response_model=Page[SessionView])
 def timetable(
-    group_id: str, section_id: RecordId, actor: CurrentActor, session: Database, offset: Offset = 0
+    group_id: str,
+    section_id: RecordId,
+    actor: CurrentActor,
+    session: Database,
+    offset: Offset = 0,
+    session_kind: SessionKind | None = None,
 ):
     authorized_path(session, actor, group_id, Kind.SECTION, section_id, Permission.ACADEMIC_READ)
-    return recent_sessions(session, section_id, offset)
+    return recent_sessions(session, section_id, offset, session_kind)
 
 
 @router.post("/sessions", response_model=SessionView, status_code=201)
@@ -83,8 +102,9 @@ def create_session(
     )
     lock_institution(session, path)
     campus = lock_campus(session, path)
-    room = check_period(session, path, offering, body, campus)
-    meeting = TeachingSession(id=uid(), **body.model_dump())
+    kind = body.session_kind or "lecture"
+    room = check_period(session, path, offering, body, campus, kind)
+    meeting = TeachingSession(id=uid(), session_kind=kind, **body.model_dump(exclude={"session_kind"}))
     session.add(meeting)
     return save_period(session, actor, request, group_id, path, meeting, offering, room, "session.scheduled")
 
@@ -104,9 +124,11 @@ def reschedule(
     lock_institution(session, path)
     campus = lock_campus(session, path)
     check_schedule_version(session, meeting, body.version)
-    room = check_period(session, path, offering, body, campus, meeting_id=meeting.id)
-    for key, value in body.model_dump(exclude={"version"}).items():
+    kind = body.session_kind or meeting.session_kind
+    room = check_period(session, path, offering, body, campus, kind, meeting_id=meeting.id)
+    for key, value in body.model_dump(exclude={"version", "session_kind"}).items():
         setattr(meeting, key, value)
+    meeting.session_kind = kind
     meeting.version += 1
     return save_period(
         session, actor, request, group_id, path, meeting, offering, room, "session.rescheduled"
@@ -146,6 +168,8 @@ def save_period(session, actor, request, group_id, path, meeting, offering, room
             "offering_id": offering.id,
             "room_id": meeting.room_id,
             "date": meeting.session_date.isoformat(),
+            "session_kind": meeting.session_kind,
+            "room_capacity": room.room_capacity,
         },
     )
     snapshot = session.get(CurriculumCourse, (offering.curriculum_id, offering.course_id))

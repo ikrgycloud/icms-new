@@ -1,12 +1,15 @@
 from datetime import date, time
 from decimal import Decimal
 from enum import StrEnum
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend.app.core.schemas import Named, Page
+from backend.app.directory.schemas import RoomKind
 from backend.app.teaching.schemas import Input, RecordId, StudentChoice
+
+SessionKind = Literal["lecture", "laboratory"]
 
 
 class Period(Input):
@@ -14,6 +17,7 @@ class Period(Input):
     session_date: date
     starts_at: time
     ends_at: time
+    session_kind: SessionKind | None = None
 
     @model_validator(mode="after")
     def validate_clock(self) -> Self:
@@ -38,6 +42,11 @@ class Cancel(Input):
     version: int = Field(ge=1)
 
 
+class RoomChoice(Named):
+    room_kind: RoomKind | None = None
+    room_capacity: int | None = None
+
+
 class SessionView(BaseModel):
     id: str
     offering_id: str
@@ -45,11 +54,14 @@ class SessionView(BaseModel):
     course_name: str
     room_id: str
     room_name: str
+    room_kind: RoomKind
+    room_capacity: int | None
     session_date: date
     starts_at: time
     ends_at: time
     version: int
     status: str
+    session_kind: SessionKind
     faculty: list[Named] = Field(default_factory=list)
 
 

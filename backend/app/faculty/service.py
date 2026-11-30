@@ -4,20 +4,14 @@ from fastapi import HTTPException
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import aliased
 
-from backend.app.core.database import iso_utc, lock_versioned
+from backend.app.core.database import iso_utc
 from backend.app.core.schemas import Named
 from backend.app.directory.catalog import Kind
-from backend.app.directory.models import Campus, Department, Institution
+from backend.app.directory.models import Campus, Department
 from backend.app.faculty.models import FacultyAllocation, FacultyMember
 from backend.app.faculty.schemas import AllocationView
 from backend.app.teaching.scope import authorized_path, path_member
 from backend.app.timetable.models import TeachingSession
-
-
-def lock_institution(session, path):
-    institution = path_member(path, Institution)
-    lock_versioned(session, institution)
-    return institution
 
 
 def faculty_context(session, actor, group_id, faculty_id, permission):

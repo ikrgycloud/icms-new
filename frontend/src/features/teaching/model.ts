@@ -1,4 +1,4 @@
-import type { AttendanceMark, Named } from '../../services/types';
+import type { AttendanceMark, Named, RoomKind } from '../../services/types';
 
 export type AcademicChoice = Named & { active: boolean };
 export type CatalogCourse = Named & { code: string; credits: string };
@@ -43,6 +43,8 @@ export type StudentChoice = Named & { registration_number: string };
 export type Registration = StudentChoice & { registered_at: string; withdrawn_at: string | null };
 
 type SessionStatus = 'scheduled' | 'draft' | 'finalized' | 'cancelled';
+export type SessionKind = 'lecture' | 'laboratory';
+export type TeachingSpace = Named & { room_kind: RoomKind; room_capacity: number | null };
 export interface TeachingSession {
   id: string;
   offering_id: string;
@@ -50,11 +52,14 @@ export interface TeachingSession {
   course_name: string;
   room_id: string;
   room_name: string;
+  room_kind: RoomKind;
+  room_capacity: number | null;
   session_date: string;
   starts_at: string;
   ends_at: string;
   version: number;
   status: SessionStatus;
+  session_kind: SessionKind;
   faculty: Named[];
 }
 const markLabels: Record<AttendanceMark, string> = { present: 'Present', late: 'Late', absent: 'Absent', excused: 'Excused' };

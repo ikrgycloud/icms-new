@@ -13,6 +13,8 @@ class NameInput(BaseModel):
 
 CourseCode = Annotated[str, Field(min_length=1, max_length=30, pattern=r"^[A-Za-z0-9][A-Za-z0-9-]*$")]
 Credits = Annotated[Decimal, Field(ge=0, max_digits=6, decimal_places=2)]
+RoomKind = Literal["classroom", "laboratory"]
+RoomCapacity = Annotated[int, Field(ge=1, le=5000)]
 
 
 class DirectoryCreate(NameInput):
@@ -24,6 +26,8 @@ class DirectoryCreate(NameInput):
     ends_on: date | None = None
     code: CourseCode | None = None
     credits: Credits | None = None
+    room_kind: RoomKind | None = None
+    room_capacity: RoomCapacity | None = None
 
 
 class DirectoryUpdate(BaseModel):
@@ -39,6 +43,8 @@ class DirectoryUpdate(BaseModel):
     ends_on: date | None = None
     code: CourseCode | None = None
     credits: Credits | None = None
+    room_kind: RoomKind | None = None
+    room_capacity: RoomCapacity | None = None
 
     @model_validator(mode="after")
     def validate_change(self) -> Self:
@@ -68,6 +74,8 @@ class RegistryItem(BaseModel):
     ends_on: date | None
     code: str | None
     credits: Decimal | None
+    room_kind: RoomKind | None
+    room_capacity: int | None
 
 
 class RegistryPage(BaseModel):

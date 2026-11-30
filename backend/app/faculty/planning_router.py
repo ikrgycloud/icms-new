@@ -17,10 +17,11 @@ from backend.app.faculty.planning import (
     workload_sessions,
 )
 from backend.app.faculty.planning_models import FacultyPlanningPolicy
-from backend.app.faculty.service import faculty_context, lock_institution
+from backend.app.faculty.service import faculty_context
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor
 from backend.app.teaching.schemas import RecordId
+from backend.app.teaching.scope import lock_institution
 
 router = APIRouter(prefix="/groups/{group_id}/faculty", tags=["Faculty availability and workload"])
 

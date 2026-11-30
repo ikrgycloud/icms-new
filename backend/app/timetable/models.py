@@ -37,6 +37,9 @@ class TeachingSession(Base):
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finalized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     version: Mapped[int] = mapped_column(default=1, server_default="1")
+    session_kind: Mapped[str] = mapped_column(
+        String(12), CheckConstraint("session_kind IN ('lecture', 'laboratory')"), server_default="lecture"
+    )
 
 
 class Attendance(Base):

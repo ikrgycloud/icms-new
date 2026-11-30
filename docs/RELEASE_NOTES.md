@@ -1,5 +1,10 @@
 # Release notes
 
+## Laboratory scheduling
+
+- Classify teaching spaces and publish practical sessions in laboratories with seating capacity.
+- Filter the timetable by session type. Capacity and room type changes respect existing future reservations.
+
 ## Faculty availability and workload
 
 - Publish availability windows, unavailable dates and an optional per-week teaching limit for a faculty member.

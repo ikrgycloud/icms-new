@@ -21,7 +21,8 @@ The application connects group provisioning and admissions to course delivery, a
 | Curriculum prerequisites | Configure a versioned course dependency graph and check eligibility | Revisions `0021` and `0023` link courses, enforce published passes or declared equivalents and protect rules with PostgreSQL RLS | Curriculum editor, version details and offering roster picker | Academic planner and registrar permissions within the assigned hierarchy | Publish an acyclic graph, then use scoped official course results to determine eligibility | Published rules and eligible-student lookup | SQLite, PostgreSQL and browser | Cross-institution transfer credits |
 | Elective baskets | Publish named options, enforce registration limits and require published passes for graduation | Revision `0022` stores scoped immutable choices and checks the limit under the student lock | Curriculum editor, roster picker and graduation evidence | Scoped academic planning, registrar and graduation permissions | Register within the published basket limit and present official completion evidence for independent graduation review | Version, active choices and completed passes | SQLite, PostgreSQL, concurrency and browser | Student-initiated selection and request windows |
 | Course equivalency | Map institution coursework to a replacement in one curriculum version | Revision `0023` preserves one target per source, freezes source labels and protects rows with PostgreSQL RLS and scope constraints | Prior course selector, version history, registrar picker and reviewed graduation evidence | Scoped academic planning, registrar and graduation permissions | Recognize only published passes. Graduation caps equivalent credits at the replacement value and counts one result per target. | Replacement course, source result and awarded credit evidence | SQLite, PostgreSQL and browser | Cross-institution credit recognition and transfer intake |
-| Teaching timetable | Create, reschedule and cancel dated sessions with overlap detection | Campus rooms and teaching sessions with PostgreSQL RLS | Rooms registry and section timetable | Scheduler permission within the academic hierarchy | Check campus-local room, section, holiday and faculty constraints including weekly load | Section schedule with assigned instructors | API, concurrency and browser | Recurring times, labs, timetable approvals and auto-generation |
+| Teaching timetable | Create, reschedule and cancel dated sessions with overlap detection | Campus rooms and teaching sessions with PostgreSQL RLS | Rooms registry and section timetable | Scheduler permission within the academic hierarchy | Check campus-local room, section, holiday and faculty constraints including weekly load | Section schedule with assigned instructors | API, concurrency and browser | Recurring times, timetable approvals and auto-generation |
+| Laboratory scheduling | Configure teaching spaces and book practical sessions within seat limits | Revision `0027` adds room and session types with inherited PostgreSQL RLS and checks booked capacity during concurrent writes | Room forms, compatible space picker and session type filters | Scoped directory writers, planners and schedulers | Book practical sessions in laboratories. Scheduled room types and seat counts govern room and offering edits. | Classroom and lab registries, seating and filtered timetable | SQLite, PostgreSQL, concurrency and Chromium | Equipment-specific reservations and practical examination timetables |
 | Student attendance | Save drafts, finalize student marks and submit corrections | Scoped roster snapshots, frozen baseline marks and append-only corrections | Attendance editor, correction history and reviewer screen | Attendance permissions and independent approver eligibility | Snapshots course registrations at first save and applies revisions after final approval | Per-student counts across finalized sessions | API, concurrency and browser | Daily, faculty and staff attendance, notifications and external capture |
 | Attendance eligibility | Configure minimum, late and excused handling for an offering | Fixed-precision thresholds and policy versions with PostgreSQL RLS | Eligibility report on each course offering | Separate read and policy permissions within the academic hierarchy | Versioned policy updates with audit history | Finalized counts, percentages, eligibility and shortages | API and browser | Progression, exam registration and parent notifications |
 | Internal assessments | Setup, selected draft marks, grade bands and result reports | Scoped roster, approval history and immutable publication with PostgreSQL RLS | Assessment workspace, approval links and published register | Separate mark, review, publish and results-read permissions | Independent marks verification and result approval before final publication | Points, grade, outcome and totals | SQLite, PostgreSQL, concurrency and browser | External and practical exams, GPA and transcripts |
@@ -42,7 +43,7 @@ The application connects group provisioning and admissions to course delivery, a
 
 Percentages use **verified functional requirements ÷ functional requirements listed in the brief** for each module. Partial entries contribute zero. The reference repository's features and unrun acceptance tests contribute zero. See [individual requirements](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
-The tracker has 57 of 561 requirements verified (10.2%), with 44 partial and 460 pending.
+The tracker has 58 of 561 requirements verified (10.3%), with 44 partial and 459 pending.
 
 | Module | Status | Verified / required | Completion | Latest implementation |
 | --- | --- | ---: | ---: | --- |
@@ -53,7 +54,7 @@ The tracker has 57 of 561 requirements verified (10.2%), with 44 partial and 460
 | 5. Student information system | 10 verified, 3 partial | 10 / 16 | 62.5% | Readmission placement milestone |
 | 6. Academic management | 12 verified, 3 partial | 12 / 17 | 70.6% | Faculty allocation milestone |
 | 7. Academic progression and rollover | 17 verified, 3 partial | 17 / 23 | 73.9% | Readmission placement milestone |
-| 8. Timetable and scheduling | 6 verified, 2 partial | 6 / 12 | 50.0% | Faculty planning milestone |
+| 8. Timetable and scheduling | 7 verified, 2 partial | 7 / 12 | 58.3% | Laboratory scheduling milestone |
 | 9. Attendance management | 7 verified, 0 partial | 7 / 13 | 53.8% | Attendance eligibility milestone |
 | 10. Examination management | 1 verified, 6 partial | 1 / 24 | 4.2% | Internal assessment milestone |
 | 11. Learning management system | Pending | 0 / 15 | 0.0% | — |
@@ -87,13 +88,14 @@ The tracker has 57 of 561 requirements verified (10.2%), with 44 partial and 460
 
 ## Verification recorded for this checkpoint
 
-- Pytest passed 68 cases across SQLite and PostgreSQL. Faculty planning checks covered availability, weekly limits under concurrent booking, rescheduling, cancellation, finalized minutes, existing scheduled sessions and PostgreSQL RLS.
-- Nine Chromium flows passed, including publishing faculty planning rules and viewing weekly workload.
-- Frontend build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0025` through `0026` passed with no metadata differences.
+- Pytest passed 70 cases across SQLite and PostgreSQL. Laboratory checks covered room type and capacity, scoped choices, room and offering edits, concurrent booking, preservation of session type and tenant isolation.
+- Nine Chromium flows passed, including adding a laboratory with eight seats, booking it for a practical session and filtering the timetable by type.
+- Frontend build, TypeScript, ESLint, Vitest and Ruff passed. SQLite and PostgreSQL round-trips from `0026` through `0027` passed with no metadata differences.
 
 ## Deployment candidate verification
 
 - The image built from `79cd69b` passed the local release smoke test using schema revision `0015`. Chromium signed in and out with Keycloak S256 and OTP. The fixture restored a PostgreSQL backup and verified the group created through the browser.
+- The local release package for `a140f99` assembled from the verified runtime layers and rebuilt application bundle. Docker storage was exhausted during its release smoke setup before the migration container launched. The newer release smoke remains pending.
 - The release image passed on an HTTPS staging fixture with PostgreSQL certificate verification, a restricted SQL role and a separate migration role. Preflight rejected the migration role for application runtime.
 - Chromium completed Keycloak S256 PKCE, OTP, platform subject binding, group provisioning and federated sign-out. A PostgreSQL dump was restored to a fresh fixture database and the provisioned group was verified.
 - Both AWS Terraform roots passed validation and three mocked plan tests. Account-specific AWS verification remains pending.
@@ -107,7 +109,7 @@ The tracker has 57 of 561 requirements verified (10.2%), with 44 partial and 460
 
 ## Resume development
 
-Classify classrooms and laboratories, schedule practical sessions in labs, and enforce the seating capacity of booked rooms during scheduling and offering edits. Continue with approved substitutions, timetable reviews and the remaining academic and student workflows.
+Add independently reviewed instructor substitutions for individual teaching sessions. Use the approved substitute in timetable conflicts, attendance context and workload reporting. Continue with timetable reviews and the remaining academic and student workflows.
 
 | Source milestone | Git commit |
 | --- | --- |
@@ -134,5 +136,6 @@ Classify classrooms and laboratories, schedule practical sessions in labs, and e
 | Course equivalency milestone | `01c0ee48ad14b71fbad98e191deb8b0e910f105e` |
 | Academic calendar milestone | `604e9dad416420cfa82956706c47026ff1e434fe` |
 | Faculty allocation milestone | `ecb1ee4214b3c92fca7f8364d0dde39d9c9fb7a2` |
+| Faculty planning milestone | `a140f99712e2921cb85ddab5a1319f1ca423bed9` |
 
 Use `feature/*` for work toward `develop` and `hotfix/*` for targeted fixes. Use `release/*` and a reviewed merge checkpoint before promotion to `main`.

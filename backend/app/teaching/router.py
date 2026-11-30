@@ -28,11 +28,18 @@ from backend.app.teaching.schemas import (
     RegistrationView,
     StudentChoice,
 )
-from backend.app.teaching.scope import academic_choices, authorized_path, institution_id, path_member
+from backend.app.teaching.scope import (
+    academic_choices,
+    authorized_path,
+    institution_id,
+    lock_institution,
+    path_member,
+)
 from backend.app.teaching.service import (
     change_registration,
     curricula_for,
     curriculum_view,
+    lock_offering,
     offering_context,
     offering_details,
     offerings_for,
@@ -42,6 +49,7 @@ from backend.app.teaching.service import (
     selected_course,
     student_query,
 )
+from backend.app.timetable.spaces import check_booked_space_capacity
 
 router = APIRouter(prefix="/groups/{group_id}/teaching", tags=["Course delivery"])
 Offset = Annotated[int, Query(ge=0, le=100_000)]
@@ -216,13 +224,16 @@ def update_offering(
         offering_id,
         Permission.ACADEMIC_PLAN,
         active=body.registration_open,
-        lock=True,
     )
+    lock_institution(session, path)
+    lock_offering(session, row)
     if row.version != body.version:
         raise HTTPException(409, "The offering has changed. Refresh and try again")
     count = session.scalar(registered_count(row.id))
     if count > body.capacity:
         raise HTTPException(422, "Capacity cannot be below the number of active registrations")
+    if body.capacity > row.capacity:
+        check_booked_space_capacity(session, row.id, body.capacity)
     snapshot = session.get(CurriculumCourse, (row.curriculum_id, row.course_id))
     row.capacity = body.capacity
     row.registration_open = body.registration_open

@@ -17,6 +17,7 @@ from backend.app.teaching.service import offering_context
 from backend.app.timetable.corrections import effective_mark
 from backend.app.timetable.models import Attendance, TeachingSession
 from backend.app.timetable.schemas import SessionView
+from backend.app.timetable.spaces import check_teaching_space
 
 
 def session_context(session, actor, group_id, session_id, permission: Permission):
@@ -44,7 +45,7 @@ def check_schedule_version(session, meeting, version):
         )
 
 
-def check_period(session, path, offering, period, campus, *, meeting_id=None):
+def check_period(session, path, offering, period, campus, session_kind, *, meeting_id=None):
     semester = path_member(path, Semester)
     year = lock_year(session, semester.academic_year_id)
     session.refresh(semester)
@@ -60,6 +61,8 @@ def check_period(session, path, offering, period, campus, *, meeting_id=None):
     if room.campus_id != campus.id:
         raise HTTPException(422, "Choose a room on the section's campus")
     require_active(room_path)
+    session.refresh(offering)
+    check_teaching_space(room, offering, session_kind)
     conflict = (
         select(TeachingSession.id)
         .join(Offering)
@@ -98,17 +101,20 @@ def session_view(meeting, snapshot, room, has_marks=False, faculty=()):
         course_name=snapshot.name,
         room_id=room.id,
         room_name=room.name,
+        room_kind=room.room_kind,
+        room_capacity=room.room_capacity,
         session_date=meeting.session_date,
         starts_at=meeting.starts_at,
         ends_at=meeting.ends_at,
         version=meeting.version,
         status=session_status(meeting, has_marks),
+        session_kind=meeting.session_kind,
         faculty=list(faculty),
     )
 
 
-def recent_sessions(session, section_id, offset):
-    records = session.execute(
+def recent_sessions(session, section_id, offset, session_kind=None):
+    query = (
         select(
             TeachingSession,
             CurriculumCourse,
@@ -124,7 +130,13 @@ def recent_sessions(session, section_id, offset):
         )
         .join(Room, Room.id == TeachingSession.room_id)
         .where(Offering.section_id == section_id)
-        .order_by(TeachingSession.session_date.desc(), TeachingSession.starts_at.desc(), TeachingSession.id)
+    )
+    if session_kind:
+        query = query.where(TeachingSession.session_kind == session_kind)
+    records = session.execute(
+        query.order_by(
+            TeachingSession.session_date.desc(), TeachingSession.starts_at.desc(), TeachingSession.id
+        )
         .offset(offset)
         .limit(26)
     ).all()

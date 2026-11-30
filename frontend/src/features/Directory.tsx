@@ -19,6 +19,7 @@ function EditRegistry({ kind, row, close }: { kind: ChildKind; row: RegistryItem
   const spec = DIRECTORY_TYPES[kind];
   const [parent, setParent] = useState(row?.parent_id ?? '');
   const [parentSearch, setParentSearch] = useState('');
+  const [roomKind, setRoomKind] = useState(row?.room_kind ?? 'classroom');
   const dated = kind === 'academic-year' || kind === 'semester';
   const choices = useGroupQuery<RegistryPage>(
     `/directory/${spec.parent}${params({ limit: 100, status: 'active', q: parentSearch })}`,
@@ -36,6 +37,11 @@ function EditRegistry({ kind, row, close }: { kind: ChildKind; row: RegistryItem
       if (kind === 'course') {
         body.code = formText(values, 'code');
         body.credits = formText(values, 'credits');
+      }
+      if (kind === 'room') {
+        const capacity = formText(values, 'room_capacity');
+        body.room_kind = roomKind;
+        body.room_capacity = capacity ? Number(capacity) : null;
       }
       if (kind === 'institution') body.category = formText(values, 'category') || null;
       if (kind === 'institution' || kind === 'campus') body.city = formText(values, 'city') || null;
@@ -67,6 +73,13 @@ function EditRegistry({ kind, row, close }: { kind: ChildKind; row: RegistryItem
         slotProps={{ htmlInput: { maxLength: 30 } }} />
       <Field name="credits" label="Credits" type="number" defaultValue={row?.credits ?? ''} required
         slotProps={{ htmlInput: { min: 0, max: 9999.99, step: .01 } }} />
+    </>}
+    {kind === 'room' && <>
+      <SelectField label="Teaching space type" value={roomKind} required
+        options={[{ id: 'classroom', name: 'Classroom' }, { id: 'laboratory', name: 'Laboratory' }]}
+        onChange={(event) => setRoomKind(event.target.value === 'laboratory' ? 'laboratory' : 'classroom')} />
+      <Field label="Seat capacity" name="room_capacity" type="number" defaultValue={row?.room_capacity ?? ''}
+        required={roomKind === 'laboratory'} slotProps={{ htmlInput: { min: 1, max: 5000, step: 1 } }} />
     </>}
     {kind === 'institution' && <Field name="category" label="Institution type" defaultValue={row?.category ?? ''}
       slotProps={{ htmlInput: { maxLength: 60 } }} />}
@@ -146,11 +159,13 @@ function DirectoryRegistry({ kind, initialSearch, chooseKind }: {
                 Name {descending ? '↓' : '↑'}
               </Button>
             </th><th>{kind === 'institution' ? 'Location' : 'Parent organization'}</th>{kind === 'course' && <th>Credits</th>}{dated && <th>Date range</th>}
+              {kind === 'room' && <><th>Type</th><th>Seats</th></>}
               <th>Status</th>{canWrite && <th>Actions</th>}</tr></thead>
             <tbody>{data.items.map((row) => <tr key={row.id}>
               <td><strong>{row.name}</strong>{(row.category || row.code) && <small className="table-subtitle">{row.category || row.code}</small>}</td>
               <td>{(kind === 'institution' ? row.city : row.parent_name) || '—'}</td>
               {kind === 'course' && <td>{row.credits}</td>}
+              {kind === 'room' && <><td>{row.room_kind === 'laboratory' ? 'Laboratory' : 'Classroom'}</td><td>{row.room_capacity ?? '—'}</td></>}
               {dated && <td>{row.starts_on && row.ends_on ? `${formatDate(row.starts_on)} – ${formatDate(row.ends_on)}` : '—'}</td>}
               <td><StatusPill status={row.effective_active ? 'active' : 'suspended'} /></td>
               {canWrite && <td><Tooltip title={`Edit ${row.name}`}><IconButton aria-label={`Edit ${row.name}`} onClick={() => setEdit(row)}>

@@ -11,22 +11,28 @@ import type { Named, Page } from '../../services/types';
 import { SectionAcademicCalendar } from '../AcademicCalendars';
 import { AcademicPicker } from './AcademicPicker';
 import { Attendance } from './Attendance';
-import type { AcademicChoice, Offering, TeachingSession } from './model';
+import type { AcademicChoice, Offering, SessionKind, TeachingSession, TeachingSpace } from './model';
+
+const sessionTypes = [{ id: 'lecture', name: 'Lecture' }, { id: 'laboratory', name: 'Laboratory' }];
 
 function ScheduleForm({ section, meeting, close }: {
   section: AcademicChoice; meeting: TeachingSession | null; close: () => void;
 }) {
   const [roomSearch, setRoomSearch] = useState('');
-  const [room, setRoom] = useState<Named | null>(meeting ? { id: meeting.room_id, name: meeting.room_name } : null);
+  const [room, setRoom] = useState<TeachingSpace | null>(meeting ? {
+    id: meeting.room_id, name: meeting.room_name, room_kind: meeting.room_kind, room_capacity: meeting.room_capacity,
+  } : null);
+  const [kind, setKind] = useState<SessionKind>(meeting?.session_kind ?? 'lecture');
   const [offering, setOffering] = useState<Named | null>(null);
   const [offset, setOffset] = useState(0);
   const write = useGroupWrite();
-  const rooms = useGroupQuery<Named[]>(`/timetable/sections/${section.id}/rooms${params({ q: roomSearch })}`);
+  const rooms = useGroupQuery<TeachingSpace[]>(`/timetable/sections/${section.id}/rooms${params({ q: roomSearch, session_kind: kind })}`);
   const offerings = useGroupQuery<Page<Offering>>(`/teaching/sections/${section.id}/offerings?offset=${offset}`, !meeting);
   const title = meeting ? 'Reschedule session' : 'Schedule session';
   return <FormDialog title={title} submitLabel={title} close={close} submit={(values) => {
     const period = {
       room_id: room?.id ?? '',
+      session_kind: kind,
       session_date: formText(values, 'session_date'),
       starts_at: formText(values, 'starts_at'),
       ends_at: formText(values, 'ends_at'),
@@ -45,12 +51,17 @@ function ScheduleForm({ section, meeting, close }: {
         <Pagination offset={offset} hasMore={data.has_more} onChange={setOffset} />
       </>;
     }}</QueryView>}
+    <SelectField label="Session type" value={kind} options={sessionTypes} required onChange={(event) => {
+      setKind(event.target.value === 'laboratory' ? 'laboratory' : 'lecture'); setRoom(null); setRoomSearch('');
+    }} />
     <SearchField label="Find a room on this campus" value={roomSearch} onChange={setRoomSearch} />
     <QueryView query={rooms}>{(rows) => {
       const options = room && !rows.some(({ id }) => id === room.id) ? [room, ...rows] : rows;
-      return <SelectField label="Room" options={options} value={room?.id ?? ''} required
+      return <SelectField label="Room" options={options.map((space) => ({
+        id: space.id, name: space.room_capacity ? `${space.name} · ${space.room_capacity} seats` : space.name,
+      }))} value={room?.id ?? ''} required
         onChange={(event) => setRoom(options.find(({ id }) => id === event.target.value) ?? null)}
-        helperText={options.length ? undefined : 'Add an active room in the organization directory.'} />;
+        helperText={options.length ? undefined : kind === 'laboratory' ? 'Choose an active laboratory on this campus.' : 'Add an active room in the organization directory.'} />;
     }}</QueryView>
     <Field type="date" label="Session date" name="session_date" defaultValue={meeting?.session_date} required
       slotProps={{ inputLabel: { shrink: true } }} />
@@ -65,12 +76,13 @@ function SectionTimetable({ section }: { section: AcademicChoice }) {
   const canSchedule = useCan('academic.schedule') && section.active;
   const canReadAttendance = useCan('attendance.read');
   const [offset, setOffset] = useState(0);
+  const [sessionKind, setSessionKind] = useState('');
   const [editing, setEditing] = useState<TeachingSession | null | undefined>();
   const [cancelling, setCancelling] = useState<TeachingSession>();
   const [attendanceId, setAttendanceId] = useState('');
   const [showCalendar, setShowCalendar] = useState(false);
   const write = useGroupWrite();
-  const sessions = useGroupQuery<Page<TeachingSession>>(`/timetable/sections/${section.id}/sessions?offset=${offset}`);
+  const sessions = useGroupQuery<Page<TeachingSession>>(`/timetable/sections/${section.id}/sessions${params({ offset, session_kind: sessionKind })}`);
   return <>
     <div className="panel-heading">
       <div><h2>Teaching sessions</h2><p>Dates and times use the campus local clock.</p></div>
@@ -80,14 +92,17 @@ function SectionTimetable({ section }: { section: AcademicChoice }) {
       {canSchedule && <Button variant="contained" startIcon={<Add />} onClick={() => setEditing(null)}>Schedule session</Button>}
     </div>
     {showCalendar && <SectionAcademicCalendar sectionId={section.id} />}
+    <div className="filters"><SelectField label="Session type" placeholder="All session types" value={sessionKind}
+      options={sessionTypes} onChange={(event) => { setSessionKind(event.target.value); setAttendanceId(''); setOffset(0); }} /></div>
     <QueryView query={sessions}>{(data) => {
       const selected = data.items.find(({ id }) => id === attendanceId);
       return <>
         {data.items.length ? <div className="table-wrap"><table>
-          <thead><tr><th>Course</th><th>Date</th><th>Time</th><th>Room</th><th>Faculty</th><th>Status</th>
+          <thead><tr><th>Course</th><th>Type</th><th>Date</th><th>Time</th><th>Room</th><th>Faculty</th><th>Status</th>
             {(canSchedule || canReadAttendance) && <th>Actions</th>}</tr></thead>
           <tbody>{data.items.map((meeting) => <tr key={meeting.id}>
             <td><strong>{meeting.course_code}</strong><small className="table-subtitle">{meeting.course_name}</small></td>
+            <td>{meeting.session_kind === 'laboratory' ? 'Laboratory' : 'Lecture'}</td>
             <td>{formatDate(meeting.session_date)}</td><td>{meeting.starts_at.slice(0, 5)}–{meeting.ends_at.slice(0, 5)}</td>
             <td>{meeting.room_name}</td><td>{meeting.faculty.map((item) => item.name).join(', ') || 'Unassigned'}</td>
             <td><StatusPill status={meeting.status} /></td>

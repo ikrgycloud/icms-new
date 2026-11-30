@@ -1,5 +1,6 @@
 from sqlalchemy import or_
 
+from backend.app.core.database import lock_versioned
 from backend.app.directory.catalog import (
     CATALOG,
     authorize_path,
@@ -27,6 +28,12 @@ def path_member(path, model):
 
 def institution_id(path):
     return path_member(path, Institution).id
+
+
+def lock_institution(session, path):
+    institution = path_member(path, Institution)
+    lock_versioned(session, institution)
+    return institution
 
 
 def academic_choices(session, actor, group_id, kind, term, *, permission=Permission.ACADEMIC_READ):

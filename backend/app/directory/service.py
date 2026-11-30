@@ -12,6 +12,7 @@ from backend.app.directory.catalog import CATALOG, Kind, lookup, require_active
 from backend.app.directory.models import Campus, Institution
 from backend.app.teaching.models import Offering
 from backend.app.timetable.models import TeachingSession
+from backend.app.timetable.spaces import validate_room_change
 
 
 def to_item(path):
@@ -35,6 +36,8 @@ def to_item(path):
         "ends_on": getattr(node, "ends_on", None),
         "code": getattr(node, "code", None),
         "credits": getattr(node, "credits", None),
+        "room_kind": getattr(node, "room_kind", None),
+        "room_capacity": getattr(node, "room_capacity", None),
     }
 
 
@@ -95,6 +98,8 @@ def validates_fields(session, kind: Kind, group_id: str, parent, values: dict, *
             raise HTTPException(422, "A course code and credit value are required")
         if "code" in values:
             values["code"] = code.upper()
+    if kind == Kind.ROOM and (current is None or {"room_kind", "room_capacity"} & values.keys()):
+        validate_room_change(session, parent, values, current=current)
 
 
 def audit_values(values: dict) -> dict:

@@ -36,7 +36,7 @@ CATALOG = {
     Kind.GROUP: Registry(Group, None, None),
     Kind.INSTITUTION: Registry(Institution, Kind.GROUP, "group_id", ("category", "city")),
     Kind.CAMPUS: Registry(Campus, Kind.INSTITUTION, "institution_id", ("city",)),
-    Kind.ROOM: Registry(Room, Kind.CAMPUS, "campus_id"),
+    Kind.ROOM: Registry(Room, Kind.CAMPUS, "campus_id", ("room_kind", "room_capacity")),
     Kind.SCHOOL: Registry(School, Kind.CAMPUS, "campus_id"),
     Kind.DEPARTMENT: Registry(Department, Kind.CAMPUS, "campus_id", ("school_id",)),
     Kind.PROGRAM: Registry(Program, Kind.DEPARTMENT, "department_id"),

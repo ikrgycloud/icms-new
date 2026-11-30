@@ -20,6 +20,8 @@ export interface Session {
   access: Access[];
 }
 export interface Named { id: string; name: string }
+export type RoomKind = 'classroom' | 'laboratory';
+
 export interface RegistryItem extends Named {
   active: boolean;
   effective_active: boolean;
@@ -36,6 +38,8 @@ export interface RegistryItem extends Named {
   ends_on: string | null;
   code: string | null;
   credits: string | null;
+  room_kind: RoomKind | null;
+  room_capacity: number | null;
 }
 export interface RegistryPage { items: RegistryItem[]; total: number }
 export interface Page<T> { items: T[]; has_more: boolean }

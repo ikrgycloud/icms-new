@@ -1,4 +1,12 @@
-from sqlalchemy import Boolean, ForeignKey, ForeignKeyConstraint, String, UniqueConstraint, true
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    ForeignKey,
+    ForeignKeyConstraint,
+    String,
+    UniqueConstraint,
+    true,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.app.core.database import Base
@@ -68,3 +76,11 @@ class Room(RegistryRecord, Base):
     __table_args__ = (UniqueConstraint("campus_id", "name"),)
 
     campus_id: Mapped[str] = mapped_column(ForeignKey("campuses.id"), index=True)
+    room_kind: Mapped[str] = mapped_column(
+        String(12), CheckConstraint("room_kind IN ('classroom', 'laboratory')"), server_default="classroom"
+    )
+    room_capacity: Mapped[int | None] = mapped_column(
+        CheckConstraint(
+            "(room_capacity IS NOT NULL AND room_capacity BETWEEN 1 AND 5000) OR (room_capacity IS NULL AND room_kind = 'classroom')"
+        )
+    )
