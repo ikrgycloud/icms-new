@@ -595,10 +595,17 @@ test('published credits support academic history, rollover, graduation and alumn
   await dialog.getByRole('combobox', { name: 'Course needing a prerequisite' }).selectOption({ label: 'MA101 · Applied Mathematics' });
   await dialog.getByRole('combobox', { name: 'Prerequisite course' }).selectOption({ label: 'CS101 · Programming Foundations' });
   await dialog.getByRole('button', { name: 'Add prerequisite' }).click();
+  await dialog.getByRole('checkbox', { name: 'Required CS101 · Programming Foundations', exact: true }).uncheck();
+  await dialog.getByRole('checkbox', { name: 'Required MA101 · Applied Mathematics', exact: true }).uncheck();
+  await dialog.getByRole('button', { name: 'Add elective basket' }).click();
+  await dialog.getByLabel('Basket name').fill('Computing electives');
+  await dialog.getByRole('checkbox', { name: 'Include CS101 · Programming Foundations', exact: true }).check();
+  await dialog.getByRole('checkbox', { name: 'Include MA101 · Applied Mathematics', exact: true }).check();
   await dialog.getByRole('button', { name: 'Publish version' }).click();
   const revisedCurriculum = page.getByRole('row').filter({ hasText: 'Cedar curriculum with prerequisites' });
   await revisedCurriculum.locator('summary').click();
   await expect(revisedCurriculum.getByText('Requires CS101')).toBeVisible();
+  await expect(revisedCurriculum.getByText('Computing electives', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Offerings and registration' }).click();
   await expect(sectionOption).toHaveCount(1);
   await section.selectOption(await sectionOption.getAttribute('value') ?? '');
@@ -609,6 +616,7 @@ test('published credits support academic history, rollover, graduation and alumn
   await page.getByRole('row').filter({ hasText: 'MA101' }).getByRole('button', { name: 'Roster', exact: true }).click();
   await page.getByRole('button', { name: 'Register student' }).click();
   await expect(dialog.getByText('Published passes required in CS101.')).toBeVisible();
+  await expect(dialog.getByText('Computing electives · Maximum 1 per student in this section')).toBeVisible();
   await dialog.getByRole('combobox', { name: 'Student', exact: true }).selectOption({ label: 'CEDAR-26001 · Aanya Rao' });
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
@@ -697,11 +705,12 @@ test('published credits support academic history, rollover, graduation and alumn
 
   await page.getByRole('link', { name: 'Graduation', exact: true }).click();
   await page.getByRole('button', { name: 'Configure graduation policy' }).click();
-  await dialog.getByRole('combobox', { name: 'Curriculum version' }).selectOption({ label: 'Cedar assessment curriculum · Version 1' });
+  await dialog.getByRole('combobox', { name: 'Curriculum version' }).selectOption({ label: 'Cedar curriculum with prerequisites · Version 2' });
   await dialog.getByLabel('Qualification name').fill('Programming Foundations Diploma');
   await dialog.getByLabel('Minimum graduation credits').fill('4');
   await dialog.getByRole('button', { name: 'Save graduation policy' }).click();
   await expect(page.getByText('Eligible', { exact: true })).toBeVisible();
+  await expect(page.getByText('Computing electives · 1 of 1 published passes required', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Request graduation', exact: true }).click();
   await dialog.getByRole('button', { name: 'Send graduation for review' }).click();
   const graduationReview = page.getByRole('link', { name: 'Open graduation review' });

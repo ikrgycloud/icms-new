@@ -13,6 +13,7 @@ from backend.app.directory.models import Program
 from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor
 from backend.app.standing.state import REGISTERABLE, current_standing
+from backend.app.teaching.electives import baskets_for_curricula, full_elective_basket
 from backend.app.teaching.models import CurriculumCourse, Offering, Registration
 from backend.app.teaching.prerequisites import missing_prerequisites, rules_for_curricula
 from backend.app.teaching.schemas import (
@@ -32,7 +33,7 @@ from backend.app.teaching.service import (
     curricula_for,
     curriculum_view,
     offering_context,
-    offering_view,
+    offering_details,
     offerings_for,
     publish_curriculum,
     registered_count,
@@ -108,10 +109,16 @@ def publish(body: CurriculumInput, group_id: str, actor: CurrentActor, session: 
         "curriculum.published",
         version.id,
         institution_id=institution_id(path),
-        data={"version": version.version, "course_count": len(courses), "prerequisite_count": version.prerequisite_count},
+        data={
+            "version": version.version,
+            "course_count": len(courses),
+            "prerequisite_count": version.prerequisite_count,
+            "basket_count": version.basket_count,
+        },
     )
     rule_map = rules_for_curricula(session, [version.id])
-    result = curriculum_view(version, courses, rule_map.get(version.id, []))
+    baskets = baskets_for_curricula(session, [version.id])
+    result = curriculum_view(version, courses, rule_map.get(version.id, []), baskets.get(version.id, []))
     commit(session)
     return result
 
@@ -149,8 +156,7 @@ def offer(body: OfferingInput, group_id: str, actor: CurrentActor, session: Data
         institution_id=institution_id(path),
         data={"capacity": row.capacity},
     )
-    rule_map = rules_for_curricula(session, [row.curriculum_id])
-    result = offering_view(row, snapshot, 0, rule_map.get(row.curriculum_id, []))
+    result = offering_details(session, row, snapshot, 0)
     commit(session)
     return result
 
@@ -191,8 +197,7 @@ def update_offering(
         institution_id=institution_id(path),
         data={"capacity": row.capacity, "registration_open": row.registration_open},
     )
-    rule_map = rules_for_curricula(session, [row.curriculum_id])
-    result = offering_view(row, snapshot, count, rule_map.get(row.curriculum_id, []))
+    result = offering_details(session, row, snapshot, count)
     commit(session)
     return result
 
@@ -231,6 +236,7 @@ def eligible_students(
             Student.id.not_in(registered),
             current_standing().in_(REGISTERABLE),
             ~missing_prerequisites(offering, Student.id, group_id, inst_id).exists(),
+            ~full_elective_basket(offering, Student.id).exists(),
             or_(
                 Student.registration_number.icontains(q, autoescape=True),
                 Application.applicant_name.icontains(q, autoescape=True),

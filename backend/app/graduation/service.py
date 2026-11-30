@@ -9,12 +9,19 @@ from backend.app.core.database import iso_utc
 from backend.app.directory.catalog import Kind
 from backend.app.governance.models import Approval
 from backend.app.graduation.models import Graduation
-from backend.app.graduation.schemas import CreditEvidence, Eligibility, GraduationReview, GraduationView
+from backend.app.graduation.schemas import (
+    CreditEvidence,
+    ElectiveCompletion,
+    Eligibility,
+    GraduationReview,
+    GraduationView,
+)
 from backend.app.identity.permissions import Permission
 from backend.app.progression.placement import effective_section_id
 from backend.app.standing.service import active_request as active_standing_request
 from backend.app.standing.state import standing_version
 from backend.app.students.history import course_attempts
+from backend.app.teaching.electives import baskets_for_curricula
 from backend.app.teaching.models import CurriculumCourse
 from backend.app.teaching.scope import authorized_path, path_member
 
@@ -38,6 +45,18 @@ def curriculum_courses(session, curriculum_id):
         .where(CurriculumCourse.curriculum_id == curriculum_id)
         .order_by(CurriculumCourse.code, CurriculumCourse.course_id)
     ).all()
+
+
+def elective_completion(baskets, completed_course_ids):
+    return [
+        ElectiveCompletion(
+            id=basket.id,
+            name=basket.name,
+            minimum_passes=basket.minimum_passes,
+            published_passes=len(completed_course_ids.intersection(basket.course_ids)),
+        )
+        for basket in baskets
+    ]
 
 
 def graduation_eligibility(session, student, path, policy, *, as_of: date | None = None):
@@ -73,6 +92,8 @@ def graduation_eligibility(session, student, path, policy, *, as_of: date | None
     ]
     credits = sum((course.earned_credits for course in completed), start=Decimal("0.00"))
     missing = [item.code for item in curriculum if item.required and item.course_id not in best]
+    basket_map = baskets_for_curricula(session, [policy.curriculum_id])
+    electives = elective_completion(basket_map.get(policy.curriculum_id, []), set(best))
     reasons = []
     if current != "active":
         reasons.append(f"Academic standing is {current}")
@@ -82,6 +103,11 @@ def graduation_eligibility(session, student, path, policy, *, as_of: date | None
         reasons.append("Published credits are below the graduation minimum")
     if missing:
         reasons.append("Required curriculum courses remain incomplete")
+    reasons.extend(
+        f"{item.name} requires {item.minimum_passes} published passes"
+        for item in electives
+        if item.published_passes < item.minimum_passes
+    )
     return Eligibility(
         eligible=not reasons,
         standing=current,
@@ -89,6 +115,7 @@ def graduation_eligibility(session, student, path, policy, *, as_of: date | None
         missing_required_codes=missing,
         reasons=reasons,
         courses=completed,
+        elective_baskets=electives,
     )
 
 
@@ -121,7 +148,7 @@ def awaiting_graduation(session, student):
     return session.scalar(query.limit(1)) is not None
 
 
-def graduation_view(record, approval):
+def graduation_view(record, approval, baskets):
     return GraduationView(
         id=record.id,
         credential=record.credential,
@@ -131,6 +158,7 @@ def graduation_view(record, approval):
         minimum_credits=record.minimum_credits,
         policy_version=record.policy_version,
         courses=record.courses,
+        elective_baskets=elective_completion(baskets, {course["course_id"] for course in record.courses}),
         status="awarded" if record.awarded_at else approval.status,
         version=approval.version,
         submitted_at=iso_utc(approval.submitted_at),

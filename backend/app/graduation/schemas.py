@@ -31,6 +31,13 @@ class CreditEvidence(BaseModel):
     result_batch_id: str
 
 
+class ElectiveCompletion(BaseModel):
+    id: str
+    name: str
+    minimum_passes: int
+    published_passes: int
+
+
 class Eligibility(BaseModel):
     eligible: bool
     standing: str
@@ -38,6 +45,7 @@ class Eligibility(BaseModel):
     missing_required_codes: list[str]
     reasons: list[str]
     courses: list[CreditEvidence]
+    elective_baskets: list[ElectiveCompletion] = Field(default_factory=list)
 
 
 class GraduationInput(Input):
@@ -54,6 +62,7 @@ class GraduationView(BaseModel):
     minimum_credits: Decimal
     policy_version: int
     courses: list[CreditEvidence]
+    elective_baskets: list[ElectiveCompletion] = Field(default_factory=list)
     status: str
     version: int
     submitted_at: str

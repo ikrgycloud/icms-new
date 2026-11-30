@@ -16,11 +16,19 @@ class CourseSelection(Input):
     prerequisite_course_ids: list[RecordId] = Field(default_factory=list, max_length=199)
 
 
+class ElectiveBasketInput(Input):
+    name: str = Field(min_length=1, max_length=100)
+    minimum_passes: int = Field(ge=1, le=200)
+    maximum_per_section: int = Field(ge=1, le=200)
+    course_ids: list[RecordId] = Field(min_length=2, max_length=200)
+
+
 class CurriculumInput(Input):
     regulation_id: RecordId
     title: str = Field(min_length=1, max_length=160)
     expected_version: int = Field(ge=0)
     courses: list[CourseSelection] = Field(min_length=1, max_length=200)
+    elective_baskets: list[ElectiveBasketInput] = Field(default_factory=list, max_length=100)
 
 
 class OfferingInput(Input):
@@ -57,6 +65,19 @@ class PrerequisiteView(BaseModel):
     prerequisite_name: str
 
 
+class ElectiveBasketSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    minimum_passes: int
+    maximum_per_section: int
+
+
+class ElectiveBasketView(ElectiveBasketSummary):
+    course_ids: list[str] = Field(default_factory=list)
+
+
 class CurriculumView(BaseModel):
     id: str
     regulation_id: str
@@ -65,6 +86,7 @@ class CurriculumView(BaseModel):
     published_at: str
     courses: list[CourseView]
     prerequisites: list[PrerequisiteView] = Field(default_factory=list)
+    elective_baskets: list[ElectiveBasketView] = Field(default_factory=list)
 
 
 class OfferingView(BaseModel):
@@ -76,6 +98,7 @@ class OfferingView(BaseModel):
     registered_count: int
     registration_open: bool
     prerequisites: list[PrerequisiteView] = Field(default_factory=list)
+    elective_basket: ElectiveBasketSummary | None = None
     version: int
 
 

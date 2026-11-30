@@ -8,16 +8,24 @@ import type { Named, Page } from '../../services/types';
 
 type Policy = { version: number; curriculum_id: string; credential: string; minimum_credits: string };
 type Evidence = { course_id: string; code: string; name: string; earned_credits: string };
-type Eligibility = { eligible: boolean; standing: string; earned_credits: string; missing_required_codes: string[]; reasons: string[] };
+type ElectiveCompletion = Named & { minimum_passes: number; published_passes: number };
+type Eligibility = { eligible: boolean; standing: string; earned_credits: string; missing_required_codes: string[]; reasons: string[]; elective_baskets: ElectiveCompletion[] };
 type Award = {
   id: string; credential: string; award_date: string; earned_credits: string; minimum_credits: string;
   policy_version: number; courses: Evidence[]; status: string; version: number; submitted_at: string; awarded_at: string | null;
+  elective_baskets: ElectiveCompletion[];
 };
 type GraduationRecord = Page<Award> & {
   name: string; registration_number: string; regulation: Named | null; policy: Policy | null;
   eligibility: Eligibility | null; active_request: boolean;
 };
 type Dialog = { kind: 'policy'; policy: Policy | null } | { kind: 'submit'; version: number } | { kind: 'award'; award: Award };
+
+function ElectiveEvidence({ baskets }: { baskets: ElectiveCompletion[] }) {
+  return baskets.length > 0 && <ul className="history-list">
+    {baskets.map((basket) => <li key={basket.id}>{basket.name} · {basket.published_passes} of {basket.minimum_passes} published passes required</li>)}
+  </ul>;
+}
 
 export function Graduation() {
   const { studentId } = useParams();
@@ -56,6 +64,7 @@ export function Graduation() {
           <dt>Earned credits</dt><dd>{student.eligibility.earned_credits}</dd>
           <dt>Required courses outstanding</dt><dd>{student.eligibility.missing_required_codes.join(', ') || 'None'}</dd>
         </dl>
+        <ElectiveEvidence baskets={student.eligibility.elective_baskets} />
         {student.eligibility.standing !== 'graduated' && <>
           <p><StatusPill status={student.eligibility.eligible ? 'eligible' : 'held'} /></p>
           {student.eligibility.reasons.length > 0 && <ul className="history-list">{student.eligibility.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>}
@@ -78,6 +87,7 @@ export function Graduation() {
             <summary>Course evidence</summary>
             <p>Policy version {award.policy_version} · {award.minimum_credits} credits required</p>
             <ul>{award.courses.map((course) => <li key={course.course_id}>{course.code} · {course.name} · {course.earned_credits} credits</li>)}</ul>
+            <ElectiveEvidence baskets={award.elective_baskets} />
           </details></td>
           {(canReadApprovals || canAward) && <td>
             {canReadApprovals && <Button component={Link} to={`/approvals/${award.id}`} size="small">Open graduation review</Button>}

@@ -31,6 +31,7 @@ from backend.app.identity.policy import CurrentActor, institution_scope
 from backend.app.progression.schemas import DecisionVersion
 from backend.app.standing.service import active_request as active_standing_request
 from backend.app.standing.state import standing_version
+from backend.app.teaching.electives import baskets_for_curricula
 from backend.app.teaching.models import Curriculum
 from backend.app.teaching.schemas import RecordId
 from backend.app.teaching.scope import path_member
@@ -58,6 +59,8 @@ def show_graduation(
     records = session.execute(
         requests_for(student).order_by(Approval.submitted_at.desc(), Graduation.id).offset(offset).limit(26)
     ).all()
+    versions = {row[0].curriculum_id for row in records[:25]}
+    baskets = baskets_for_curricula(session, versions) if versions else {}
     return StudentGraduation(
         name=application.applicant_name,
         registration_number=student.registration_number,
@@ -67,7 +70,7 @@ def show_graduation(
         if applied_policy
         else None,
         active_request=awaiting_graduation(session, student),
-        items=[graduation_view(*row) for row in records[:25]],
+        items=[graduation_view(*row, baskets.get(row[0].curriculum_id, [])) for row in records[:25]],
         has_more=len(records) > 25,
     )
 
@@ -185,7 +188,8 @@ def request_graduation(
         institution_id=student.institution_id,
         data={"approval_id": approval.id, "policy_version": policy.version},
     )
-    result = graduation_view(record, approval)
+    baskets = baskets_for_curricula(session, [record.curriculum_id])
+    result = graduation_view(record, approval, baskets.get(record.curriculum_id, []))
     commit(session)
     return result
 
@@ -224,6 +228,7 @@ def award_graduation(
             institution_id=student.institution_id,
             data={"approval_id": approval.id},
         )
-    result = graduation_view(record, approval)
+    baskets = baskets_for_curricula(session, [record.curriculum_id])
+    result = graduation_view(record, approval, baskets.get(record.curriculum_id, []))
     commit(session)
     return result

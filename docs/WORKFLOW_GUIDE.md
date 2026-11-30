@@ -46,6 +46,10 @@ Use the `course-completion` template to review a weighted batch. The preview cap
 
 Publish prerequisite rules with the curriculum version. An offering uses the rules on its selected version throughout its lifetime. The registrar can register a student once a passing course result for each prerequisite has been published for that student in the same group and institution. The official result can come from an earlier attempt or from a completed offering in the current term. Assessment results alone do not satisfy the rule.
 
+## Elective selection
+
+An academic planner publishes named baskets with elective courses, a maximum active choice count per section and a minimum published pass count for graduation. The registrar uses the section offerings under that curriculum version. A withdrawal releases one active choice. At graduation, the policy counts distinct passed courses in each basket using the published results for the placed term and earlier terms.
+
 ## Academic rollover and reversal
 
 Use the `academic-rollover` template to review a frozen eligibility snapshot and any exception reasons. The approved snapshot governs the batch. Application compares each selected student's current placement with the approved source, moves the selected students in one transaction, and records the original and destination sections.
@@ -60,6 +64,6 @@ Detained students can register for additional courses and are held during rollov
 
 ## Graduation
 
-Configure the graduation policy for a regulation with one published curriculum, a qualification and a minimum earned-credit total. The application counts passing published results in the curriculum through the student's placed term and applies the highest earned credit once per course. Every required course must have a passing outcome and the student must be active with their standing reviews settled.
+Configure the graduation policy for a regulation with one published curriculum, a qualification and a minimum earned-credit total. The application counts passing published results in the curriculum through the student's placed term and applies the highest earned credit once per course. Every required course must have a passing outcome, every elective basket must meet its pass minimum and the student must be active with their standing reviews settled.
 
 Submit the current criteria and award date under the `graduation` template. The request retains the policy version and the published result references. After an independent reviewer approves it, a registrar awards it if the student's placement and standing still allow it. Graduation preserves academic history and prevents further registrations and placement movements.

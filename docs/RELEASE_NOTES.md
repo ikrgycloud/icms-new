@@ -1,5 +1,10 @@
 # Release notes
 
+## Elective baskets
+
+- Publish named elective options with an active choice limit per section and a minimum of published passes for graduation.
+- Apply choice limits in the registrar's picker and registration writes. Graduation review includes the official passes for each basket.
+
 ## Curriculum prerequisites
 
 - Publish prerequisite rules with a curriculum version and inspect the rules on its course offerings.

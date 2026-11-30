@@ -34,6 +34,7 @@ class Curriculum(Base):
     prerequisite_count: Mapped[int] = mapped_column(
         CheckConstraint("prerequisite_count BETWEEN 0 AND 19900"), server_default="0"
     )
+    basket_count: Mapped[int] = mapped_column(CheckConstraint("basket_count BETWEEN 0 AND 100"), server_default="0")
     published_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 

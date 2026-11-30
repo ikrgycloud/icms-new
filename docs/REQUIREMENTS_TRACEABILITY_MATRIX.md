@@ -104,7 +104,7 @@ The IDs below track the individual functional requirements in the 38 modules of 
 | M06.06 | Courses and subjects | Verified | Scoped, searchable course catalog with program-unique codes and status. |
 | M06.07 | Credits | Verified | Fixed-precision course credit configuration. Earned credit and progression are tracked in Module 7. |
 | M06.08 | Curriculum | Verified | Publish successive curriculum snapshots with course codes, labels, credits and requirements. Offerings retain the selected version. API and browser checks. |
-| M06.09 | Electives | Partial | Curriculum publishers classify courses as required or elective. Choice groups, selection policies and student requests remain open. |
+| M06.09 | Electives | Partial | Revision `0022` publishes immutable baskets, limits active selections in each section and records minimum completed passes in graduation review. Registrar lookup, concurrent registration and PostgreSQL RLS verified. Student-initiated selection and request windows remain open. |
 | M06.10 | Prerequisites | Verified | Curriculum revision `0021` publishes an acyclic prerequisite graph. The registrar picker, registration API and database guards require published passing course results in the same institution. Version isolation, PostgreSQL RLS and Chromium verified. |
 | M06.11 | Course equivalency | Pending | — |
 | M06.12 | Course offerings | Verified | Section offerings use an eligible curriculum course and have a versioned capacity and open or closed registration state. API and browser checks. |

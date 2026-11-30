@@ -51,6 +51,7 @@ function RegisterStudent({ offering, close }: { offering: Offering; close: () =>
     return write(`/teaching/offerings/${offering.id}/registrations/${selected}`, 'PUT', { registered: true });
   }}>
     {offering.prerequisites.length > 0 && <p>Published passes required in {offering.prerequisites.map((rule) => rule.prerequisite_code).join(', ')}.</p>}
+    {offering.elective_basket && <p>{offering.elective_basket.name} · Maximum {offering.elective_basket.maximum_per_section} per student in this section</p>}
     <SearchField label="Find student by name or registration number" value={q} onChange={(value) => { setQ(value); setSelected(''); }} />
     <QueryView query={choices}>{(rows) => <SelectField label="Student" value={selected} required
       options={rows.map((row) => ({ id: row.id, name: `${row.registration_number} · ${row.name}` }))}
@@ -110,7 +111,8 @@ function SectionOfferings({ section }: { section: AcademicChoice }) {
         {data.items.length ? <div className="table-wrap"><table>
           <thead><tr><th>Course</th><th>Credits</th><th>Seats filled</th><th>Registration</th>{hasActions && <th>Actions</th>}</tr></thead>
           <tbody>{data.items.map((item) => <tr key={item.id}>
-            <td><strong>{item.course.code}</strong><small className="table-subtitle">{item.course.name}</small></td>
+            <td><strong>{item.course.code}</strong><small className="table-subtitle">{item.course.name}</small>
+              {item.elective_basket && <small className="table-subtitle">{item.elective_basket.name}</small>}</td>
             <td>{item.course.credits}</td><td>{item.registered_count} / {item.capacity}</td>
             <td><StatusPill status={item.registration_open ? 'open' : 'closed'} /></td>
             {hasActions && <td>{canRegister && <Button size="small" onClick={() => setDetail({ id: item.id, view: 'roster' })}>Roster</Button>}

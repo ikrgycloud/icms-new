@@ -7,6 +7,7 @@ import { params } from '../../services/api';
 import type { Page } from '../../services/types';
 import type { AcademicChoice, CatalogCourse, Curriculum, Prerequisite } from './model';
 import { AcademicPicker } from './AcademicPicker';
+import { ElectiveBasketEditor, type BasketDraft } from './ElectiveBasketEditor';
 
 type Selection = { label: string; required: boolean; prerequisiteIds: string[] };
 
@@ -28,12 +29,20 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
       prerequisiteIds: (rules.get(course.course_id) ?? []).map((rule) => rule.prerequisite_course_id),
     }]) ?? []);
   });
+  const [baskets, setBaskets] = useState<BasketDraft[]>(() => (latest?.elective_baskets ?? []).map((basket) => ({
+    ...basket,
+    minimum_passes: String(basket.minimum_passes), maximum_per_section: String(basket.maximum_per_section),
+  })));
   const [offset, setOffset] = useState(0);
   const [q, setQ] = useState('');
   const [subject, setSubject] = useState('');
   const [prerequisite, setPrerequisite] = useState('');
   const write = useGroupWrite();
   const courses = useGroupQuery<Page<CatalogCourse>>(`/teaching/catalog${params({ regulation_id: regulation.id, q, offset })}`);
+
+  function detachFromBasket(id: string) {
+    setBaskets((current) => current.map((item) => ({ ...item, course_ids: item.course_ids.filter((course) => course !== id) })));
+  }
 
   function removeCourse(id: string) {
     setSelected((current) => {
@@ -44,6 +53,7 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
       }
       return next;
     });
+    detachFromBasket(id);
     if (subject === id) setSubject('');
     if (prerequisite === id || subject === id) setPrerequisite('');
   }
@@ -67,6 +77,7 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
   }
 
   const selectedOptions = Array.from(selected, ([id, item]) => ({ id, name: item.label }));
+  const electiveOptions = selectedOptions.filter(({ id }) => !selected.get(id)?.required);
 
   return <FormDialog title="Publish curriculum" submitLabel="Publish version" close={close} submit={(values) => {
     if (!selected.size) return Promise.reject(new Error('Select at least one course.'));
@@ -74,6 +85,9 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
       regulation_id: regulation.id, title: formText(values, 'title'), expected_version: latest?.version ?? 0,
       courses: Array.from(selected, ([course_id, item]) => ({
         course_id, required: item.required, prerequisite_course_ids: item.prerequisiteIds,
+      })),
+      elective_baskets: baskets.map(({ name, minimum_passes, maximum_per_section, course_ids }) => ({
+        name, minimum_passes: Number(minimum_passes), maximum_per_section: Number(maximum_per_section), course_ids,
       })),
     });
   }}>
@@ -102,7 +116,10 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
         </div>
         <FormControlLabel label="Required" control={<Checkbox size="small" checked={item.required}
           slotProps={{ input: { 'aria-label': `Required ${item.label}` } }}
-          onChange={(_, required) => setSelected((current) => new Map(current).set(id, { ...item, required }))} />} />
+          onChange={(_, required) => {
+            setSelected((current) => new Map(current).set(id, { ...item, required }));
+            if (required) detachFromBasket(id);
+          }} />} />
         <Button size="small" aria-label={`Remove ${item.label}`} onClick={() => removeCourse(id)}>Remove</Button>
       </div>)}
     </fieldset>}
@@ -115,6 +132,7 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
         onChange={(event) => setPrerequisite(event.target.value)} />
       <Button size="small" disabled={!subject || !prerequisite} onClick={() => editPrerequisite(subject, prerequisite, true)}>Add prerequisite</Button>
     </fieldset>}
+    {(electiveOptions.length >= 2 || baskets.length > 0) && <ElectiveBasketEditor baskets={baskets} electives={electiveOptions} save={setBaskets} />}
   </FormDialog>;
 }
 
@@ -142,7 +160,13 @@ function RegulationCurricula({ regulation }: { regulation: AcademicChoice }) {
                 {course.code} · {course.name} · {course.credits} credits · {course.required ? 'Required' : 'Elective'}
                 {rules.has(course.course_id) && <small className="table-subtitle">Requires {rules.get(course.course_id)?.map((rule) => rule.prerequisite_code).join(', ')}</small>}
               </li>)}
-            </ul></details></td>
+            </ul>
+              {row.elective_baskets.map((basket) => <div key={basket.id} className="teaching-course-list">
+                <strong>{basket.name}</strong>
+                <p>{basket.minimum_passes} passes for graduation · {basket.maximum_per_section} choices per section</p>
+                <p>{row.courses.filter((course) => basket.course_ids.includes(course.course_id)).map((course) => course.code).join(', ')}</p>
+              </div>)}
+            </details></td>
           </tr>})}</tbody>
         </table>
       </div> : <Empty title="No curricula have been published" />}
