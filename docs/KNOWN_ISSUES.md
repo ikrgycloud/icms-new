@@ -3,7 +3,7 @@
 | Area | Current limit |
 | --- | --- |
 | Organization | Shared services, subscriptions, branding and retention remain pending. Legacy audit history predates ledger verification. |
-| Academics | Reviewed rollover and academic graduation use published course credits. Backlog re-registration, course equivalency, student-initiated elective selection, financial clearance, carry-forward and formal certificate issuance remain open. |
+| Academics | Reviewed rollover and academic graduation use published course credits. Backlog re-registration, cross-institution credit awards, student-initiated elective selection, financial clearance, carry-forward and formal certificate issuance remain open. |
 | Examinations | Internal assessments and weighted course result batches are implemented. Exam series, external and practical exams, hall tickets, GPA, moderation, revaluation and transcripts remain open. |
 | Timetable and attendance | Course offering reports show attendance shortages using a configured rule. Exam eligibility, notifications, recurring timetables, faculty allocations and daily attendance remain pending. |
 | Identity | The default catalog, institution identity-provider acceptance, delegated admin reviews, password reset and external session revocation remain pending. |

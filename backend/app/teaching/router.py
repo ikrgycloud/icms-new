@@ -14,6 +14,7 @@ from backend.app.identity.permissions import Permission
 from backend.app.identity.policy import CurrentActor
 from backend.app.standing.state import REGISTERABLE, current_standing
 from backend.app.teaching.electives import baskets_for_curricula, full_elective_basket
+from backend.app.teaching.equivalencies import equivalencies_for_curricula, equivalency_catalog
 from backend.app.teaching.models import CurriculumCourse, Offering, Registration
 from backend.app.teaching.prerequisites import missing_prerequisites, rules_for_curricula
 from backend.app.teaching.schemas import (
@@ -96,12 +97,46 @@ def curricula(
     return curricula_for(session, regulation_id, offset)
 
 
+@router.get("/equivalency-catalog")
+def prior_courses(
+    group_id: str,
+    regulation_id: RecordId,
+    actor: CurrentActor,
+    session: Database,
+    q: Search = "",
+    offset: Offset = 0,
+):
+    path = authorized_path(session, actor, group_id, Kind.REGULATION, regulation_id, Permission.ACADEMIC_PLAN)
+    matches = equivalency_catalog(path, actor.access).where(
+        or_(
+            Course.code.icontains(q, autoescape=True),
+            Course.name.icontains(q, autoescape=True),
+            Program.name.icontains(q, autoescape=True),
+        )
+    )
+    rows = session.execute(matches.order_by(Course.code, Course.id).offset(offset).limit(26)).all()
+    return {
+        "items": [
+            {
+                "id": course.id,
+                "code": course.code,
+                "name": course.name,
+                "credits": str(course.credits),
+                "program": program.name,
+                "active": course.active,
+            }
+            for course, program, *_ in rows[:25]
+        ],
+        "has_more": len(rows) > 25,
+    }
+
+
 @router.post("/curricula", status_code=201, response_model=CurriculumView)
 def publish(body: CurriculumInput, group_id: str, actor: CurrentActor, session: Database, request: Request):
     path = authorized_path(
         session, actor, group_id, Kind.REGULATION, body.regulation_id, Permission.ACADEMIC_PLAN, active=True
     )
-    version, courses = publish_curriculum(session, path, body, actor.user.id)
+    version, courses = publish_curriculum(session, path, body, actor)
     actor.record(
         session,
         request,
@@ -114,11 +149,15 @@ def publish(body: CurriculumInput, group_id: str, actor: CurrentActor, session: 
             "course_count": len(courses),
             "prerequisite_count": version.prerequisite_count,
             "basket_count": version.basket_count,
+            "equivalency_count": version.equivalency_count,
         },
     )
     rule_map = rules_for_curricula(session, [version.id])
     baskets = baskets_for_curricula(session, [version.id])
-    result = curriculum_view(version, courses, rule_map.get(version.id, []), baskets.get(version.id, []))
+    rules = equivalencies_for_curricula(session, [version.id])
+    result = curriculum_view(
+        version, courses, rule_map.get(version.id, []), baskets.get(version.id, []), rules.get(version.id, [])
+    )
     commit(session)
     return result
 

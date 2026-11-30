@@ -11,6 +11,10 @@ export interface Prerequisite {
 }
 export type ElectiveBasketSummary = Named & { minimum_passes: number; maximum_per_section: number };
 export type ElectiveBasket = ElectiveBasketSummary & { course_ids: string[] };
+export type EquivalencyCourse = CatalogCourse & { program: string; active: boolean };
+export type Equivalency = {
+  source_course_id: string; target_course_id: string; source_code: string; source_name: string; source_program: string;
+};
 export interface Curriculum {
   id: string;
   regulation_id: string;
@@ -20,6 +24,7 @@ export interface Curriculum {
   courses: CurriculumCourse[];
   prerequisites: Prerequisite[];
   elective_baskets: ElectiveBasket[];
+  equivalencies: Equivalency[];
 }
 export interface Offering {
   id: string;
@@ -32,6 +37,7 @@ export interface Offering {
   version: number;
   prerequisites: Prerequisite[];
   elective_basket: ElectiveBasketSummary | null;
+  equivalencies: Equivalency[];
 }
 export type StudentChoice = Named & { registration_number: string };
 export type Registration = StudentChoice & { registered_at: string; withdrawn_at: string | null };

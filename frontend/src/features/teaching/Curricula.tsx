@@ -5,9 +5,10 @@ import { useCan, useGroupQuery, useGroupWrite } from '../../app/workspace';
 import { Empty, Field, FormDialog, Pagination, QueryView, SearchField, SelectField, formText, formatDate } from '../../components/ui';
 import { params } from '../../services/api';
 import type { Page } from '../../services/types';
-import type { AcademicChoice, CatalogCourse, Curriculum, Prerequisite } from './model';
+import type { AcademicChoice, CatalogCourse, Curriculum, Equivalency, Prerequisite } from './model';
 import { AcademicPicker } from './AcademicPicker';
 import { ElectiveBasketEditor, type BasketDraft } from './ElectiveBasketEditor';
+import { EquivalencyEditor } from './EquivalencyEditor';
 
 type Selection = { label: string; required: boolean; prerequisiteIds: string[] };
 
@@ -33,6 +34,7 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
     ...basket,
     minimum_passes: String(basket.minimum_passes), maximum_per_section: String(basket.maximum_per_section),
   })));
+  const [equivalencies, setEquivalencies] = useState<Equivalency[]>(latest?.equivalencies ?? []);
   const [offset, setOffset] = useState(0);
   const [q, setQ] = useState('');
   const [subject, setSubject] = useState('');
@@ -54,15 +56,19 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
       return next;
     });
     detachFromBasket(id);
+    setEquivalencies((current) => current.filter((rule) => rule.target_course_id !== id));
     if (subject === id) setSubject('');
     if (prerequisite === id || subject === id) setPrerequisite('');
   }
 
   function toggle(course: CatalogCourse) {
     if (selected.has(course.id)) removeCourse(course.id);
-    else setSelected((current) => new Map(current).set(course.id, {
-      label: `${course.code} · ${course.name}`, required: true, prerequisiteIds: [],
-    }));
+    else {
+      setSelected((current) => new Map(current).set(course.id, {
+        label: `${course.code} · ${course.name}`, required: true, prerequisiteIds: [],
+      }));
+      setEquivalencies((current) => current.filter((rule) => rule.source_course_id !== course.id));
+    }
   }
 
   function editPrerequisite(course: string, required: string, add: boolean) {
@@ -89,6 +95,7 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
       elective_baskets: baskets.map(({ name, minimum_passes, maximum_per_section, course_ids }) => ({
         name, minimum_passes: Number(minimum_passes), maximum_per_section: Number(maximum_per_section), course_ids,
       })),
+      equivalencies: equivalencies.map(({ source_course_id, target_course_id }) => ({ source_course_id, target_course_id })),
     });
   }}>
     <Field label="Curriculum title" name="title" defaultValue={latest?.title ?? ''} required slotProps={{ htmlInput: { maxLength: 160 } }} />
@@ -133,6 +140,8 @@ function PublishCurriculum({ regulation, latest, close }: { regulation: Academic
       <Button size="small" disabled={!subject || !prerequisite} onClick={() => editPrerequisite(subject, prerequisite, true)}>Add prerequisite</Button>
     </fieldset>}
     {(electiveOptions.length >= 2 || baskets.length > 0) && <ElectiveBasketEditor baskets={baskets} electives={electiveOptions} save={setBaskets} />}
+    {selected.size > 0 && <EquivalencyEditor regulation={regulation} courses={selectedOptions}
+      rules={equivalencies} save={setEquivalencies} />}
   </FormDialog>;
 }
 
@@ -159,6 +168,8 @@ function RegulationCurricula({ regulation }: { regulation: AcademicChoice }) {
               {row.courses.map((course) => <li key={course.course_id}>
                 {course.code} · {course.name} · {course.credits} credits · {course.required ? 'Required' : 'Elective'}
                 {rules.has(course.course_id) && <small className="table-subtitle">Requires {rules.get(course.course_id)?.map((rule) => rule.prerequisite_code).join(', ')}</small>}
+                {row.equivalencies.filter((rule) => rule.target_course_id === course.course_id).map((rule) =>
+                  <small key={rule.source_course_id} className="table-subtitle">Equivalent course {rule.source_code} · {rule.source_name} · {rule.source_program}</small>)}
               </li>)}
             </ul>
               {row.elective_baskets.map((basket) => <div key={basket.id} className="teaching-course-list">

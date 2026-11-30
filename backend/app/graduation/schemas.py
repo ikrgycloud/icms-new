@@ -29,6 +29,8 @@ class CreditEvidence(BaseModel):
     name: str
     earned_credits: Decimal
     result_batch_id: str
+    equivalent_course_id: str | None = None
+    equivalent_course_code: str | None = None
 
 
 class ElectiveCompletion(BaseModel):

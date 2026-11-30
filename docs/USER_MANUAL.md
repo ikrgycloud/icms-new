@@ -21,6 +21,7 @@ Use **Academic structure** to manage program regulations, academic years, semest
 
 1. Select an academic regulation in **Curricula**. Choose active courses from its program and mark each as required or elective. To require prior coursework, select the course and its prerequisite, then choose **Add prerequisite**. Publish the version to make the rules available for new offerings.
    To group electives before publishing, choose **Add elective basket**, name it and select its courses. Set a maximum for active choices per section and the minimum number of published passes for graduation.
+   To accept a historical course, choose **Choose an equivalent course**, pick the course currently in the curriculum and select a prior course from the institution. Publish the version to apply the rule on new offerings and selected graduation policies.
 2. Open **Offerings and registration** and select the section. Choose a curriculum version and course, set capacity and create the offering.
 3. Open **Roster** to register or withdraw students. The list uses current placement, academic standing, published prerequisite passes and the elective choice limit. The offering's **Manage** action changes capacity and opens or closes registration.
 

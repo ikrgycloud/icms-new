@@ -16,6 +16,7 @@ from backend.app.teaching.electives import (
     save_baskets,
     validate_baskets,
 )
+from backend.app.teaching.equivalencies import equivalencies_for_curricula, equivalencies_to_publish
 from backend.app.teaching.models import Curriculum, CurriculumCourse, Offering, Registration
 from backend.app.teaching.prerequisites import (
     CurriculumPrerequisite,
@@ -27,7 +28,7 @@ from backend.app.teaching.schemas import CurriculumView, OfferingView, Registrat
 from backend.app.teaching.scope import authorized_path, path_member
 
 
-def curriculum_view(curriculum, courses, prerequisites, baskets):
+def curriculum_view(curriculum, courses, prerequisites, baskets, equivalencies):
     return CurriculumView(
         id=curriculum.id,
         regulation_id=curriculum.regulation_id,
@@ -37,6 +38,7 @@ def curriculum_view(curriculum, courses, prerequisites, baskets):
         courses=courses,
         prerequisites=prerequisites,
         elective_baskets=baskets,
+        equivalencies=equivalencies,
     )
 
 
@@ -52,6 +54,7 @@ def curricula_for(session, regulation_id, offset=0):
     entries = {item.id: [] for item in revisions}
     rules = rules_for_curricula(session, entries) if entries else {}
     baskets = baskets_for_curricula(session, entries) if entries else {}
+    equivalencies = equivalencies_for_curricula(session, entries) if entries else {}
     if entries:
         for course in session.scalars(
             select(CurriculumCourse)
@@ -61,14 +64,20 @@ def curricula_for(session, regulation_id, offset=0):
             entries[course.curriculum_id].append(course)
     return {
         "items": [
-            curriculum_view(item, entries[item.id], rules.get(item.id, []), baskets.get(item.id, []))
+            curriculum_view(
+                item,
+                entries[item.id],
+                rules.get(item.id, []),
+                baskets.get(item.id, []),
+                equivalencies.get(item.id, []),
+            )
             for item in revisions
         ],
         "has_more": len(rows) > len(revisions),
     }
 
 
-def publish_curriculum(session, path, body, user_id):
+def publish_curriculum(session, path, body, actor):
     regulation = path[0]
     lock_versioned(session, regulation)
     require_active(path)
@@ -100,7 +109,13 @@ def publish_curriculum(session, path, body, user_id):
         course_count=len(courses),
         prerequisite_count=len(edges),
         basket_count=len(body.elective_baskets),
-        published_by=user_id,
+        equivalency_count=len(body.equivalencies),
+        published_by=actor.user.id,
+    )
+    equivalents = (
+        equivalencies_to_publish(session, path, actor.access, curriculum.id, selected, body.equivalencies)
+        if body.equivalencies
+        else []
     )
     session.add(curriculum)
     session.flush()
@@ -116,14 +131,20 @@ def publish_curriculum(session, path, body, user_id):
         for course in courses
     ]
     session.add_all(snapshots)
-    if edges:
+    if edges or equivalents:
         session.flush()
-        session.add_all([
-            CurriculumPrerequisite(curriculum_id=curriculum.id, course_id=course, prerequisite_course_id=required)
-            for course, required in edges
-        ])
+    if edges:
+        session.add_all(
+            [
+                CurriculumPrerequisite(
+                    curriculum_id=curriculum.id, course_id=course, prerequisite_course_id=required
+                )
+                for course, required in edges
+            ]
+        )
     if body.elective_baskets:
         save_baskets(session, curriculum.id, body.elective_baskets)
+    session.add_all(equivalents)
     return curriculum, snapshots
 
 
@@ -171,7 +192,9 @@ def registered_count(offering_id):
     )
 
 
-def offering_view(row, snapshot, count, rules, baskets):
+def offering_view(row, snapshot, count, rules, baskets, equivalencies):
+    prerequisites = [rule for rule in rules if rule["course_id"] == row.course_id]
+    required = {rule["prerequisite_course_id"] for rule in prerequisites}
     return OfferingView(
         id=row.id,
         section_id=row.section_id,
@@ -181,15 +204,24 @@ def offering_view(row, snapshot, count, rules, baskets):
         capacity=row.capacity,
         registered_count=count,
         registration_open=row.registration_open,
-        prerequisites=[rule for rule in rules if rule["course_id"] == row.course_id],
+        prerequisites=prerequisites,
         elective_basket=basket_for_offering(baskets, row),
+        equivalencies=[rule for rule in equivalencies if rule.target_course_id in required],
     )
 
 
 def offering_details(session, row, snapshot, count):
     rules = rules_for_curricula(session, [row.curriculum_id])
     baskets = baskets_for_curricula(session, [row.curriculum_id])
-    return offering_view(row, snapshot, count, rules.get(row.curriculum_id, []), baskets.get(row.curriculum_id, []))
+    equivalents = equivalencies_for_curricula(session, [row.curriculum_id])
+    return offering_view(
+        row,
+        snapshot,
+        count,
+        rules.get(row.curriculum_id, []),
+        baskets.get(row.curriculum_id, []),
+        equivalents.get(row.curriculum_id, []),
+    )
 
 
 def offerings_for(session, section_id, offset=0):
@@ -209,9 +241,15 @@ def offerings_for(session, section_id, offset=0):
     versions = {row[0].curriculum_id for row in page}
     rules = rules_for_curricula(session, versions) if versions else {}
     baskets = baskets_for_curricula(session, versions) if versions else {}
+    equivalents = equivalencies_for_curricula(session, versions) if versions else {}
     return {
         "items": [
-            offering_view(*row, rules.get(row[0].curriculum_id, []), baskets.get(row[0].curriculum_id, []))
+            offering_view(
+                *row,
+                rules.get(row[0].curriculum_id, []),
+                baskets.get(row[0].curriculum_id, []),
+                equivalents.get(row[0].curriculum_id, []),
+            )
             for row in page
         ],
         "has_more": len(rows) > 25,
@@ -262,8 +300,9 @@ def change_registration(session, offering, student, registered):
     if not offering.registration_open:
         raise HTTPException(409, "Registration is closed for this course offering")
     missing = session.scalars(
-        missing_prerequisites(offering, student.id, student.group_id, student.institution_id)
-        .order_by(CurriculumCourse.code)
+        missing_prerequisites(offering, student.id, student.group_id, student.institution_id).order_by(
+            CurriculumCourse.code
+        )
     ).all()
     if missing:
         raise HTTPException(409, f"Published passing results are required for {', '.join(missing)}")

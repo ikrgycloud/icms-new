@@ -22,6 +22,7 @@ from backend.app.students import models as student_models
 from backend.app.students.cards import StudentIdCard
 from backend.app.teaching import models as teaching_models
 from backend.app.teaching.electives import ElectiveBasket, ElectiveBasketCourse
+from backend.app.teaching.equivalencies import CurriculumEquivalency
 from backend.app.teaching.prerequisites import CurriculumPrerequisite
 from backend.app.timetable import models as timetable_models
 
@@ -44,6 +45,7 @@ assert StudentIdCard.metadata is Base.metadata
 assert placement_models.SectionChange.metadata is Base.metadata
 assert CurriculumPrerequisite.metadata is Base.metadata
 assert ElectiveBasket.metadata is ElectiveBasketCourse.metadata is Base.metadata
+assert CurriculumEquivalency.metadata is Base.metadata
 assert audit_models.AuditEntry.metadata is directory_models.Group.metadata is identity_models.User.metadata
 url = load_database_url()
 

@@ -7,7 +7,7 @@ import { Empty, Field, FormDialog, PageHeading, Pagination, QueryView, SelectFie
 import type { Named, Page } from '../../services/types';
 
 type Policy = { version: number; curriculum_id: string; credential: string; minimum_credits: string };
-type Evidence = { course_id: string; code: string; name: string; earned_credits: string };
+type Evidence = { course_id: string; code: string; name: string; earned_credits: string; equivalent_course_code: string | null };
 type ElectiveCompletion = Named & { minimum_passes: number; published_passes: number };
 type Eligibility = { eligible: boolean; standing: string; earned_credits: string; missing_required_codes: string[]; reasons: string[]; elective_baskets: ElectiveCompletion[] };
 type Award = {
@@ -86,7 +86,10 @@ export function Graduation() {
           <td><details>
             <summary>Course evidence</summary>
             <p>Policy version {award.policy_version} · {award.minimum_credits} credits required</p>
-            <ul>{award.courses.map((course) => <li key={course.course_id}>{course.code} · {course.name} · {course.earned_credits} credits</li>)}</ul>
+            <ul>{award.courses.map((course) => <li key={course.course_id}>
+              {course.code} · {course.name} · {course.earned_credits} credits
+              {course.equivalent_course_code && <small className="table-subtitle">Recognized from {course.equivalent_course_code}</small>}
+            </li>)}</ul>
             <ElectiveEvidence baskets={award.elective_baskets} />
           </details></td>
           {(canReadApprovals || canAward) && <td>

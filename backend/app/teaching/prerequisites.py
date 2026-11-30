@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, aliased, mapped_column
 from backend.app.admissions.models import Student
 from backend.app.assessments.course_models import CourseResult, CourseResultBatch
 from backend.app.core.database import Base
+from backend.app.teaching.equivalencies import CurriculumEquivalency
 from backend.app.teaching.models import CurriculumCourse, Offering
 
 
@@ -105,6 +106,16 @@ def missing_prerequisites(offering, student_id, group_id, institution_id):
         )
         .correlate(Student)
     )
+    equivalent_pass = (
+        select(CurriculumEquivalency.source_course_id)
+        .where(
+            CurriculumEquivalency.curriculum_id == offering.curriculum_id,
+            CurriculumEquivalency.target_course_id == CurriculumPrerequisite.prerequisite_course_id,
+            CurriculumEquivalency.source_course_id.in_(passed),
+        )
+        .correlate(CurriculumPrerequisite)
+        .exists()
+    )
     return (
         select(CurriculumCourse.code)
         .select_from(CurriculumPrerequisite)
@@ -117,6 +128,7 @@ def missing_prerequisites(offering, student_id, group_id, institution_id):
             CurriculumPrerequisite.curriculum_id == offering.curriculum_id,
             CurriculumPrerequisite.course_id == offering.course_id,
             CurriculumPrerequisite.prerequisite_course_id.not_in(passed),
+            ~equivalent_pass,
         )
         .correlate(Student)
     )

@@ -17,6 +17,7 @@ The native API serves OpenAPI at `/openapi.json` and interactive documentation a
 | `GET /groups/{id}/students` | Search and page through scoped student records |
 | `GET /groups/{id}/teaching/choices/{kind}`, `GET .../catalog` | Find regulations, sections and active program courses |
 | `GET, POST /groups/{id}/teaching/curricula` | List or publish curriculum versions for a regulation |
+| `GET /groups/{id}/teaching/equivalency-catalog` | Search prior courses within the planner's institutional scope for a regulation |
 | `GET /groups/{id}/teaching/sections/{section_id}/curricula`, `GET .../offerings` | Find available curricula and existing course offerings for a section |
 | `POST /groups/{id}/teaching/offerings`, `PATCH .../{offering_id}` | Create an offering or edit its capacity and registration status |
 | `GET /groups/{id}/teaching/offerings/{offering_id}/registrations`, `GET .../students` | Read the roster and find eligible students |
@@ -63,6 +64,8 @@ A v1 error includes `error.message` and `error.request_id`. Validation errors in
 Curriculum publication uses `expected_version`, with zero for the first version. Each course can include `prerequisite_course_ids` that point to other courses in the same version. Duplicate prerequisites and cycles are rejected. An offering references one published curriculum and one of its courses, and returns the applicable prerequisites with their published course codes and names. Registration uses an idempotent `registered` boolean and enforces the offering's capacity and state, the student's section and standing, and published passing results for every prerequisite in the same group and institution. The eligible-student lookup applies the same prerequisite rule.
 
 An optional `elective_baskets` list on curriculum publication accepts a name, `course_ids`, `maximum_per_section` and `minimum_passes` per basket. Assign at least two elective courses to each basket and use a course in at most one basket. The eligible-student lookup and registration writes use the published active-choice limit within the offering's section. Graduation eligibility and reviewed awards report the number of distinct published passes against each basket minimum in the policy's curriculum.
+
+An optional `equivalencies` list accepts a `source_course_id` outside the version and a `target_course_id` in the version. The prior course must be in the same institution and within the planner's scope. Each source has one target per version. Registration checks a published pass for each prerequisite or one of its published equivalents. Graduation evidence includes the original result batch and course identifiers for an accepted equivalent.
 
 Session times use `HH:MM` in the campus local clock. Dates must fall in the section's semester. Room and section bookings may share a boundary minute. An attendance save includes the session version and one mark per roster member. The first save snapshots the roster. Send `finalize: true` to finalize the sheet. The four marks are `present`, `late`, `absent` and `excused`.
 

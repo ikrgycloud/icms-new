@@ -174,7 +174,7 @@ def request_graduation(
         minimum_credits=policy.minimum_credits,
         policy_version=policy.version,
         earned_credits=evidence.earned_credits,
-        courses=[course.model_dump(mode="json") for course in evidence.courses],
+        courses=[course.model_dump(mode="json", exclude_none=True) for course in evidence.courses],
         award_date=body.award_date,
     )
     session.add(record)

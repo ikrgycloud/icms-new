@@ -1,5 +1,10 @@
 # Release notes
 
+## Course equivalency
+
+- Publish mappings from historical institution courses to replacements in a curriculum version.
+- Use original published passes to satisfy prerequisite and graduation requirements. Reviewed graduation evidence identifies the accepted course and awards the equivalent credit once.
+
 ## Elective baskets
 
 - Publish named elective options with an active choice limit per section and a minimum of published passes for graduation.

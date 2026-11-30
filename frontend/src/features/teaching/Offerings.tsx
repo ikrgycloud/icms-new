@@ -51,6 +51,11 @@ function RegisterStudent({ offering, close }: { offering: Offering; close: () =>
     return write(`/teaching/offerings/${offering.id}/registrations/${selected}`, 'PUT', { registered: true });
   }}>
     {offering.prerequisites.length > 0 && <p>Published passes required in {offering.prerequisites.map((rule) => rule.prerequisite_code).join(', ')}.</p>}
+    {offering.equivalencies.length > 0 && <ul className="teaching-course-list">
+      {offering.equivalencies.map((rule) => <li key={rule.source_course_id}>
+        {rule.source_code} satisfies {offering.prerequisites.find((prerequisite) => prerequisite.prerequisite_course_id === rule.target_course_id)?.prerequisite_code}
+      </li>)}
+    </ul>}
     {offering.elective_basket && <p>{offering.elective_basket.name} · Maximum {offering.elective_basket.maximum_per_section} per student in this section</p>}
     <SearchField label="Find student by name or registration number" value={q} onChange={(value) => { setQ(value); setSelected(''); }} />
     <QueryView query={choices}>{(rows) => <SelectField label="Student" value={selected} required

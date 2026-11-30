@@ -44,7 +44,9 @@ Use the `course-completion` template to review a weighted batch. The preview cap
 
 ## Prerequisite registration
 
-Publish prerequisite rules with the curriculum version. An offering uses the rules on its selected version throughout its lifetime. The registrar can register a student once a passing course result for each prerequisite has been published for that student in the same group and institution. The official result can come from an earlier attempt or from a completed offering in the current term. Assessment results alone do not satisfy the rule.
+Publish prerequisite rules with the curriculum version. An offering uses the rules on its selected version throughout its lifetime. The registrar can register a student once a passing course result for each prerequisite has been published for that student in the same group and institution. The official result can come from an earlier attempt or from a completed offering in the current term.
+
+For a replacement course, publish a mapping from one prior course in the institution to the new course in the version. The original course can be suspended in the catalog. Its published pass may satisfy the prerequisite and the graduation course, including a basket choice. Graduation counts one result for the replacement, caps accepted equivalent credits at the replacement's value, and retains the source code and batch in the reviewed evidence. Academic history keeps the original attempt and credit award.
 
 ## Elective selection
 

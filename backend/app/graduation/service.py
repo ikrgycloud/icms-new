@@ -1,7 +1,7 @@
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from backend.app.academics.models import Regulation, Semester
 from backend.app.admissions.models import Student
@@ -22,6 +22,7 @@ from backend.app.standing.service import active_request as active_standing_reque
 from backend.app.standing.state import standing_version
 from backend.app.students.history import course_attempts
 from backend.app.teaching.electives import baskets_for_curricula
+from backend.app.teaching.equivalencies import equivalencies_for_curricula
 from backend.app.teaching.models import CurriculumCourse
 from backend.app.teaching.scope import authorized_path, path_member
 
@@ -62,13 +63,19 @@ def elective_completion(baskets, completed_course_ids):
 def graduation_eligibility(session, student, path, policy, *, as_of: date | None = None):
     current, _ = standing_version(session, student.id)
     curriculum = curriculum_courses(session, policy.curriculum_id)
+    snapshots = {item.course_id: item for item in curriculum}
+    equivalents = equivalencies_for_curricula(session, [policy.curriculum_id]).get(policy.curriculum_id, [])
+    replacements = {rule.source_course_id: rule for rule in equivalents}
     attempts = course_attempts(student).subquery()
     query = (
         select(attempts.c.course_id, attempts.c.earned_credits, attempts.c.result_batch_id)
         .where(
-            attempts.c.course_id.in_(item.course_id for item in curriculum),
+            or_(
+                attempts.c.course_id.in_(snapshots)
+                & (attempts.c.regulation_id == path_member(path, Regulation).id),
+                attempts.c.course_id.in_(replacements),
+            ),
             attempts.c.outcome == "passed",
-            attempts.c.regulation_id == path_member(path, Regulation).id,
             attempts.c.term_end <= path_member(path, Semester).ends_on,
         )
         .order_by(attempts.c.earned_credits.desc(), attempts.c.published_at, attempts.c.offering_id)
@@ -77,19 +84,26 @@ def graduation_eligibility(session, student, path, policy, *, as_of: date | None
         cutoff = datetime.combine(as_of + timedelta(days=1), time.min, tzinfo=UTC)
         query = query.where(attempts.c.published_at < cutoff)
     best = {}
-    for course_id, earned, result_batch in session.execute(query):
-        best.setdefault(course_id, (earned, result_batch))
-    completed = [
-        CreditEvidence(
+    for original_course_id, earned, result_batch in session.execute(query):
+        rule = replacements.get(original_course_id)
+        item = snapshots[rule.target_course_id if rule else original_course_id]
+        credited = min(earned, item.credits) if rule else earned
+        previous = best.get(item.course_id)
+        if previous and (previous.earned_credits, previous.equivalent_course_id is None) >= (
+            credited,
+            rule is None,
+        ):
+            continue
+        best[item.course_id] = CreditEvidence(
             course_id=item.course_id,
             code=item.code,
             name=item.name,
-            earned_credits=best[item.course_id][0],
-            result_batch_id=best[item.course_id][1],
+            earned_credits=credited,
+            result_batch_id=result_batch,
+            equivalent_course_id=rule.source_course_id if rule else None,
+            equivalent_course_code=rule.source_code if rule else None,
         )
-        for item in curriculum
-        if item.course_id in best
-    ]
+    completed = [best[item.course_id] for item in curriculum if item.course_id in best]
     credits = sum((course.earned_credits for course in completed), start=Decimal("0.00"))
     missing = [item.code for item in curriculum if item.required and item.course_id not in best]
     basket_map = baskets_for_curricula(session, [policy.curriculum_id])
